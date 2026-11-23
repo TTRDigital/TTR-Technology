@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { Seo } from "@/lib/types";
 import { imgUrl } from "@/components/eb/Img";
+import { isPreview } from "@/lib/site";
 
 const SITE_NAME = "TTR Technology";
 
@@ -25,7 +26,7 @@ export function pageMetadata(seo: Seo, path: string): Metadata {
     title: { absolute: seo.title },
     description: seo.description || undefined,
     alternates: { canonical: path },
-    robots: robots(seo.robots),
+    robots: isPreview ? { index: false, follow: false } : robots(seo.robots),
     openGraph: {
       type: article ? "article" : "website",
       siteName: SITE_NAME,

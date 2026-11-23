@@ -28,7 +28,7 @@ Header: **Services** (mega menu, shared section `9003`: IT Services · Cyber Sec
 
 ## Staging
 
-`.github/workflows/staging-pages.yml` publishes a copy to GitHub Pages on every push (`https://ttrdigital.github.io/TTR-Technology/`): addresses are rewritten for the sub-folder (`scripts/staging-rebase.mjs`), old addresses get redirect pages, search engines are kept out and the Google tags are off. Forms work as on the live site (their submissions are real). One-time setup: Settings > Pages > Source: **GitHub Actions**.
+Vercel builds a preview of this branch: https://ttr-technology.vercel.app/. Any build on Vercel (or with `STAGING=1`) is a preview: every page says noindex (and `vercel.json` sends `X-Robots-Tag: noindex`), robots.txt closes the site and the Google tags are off. `.htaccess` does not apply there (old-URL redirects, headers), and the forms are real (submissions reach the CRMs and GHL). The live site is built for SiteGround by GitHub Actions.
 
 ## Old URLs (`public/.htaccess`)
 
