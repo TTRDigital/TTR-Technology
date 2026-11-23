@@ -28,7 +28,7 @@ Header: **Services** (mega menu, shared section `9003`: IT Services · Cyber Sec
 
 ## Staging
 
-Vercel builds a preview of this branch: https://ttr-technology.vercel.app/. Any build on Vercel (or with `STAGING=1`) is a preview: every page says noindex (and `vercel.json` sends `X-Robots-Tag: noindex`), robots.txt closes the site and the Google tags are off. `.htaccess` does not apply there (old-URL redirects, headers), and the forms are real (submissions reach the CRMs and GHL). The live site is built for SiteGround by GitHub Actions.
+Vercel builds a preview of this branch: https://ttr-technology.vercel.app/ (`vercel.json`: the same `npm run build` and `out/` folder as the live site, served as plain files). Any build on Vercel (or with `STAGING=1`) is a preview: every page says noindex (and `vercel.json` sends `X-Robots-Tag: noindex`), robots.txt closes the site and the Google tags are off. `.htaccess` does not apply there (old-URL redirects, headers), and the forms are real (submissions reach the CRMs and GHL). The live site is built for SiteGround by GitHub Actions.
 
 ## Old URLs (`public/.htaccess`)
 
