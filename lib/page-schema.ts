@@ -50,7 +50,7 @@ export function pageSchemas(route: Route, name: (r: Route) => string) {
       crumbs.push(route.kind === "datasheet" ? { name: "Datasheets", path: "/resources/datasheets/" } : { name: "Whitepapers", path: "/resources/whitepapers/" });
     } else {
       const parts = route.path.split("/").filter(Boolean);
-      const parents: Record<string, string> = { "managed-it-services": "Managed IT Services", "cloud-backup-services": "Cloud Backup Services", resources: "Resources", blog: "Blog" };
+      const parents: Record<string, string> = { "managed-it-services": "Managed IT Services", "cloud-backup-services": "Cloud Backup Services", resources: "Resources", blog: "Blog", industries: "Industries" };
       for (let i = 1; i < parts.length; i++) {
         const p = `/${parts.slice(0, i).join("/")}/`;
         crumbs.push({ name: parents[parts[i - 1]] ?? parts[i - 1], path: p });

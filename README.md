@@ -16,9 +16,19 @@ Next.js 16 (App Router, static export) + Sanity Studio embedded at `/cms`, Tailw
 | `/blog/`, `/blog/2/`, `/blog/3/` and `/<post-slug>/` (37 posts) | blog |
 | `/resources/`, `/resources/datasheets/`, `/resources/whitepapers/` | resources |
 | `/datasheet/<slug>/` (15), `/whitepaper/<slug>/` (38) with their PDFs at the old `/wp-content/uploads/…pdf` addresses | downloads |
+| `/trust-compliance/`, `/locations/`, `/industries/` | added with navigation spec V2 (Nov 2026) |
+| `/compliance-management/`, `/security-consulting/`, `/network-infrastructure/`, `/server-virtualization/`, `/managed-cloud/`, `/microsoft-365-azure/`, `/cloud-migration/`, `/unified-communications/`, `/industries/<industry>/` (8), `/case-studies/` | page shells ("Content coming soon", noindex, not in the sitemap) until their content arrives; fill them in `/cms` and set them to index |
 | `/cms` | Sanity Studio |
 
 One route (`app/(site)/[[...slug]]`) renders every URL from `lib/routes.ts`; anything else is the 404 page **with a 404 status**.
+
+## Navigation (spec V2, Nov 21 2026)
+
+Header: **Services** (mega menu, shared section `9003`: IT Services · Cyber Security · Cloud & Infrastructure), **Industries**, **Resources** (Blog & Insights, Case Studies, Guides → `/resources/`), **Company** (About TTR, Trust & Compliance, Locations, Contact), and the **Get an IT Assessment** button (→ `/contact/`). Items with an existing page link to it: IT Help Desk → `/it-helpdesk/`, Backup & Disaster Recovery → `/cloud-backup-services/`, Field IT Support → `/onsite-it-support/`, Managed SOC Services → `/cyber-security-24x7/`, Vulnerability Management → `/vulnerability-assessment/`, Detection & Response → `/mdr-security/`, Incident Response → `/digital-forensic-incident-response/`. Edit in `/cms` under Shared sections (Header, Mega menu: Services).
+
+## Staging
+
+`.github/workflows/staging-pages.yml` publishes a copy to GitHub Pages on every push (`https://ttrdigital.github.io/TTR-Technology/`): addresses are rewritten for the sub-folder (`scripts/staging-rebase.mjs`), old addresses get redirect pages, search engines are kept out and the Google tags are off. Forms work as on the live site (their submissions are real). One-time setup: Settings > Pages > Source: **GitHub Actions**.
 
 ## Old URLs (`public/.htaccess`)
 

@@ -256,7 +256,7 @@ function forms(){
       ghl(location.pathname.indexOf("/whitepaper/")===0?"whitepaper-download":"datasheet-download",{name:full,first_name:nm.first_name,last_name:nm.last_name,email:val(f,'[name="email"]'),
         phone:tel&&tel._iti&&window.intlTelInputUtils?(tel._iti.getNumber()||tel.value):val(f,'[name="phone"]'),company_name:val(f,'[name="input_text"]'),country:val(f,'[name="country-list"]'),
         resource:document.title.split("|")[0].trim(),pdf:pdf?new URL(pdf,location.href).href:""});
-      if(pdf){try{var u=new URL(pdf,location.href);if(u.host===location.host||/(^|\\.)ttrtechnology\\.com$/.test(u.host))pdf=u.pathname+u.search}catch(x){}window.open(pdf,"_blank","noopener")}
+      if(pdf){try{var u=new URL(pdf,location.href);if(u.host===location.host||(/(^|\\.)ttrtechnology\\.com$/.test(u.host)&&/(^|\\.)ttrtechnology\\.com$/.test(location.host)))pdf=u.pathname+u.search}catch(x){}window.open(pdf,"_blank","noopener")}
     });
   })(fs[i]);
 }

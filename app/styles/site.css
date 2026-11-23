@@ -89,3 +89,87 @@ html {
 .has-text-align-right {
   text-align: right;
 }
+
+/* Services mega menu (navigation spec V2): three columns of links */
+.elementor-9003 .elementor-element.elementor-element-sv-wrap {
+  --display: flex;
+  --flex-direction: row;
+  --container-widget-width: initial;
+  --container-widget-height: 100%;
+  --container-widget-flex-grow: 1;
+  --container-widget-align-self: stretch;
+  --flex-wrap-mobile: wrap;
+  --gap: 30px 30px;
+  --row-gap: 30px;
+  --column-gap: 30px;
+  --padding-top: 30px;
+  --padding-bottom: 30px;
+  --padding-left: 30px;
+  --padding-right: 30px;
+  background-color: #ffffff;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 10px 30px rgba(0, 21, 46, 0.12);
+}
+.elementor-9003 .elementor-element.elementor-element-sv-col1,
+.elementor-9003 .elementor-element.elementor-element-sv-col2,
+.elementor-9003 .elementor-element.elementor-element-sv-col3 {
+  --display: flex;
+  --flex-direction: column;
+  --container-widget-width: 100%;
+  --container-widget-height: initial;
+  --container-widget-flex-grow: 0;
+  --container-widget-align-self: initial;
+  --gap: 12px 12px;
+  --row-gap: 12px;
+  --column-gap: 12px;
+  --width: 33.333%;
+}
+.elementor-9003 .elementor-widget-heading .elementor-heading-title {
+  font-family: "Montserrat", Sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--e-global-color-2c1a212);
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--e-global-color-f7ae8fb);
+}
+.elementor-9003 .elementor-icon-list-item {
+  padding: 7px 0;
+}
+.elementor-9003 .elementor-icon-list-item a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.elementor-9003 .elementor-icon-list-icon svg {
+  fill: var(--e-global-color-f7ae8fb);
+  width: 12px;
+  height: 12px;
+}
+.elementor-9003 .elementor-icon-list-text {
+  font-family: "Poppins", Sans-serif;
+  font-size: 15px;
+  color: var(--e-global-color-2c1a212);
+  transition: color 0.2s;
+}
+.elementor-9003 .elementor-icon-list-item a:hover .elementor-icon-list-text {
+  color: var(--e-global-color-f7ae8fb);
+}
+@media (max-width: 1119px) {
+  .elementor-9003 .elementor-element.elementor-element-sv-wrap {
+    --flex-direction: column;
+    --gap: 20px 20px;
+    --padding-left: 15px;
+    --padding-right: 15px;
+    box-shadow: none;
+  }
+  .elementor-9003 .elementor-element.elementor-element-sv-col1,
+  .elementor-9003 .elementor-element.elementor-element-sv-col2,
+  .elementor-9003 .elementor-element.elementor-element-sv-col3 {
+    --width: 100%;
+  }
+}
+
+/* Header call-to-action stays on one line ("Get an IT Assessment") */
+.elementor-element.elementor-element-5868df8 .elementor-button {
+  white-space: nowrap;
+}
