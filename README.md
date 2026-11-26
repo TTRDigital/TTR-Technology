@@ -22,11 +22,11 @@ Next.js 16 (App Router, static export) + Sanity Studio embedded at `/cms`, Tailw
 
 One route (`app/(site)/[[...slug]]`) renders every URL from `lib/routes.ts`; anything else is the 404 page **with a 404 status**.
 
-## Navigation (spec V2, Nov 21 2026; Services menu V1.1, Nov 2026)
+## Navigation (spec V2, Nov 21 2026; Services menu 1.1 from the client's document, Nov 2026)
 
 Header: **Services** (mega menu, shared section `9003`), **Industries**, **Resources** (Blog & Insights, Case Studies, Guides → `/resources/`), **Company** (About TTR, Trust & Compliance, Locations, Contact), and the **Get an IT Assessment** button (→ `/contact/`).
 
-Services (V1.1, existing pages only): **Managed IT**: Managed IT Services → `/managed-it-services/`, Infrastructure Management → `/network-operations-center-noc-services/`, IT Service Desk → `/it-helpdesk/`, Field Engineering → `/onsite-it-support/`, Mobility Management → `/mdm-as-a-service/`, Backup & Disaster Recovery → `/cloud-backup-services/`, IT Consulting → `/it-consulting-services/`. **Cyber Security**: Managed SOC Services → `/cyber-security-24x7/`, Detection & Response → `/mdr-security/`, Incident Response → `/digital-forensic-incident-response/`, Cloud Security → `/cloud-security/`, Vulnerability Assessment → `/vulnerability-assessment/`, Penetration Testing → `/penetration-testing/`, Security Awareness Training → `/cybersecurity-awareness-training/`. Edit in `/cms` under Shared sections (Header, Mega menu: Services).
+Services (V1.1, existing pages only): **Managed IT**: Managed IT Services → `/managed-it-services/`, Infrastructure Management → `/network-operations-center-noc-services/`, IT Service Desk → `/it-helpdesk/`, Onsite IT Support → `/onsite-it-support/`, Mobility Management → `/mdm-as-a-service/`, Backup & Disaster Recovery → `/cloud-backup-services/`, IT Consulting → `/it-consulting-services/`. **Cyber Security**: Managed SOC Services → `/cyber-security-24x7/`, Detection & Response → `/mdr-security/`, Incident Response → `/digital-forensic-incident-response/`, Vulnerability Assessment → `/vulnerability-assessment/`, Penetration Testing → `/penetration-testing/`, Cloud Security → `/cloud-security/`, Security Awareness Training → `/cybersecurity-awareness-training/`. Edit in `/cms` under Shared sections (Header, Mega menu: Services).
 
 ## Staging
 
