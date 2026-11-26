@@ -17,14 +17,16 @@ Next.js 16 (App Router, static export) + Sanity Studio embedded at `/cms`, Tailw
 | `/resources/`, `/resources/datasheets/`, `/resources/whitepapers/` | resources |
 | `/datasheet/<slug>/` (15), `/whitepaper/<slug>/` (38) with their PDFs at the old `/wp-content/uploads/…pdf` addresses | downloads |
 | `/trust-compliance/`, `/locations/`, `/industries/` | added with navigation spec V2 (Nov 2026) |
-| `/compliance-management/`, `/security-consulting/`, `/network-infrastructure/`, `/server-virtualization/`, `/managed-cloud/`, `/microsoft-365-azure/`, `/cloud-migration/`, `/unified-communications/`, `/industries/<industry>/` (8), `/case-studies/` | page shells ("Content coming soon", noindex, not in the sitemap) until their content arrives; fill them in `/cms` and set them to index |
+| `/industries/<industry>/` (8), `/case-studies/` | page shells ("Content coming soon", noindex, not in the sitemap) until their content arrives; fill them in `/cms` and set them to index |
 | `/cms` | Sanity Studio |
 
 One route (`app/(site)/[[...slug]]`) renders every URL from `lib/routes.ts`; anything else is the 404 page **with a 404 status**.
 
-## Navigation (spec V2, Nov 21 2026)
+## Navigation (spec V2, Nov 21 2026; Services menu V1.1, Nov 2026)
 
-Header: **Services** (mega menu, shared section `9003`: IT Services · Cyber Security · Cloud & Infrastructure), **Industries**, **Resources** (Blog & Insights, Case Studies, Guides → `/resources/`), **Company** (About TTR, Trust & Compliance, Locations, Contact), and the **Get an IT Assessment** button (→ `/contact/`). Items with an existing page link to it: IT Help Desk → `/it-helpdesk/`, Backup & Disaster Recovery → `/cloud-backup-services/`, Field IT Support → `/onsite-it-support/`, Managed SOC Services → `/cyber-security-24x7/`, Vulnerability Management → `/vulnerability-assessment/`, Detection & Response → `/mdr-security/`, Incident Response → `/digital-forensic-incident-response/`. Edit in `/cms` under Shared sections (Header, Mega menu: Services).
+Header: **Services** (mega menu, shared section `9003`), **Industries**, **Resources** (Blog & Insights, Case Studies, Guides → `/resources/`), **Company** (About TTR, Trust & Compliance, Locations, Contact), and the **Get an IT Assessment** button (→ `/contact/`).
+
+Services (V1.1, existing pages only): **Managed IT**: Managed IT Services → `/managed-it-services/`, Infrastructure Management → `/network-operations-center-noc-services/`, IT Service Desk → `/it-helpdesk/`, Field Engineering → `/onsite-it-support/`, Mobility Management → `/mdm-as-a-service/`, Backup & Disaster Recovery → `/cloud-backup-services/`, IT Consulting → `/it-consulting-services/`. **Cyber Security**: Managed SOC Services → `/cyber-security-24x7/`, Detection & Response → `/mdr-security/`, Incident Response → `/digital-forensic-incident-response/`, Cloud Security → `/cloud-security/`, Vulnerability Assessment → `/vulnerability-assessment/`, Penetration Testing → `/penetration-testing/`, Security Awareness Training → `/cybersecurity-awareness-training/`. Edit in `/cms` under Shared sections (Header, Mega menu: Services).
 
 ## Staging
 
