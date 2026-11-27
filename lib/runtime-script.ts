@@ -18,7 +18,7 @@
  */
 export function runtimeScript(tags: { gtm?: string; ga?: string; ghl?: string }) {
   return `(function(){
-function start(){try{menu();}catch(e){}try{reveal();}catch(e){}try{bg();}catch(e){}try{carousels();}catch(e){}try{accordions();}catch(e){}try{scripts();}catch(e){}try{forms();}catch(e){}try{search();}catch(e){}try{posts();}catch(e){}}
+function start(){try{v2()}catch(e){}try{menu();}catch(e){}try{reveal();}catch(e){}try{bg();}catch(e){}try{carousels();}catch(e){}try{accordions();}catch(e){}try{scripts();}catch(e){}try{forms();}catch(e){}try{search();}catch(e){}try{posts();}catch(e){}}
 start();
 var GTM=${JSON.stringify(tags.gtm ?? "")},GA=${JSON.stringify(tags.ga ?? "")},GHL=${JSON.stringify(tags.ghl ?? "")};
 /* Analytics load on the visitor's first interaction (scroll, tap, key, mouse) or 5 s after the
@@ -75,6 +75,18 @@ function fit(nav){
   if(wrap||right>window.innerWidth)html.classList.add("ttr-nav-collapsed");
 }
 
+/* ---------- redesign (staging): phone menu, header shadow, entrance animations ---------- */
+function v2(){
+  var b=document.querySelector("[data-v2-burger]"),h=document.querySelector("[data-v2-header]");if(!h)return;
+  var root=document.documentElement;root.classList.add("v2-js");
+  if(b)b.addEventListener("click",function(){var open=root.classList.toggle("v2-menu-open");b.setAttribute("aria-expanded",open?"true":"false")});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&root.classList.contains("v2-menu-open")){root.classList.remove("v2-menu-open");if(b){b.setAttribute("aria-expanded","false");b.focus()}}});
+  function sc(){h.classList.toggle("is-scrolled",window.scrollY>8)}sc();window.addEventListener("scroll",sc,{passive:true});
+  var els=document.querySelectorAll("[data-reveal]");
+  if(!("IntersectionObserver" in window)){for(var i=0;i<els.length;i++)els[i].classList.add("is-in");return}
+  var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++)if(es[i].isIntersecting){es[i].target.classList.add("is-in");io.unobserve(es[i].target)}},{rootMargin:"0px 0px -6% 0px"});
+  for(var j=0;j<els.length;j++)io.observe(els[j]);
+}
 /* ---------- entrance animations, counters ---------- */
 function reveal(){
   var els=document.querySelectorAll(".elementor-invisible");

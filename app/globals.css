@@ -7,6 +7,9 @@
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 @source "../components";
 @source "../app";
+/* the staging redesign has its own stylesheet (globals-v2.css) */
+@source not "../components/v2";
+@source not "./globals-v2.css";
 
 @import "./styles/fonts.css";
 @import "./styles/elementor.css";

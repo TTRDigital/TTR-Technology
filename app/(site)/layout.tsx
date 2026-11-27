@@ -1,4 +1,4 @@
-import "../globals.css";
+import "@ttr/design-styles";
 import { getSettings } from "@/lib/content";
 import { businessSchema } from "@/lib/schema";
 import { runtimeScript } from "@/lib/runtime-script";

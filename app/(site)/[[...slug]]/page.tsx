@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { preload } from "react-dom";
 import type { Metadata } from "next";
-import { getPosts, getTemplates, icons } from "@/lib/content";
+import { getPosts, getSettings, getTemplates, icons } from "@/lib/content";
 import { bodyClsOf, getRoute, getRoutes, routeName, seoOf, type Route } from "@/lib/routes";
 import { pageMetadata } from "@/lib/seo";
 import { heroBackgrounds, heroKeys, heroSections } from "@/lib/hero";
@@ -11,6 +11,9 @@ import { Document } from "@/components/eb/Render";
 import { JsonLd } from "@/components/eb/JsonLd";
 import { SiteFrame } from "@/components/layout/SiteFrame";
 import { Rich } from "@/components/eb/Rich";
+import { V2 } from "@/lib/design";
+import { Sections } from "@/components/v2/Blocks";
+import { V2Frame, V2Plain } from "@/components/v2/Frame";
 
 const POST_FONTS = ["/fonts/poppins-400-normal.woff2", "/fonts/poppins-500-normal.woff2", "/fonts/montserrat-600-normal.woff2"];
 
@@ -47,10 +50,10 @@ export default async function Page({ params }: { params: Promise<Params> }) {
 
   // First screen: eager images, preloaded backgrounds.
   const hero = doc ? heroSections(doc) : [];
-  for (const bg of doc ? heroBackgrounds(doc, hero) : []) preload(bg.href, { as: "image", fetchPriority: "high", ...(bg.media ? { media: bg.media } : {}) });
+  if (!V2) for (const bg of doc ? heroBackgrounds(doc, hero) : []) preload(bg.href, { as: "image", fetchPriority: "high", ...(bg.media ? { media: bg.media } : {}) });
   // Blog posts: the fonts of the text in the first screen load first, so the long text
   // doesn't reflow when they arrive (other pages paint sooner without these preloads).
-  if (route.kind === "post") for (const href of POST_FONTS) preload(href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  if (route.kind === "post" && !V2) for (const href of POST_FONTS) preload(href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 
   const ctx: RenderCtx = {
     posts,
@@ -63,10 +66,32 @@ export default async function Page({ params }: { params: Promise<Params> }) {
     postKind: route.kind === "post" ? "post" : "item" in route ? route.kind : undefined,
   };
 
+  const schemas = pageSchemas(route, routeName);
+  if (V2) {
+    const settings = await getSettings();
+    return (
+      <>
+        {schemas.map((s, i) => (
+          <JsonLd key={i} data={s} />
+        ))}
+        <V2Frame templates={templates} settings={settings} icons={icons} path={ctx.path}>
+          {doc ? (
+            <main id="content">
+              <Sections doc={doc} ctx={ctx} />
+            </main>
+          ) : route.kind === "theme" ? (
+            <V2Plain title={route.page.title}>
+              <Rich value={route.page.body} />
+            </V2Plain>
+          ) : null}
+        </V2Frame>
+      </>
+    );
+  }
+
   const bodyCls = bodyClsOf(route);
   const canvas = /elementor-template-canvas/.test(bodyCls);
   const pageCls = doc ? `${bodyCls} elementor-page-${doc.id}${route.kind === "page" ? " elementor-page" : ""}` : bodyCls;
-  const schemas = pageSchemas(route, routeName);
 
   let main;
   if (route.kind === "page" && doc) {

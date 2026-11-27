@@ -34,3 +34,7 @@ export const GA_ID = PREVIEW ? "" : (process.env.NEXT_PUBLIC_GA_ID ?? "GT-PLWZ36
 /** GoHighLevel "Inbound Webhook" workflow trigger: every form submission is also sent here (set to an empty value to turn it off). */
 export const GHL_WEBHOOK_URL =
   process.env.NEXT_PUBLIC_GHL_WEBHOOK_URL ?? "https://services.leadconnectorhq.com/hooks/bXQtYuhubOJ9MTMGK8dY/webhook-trigger/c306bff6-7d01-48c6-9861-d5bfc5f6a8e7";
+
+/** Brand line and tagline from the client's navigation / Trust one-pagers (Nov 2026), used by the redesign. */
+export const BRAND_LINE = "Unified Technology Solutions";
+export const TAGLINE = "Manage. Protect. Transform.";

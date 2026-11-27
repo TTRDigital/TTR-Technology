@@ -32,6 +32,8 @@ Services (V1.1, existing pages only): **Managed IT**: Managed IT Services → `/
 
 Vercel builds a preview of this branch: https://ttr-technology.vercel.app/ (`vercel.json`: the same `npm run build` and `out/` folder as the live site, served as plain files). Any build on Vercel (or with `STAGING=1`) is a preview: every page says noindex (and `vercel.json` sends `X-Robots-Tag: noindex`), robots.txt closes the site and the Google tags are off. `.htaccess` does not apply there (old-URL redirects, headers), and the forms are real (submissions reach the CRMs and GHL). The live site is built for SiteGround by GitHub Actions.
 
+**New design (staging only).** Staging builds show the redesign: `app/globals-v2.css` (Tailwind v4, Inter + Plus Jakarta Sans) and `components/v2/` (header with Services mega menu and phone drawer, footer, and `Blocks.tsx`, which lays out every page from the same CMS content: hero, card grids, image + text, stats, logos, testimonials, FAQs, calls to action). The switch is `lib/design.ts`: on for Vercel / `STAGING=1` / `DESIGN=v2`, off for the live build (`DESIGN=v1` forces it off). The live site keeps the current design until the redesign is approved.
+
 ## Old URLs (`public/.htaccess`)
 
 - **One address:** `www.`, the SiteGround temporary address and any other host go to `https://ttrtechnology.com` (301, path kept); http goes to https; pages without the trailing slash get it (301).

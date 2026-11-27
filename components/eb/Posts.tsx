@@ -79,9 +79,8 @@ function Article({ p, node, priority }: { p: Post; node: EbNode; priority?: bool
   );
 }
 
-const pageHref = (n: number) => (n <= 1 ? "/blog/" : `/blog/${n}/`);
-
-export function PostsWidget({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
+/** The posts a widget shows on the current page, the page number and the number of pages. */
+export function selectPosts(node: EbNode, ctx: RenderCtx) {
   const bySlug = new Map(ctx.posts.map((p) => [p.slug, p]));
   const pages = node.pages as PageList[] | undefined;
   const cur = Math.max(1, ctx.pageNum ?? 1);
@@ -91,7 +90,13 @@ export function PostsWidget({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
     ? // newest posts except the one being read (the post layout's sidebar)
       [...ctx.posts].sort((a, b) => b.date.localeCompare(a.date)).filter((p) => p.slug !== ctx.post?.slug).slice(0, recent)
     : slugs.map((s) => bySlug.get(s)).filter((p): p is Post => !!p);
-  const total = pages?.length ?? 1;
+  return { list, cur, total: pages?.length ?? 1 };
+}
+
+export const pageHref = (n: number) => (n <= 1 ? "/blog/" : `/blog/${n}/`);
+
+export function PostsWidget({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
+  const { list, cur, total } = selectPosts(node, ctx);
   return (
     <>
       <div className={`elementor-posts-container elementor-posts elementor-posts--skin-${node.skin === "cards" ? "cards" : "classic"} elementor-grid`}>

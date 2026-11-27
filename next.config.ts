@@ -11,7 +11,14 @@ import type { NextConfig } from "next";
  * - CMS updates: rebuild and upload (.github/workflows/deploy-siteground.yml),
  *   started by a push, a Sanity webhook or the "Run workflow" button
  */
+// Which design's stylesheet the pages load (see lib/design.ts): the redesign ("v2") on
+// preview/staging builds, the live-site design otherwise.
+const V2 = process.env.DESIGN === "v2" || (process.env.DESIGN !== "v1" && (!!process.env.VERCEL || process.env.STAGING === "1"));
+
 const nextConfig: NextConfig = {
+  turbopack: {
+    resolveAlias: { "@ttr/design-styles": V2 ? "./app/globals-v2.css" : "./app/globals.css" },
+  },
   output: "export",
   // /about-us/ -> about-us/index.html, which Apache serves as is (the live URLs end in a slash).
   trailingSlash: true,
