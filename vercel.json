@@ -91,9 +91,15 @@
       "permanent": true
     },
     {
-      "source": "/blog/page/:n(\\d+)",
+      "source": "/blog/page/:n(\\d+){/}?",
       "destination": "/blog/:n/",
       "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/404.html"
     }
   ]
 }
