@@ -6,7 +6,94 @@
   "headers": [
     {
       "source": "/(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/24-7-helpdesk{/}?",
+      "destination": "/it-helpdesk/",
+      "permanent": true
+    },
+    {
+      "source": "/cloud-backup{/}?",
+      "destination": "/cloud-backup-services/",
+      "permanent": true
+    },
+    {
+      "source": "/disaster-recovery{/}?",
+      "destination": "/disaster-recovery-plan/",
+      "permanent": true
+    },
+    {
+      "source": "/it-consulting{/}?",
+      "destination": "/it-consulting-services/",
+      "permanent": true
+    },
+    {
+      "source": "/managed-it-services/cyber-security{/}?",
+      "destination": "/cyber-security-24x7/",
+      "permanent": true
+    },
+    {
+      "source": "/managed-it-services/endpoint-security{/}?",
+      "destination": "/whitepaper/endpoint-security-checklist-decoded/",
+      "permanent": true
+    },
+    {
+      "source": "/managed-it-services/network-security{/}?",
+      "destination": "/whitepaper/network-security-solutions/",
+      "permanent": true
+    },
+    {
+      "source": "/whitepaper/ddos-attack-prevention-strategies{/}?",
+      "destination": "/whitepaper/types-of-cybersecurity/",
+      "permanent": true
+    },
+    {
+      "source": "/whitepaper/ddos-attack-prevention-strategies-3{/}?",
+      "destination": "/whitepaper/types-of-cybersecurity/",
+      "permanent": true
+    },
+    {
+      "source": "/whitepaper/how-xdr-security-is-transforming{/}?",
+      "destination": "/whitepaper/types-of-cybersecurity/",
+      "permanent": true
+    },
+    {
+      "source": "/datasheet{/}?",
+      "destination": "/resources/datasheets/",
+      "permanent": true
+    },
+    {
+      "source": "/whitepaper{/}?",
+      "destination": "/resources/whitepapers/",
+      "permanent": true
+    },
+    {
+      "source": "/it-consulting-small-businesses{/}?",
+      "destination": "/it-consulting-services/",
+      "permanent": true
+    },
+    {
+      "source": "/managed-it-services/247-helpdesk-it-support{/}?",
+      "destination": "/it-helpdesk/",
+      "permanent": true
+    },
+    {
+      "source": "/cloud-backup-services/backup-as-as-service-solutions{/}?",
+      "destination": "/cloud-backup-services/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/page/:n(\\d+)",
+      "destination": "/blog/:n/",
+      "permanent": true
     }
   ]
 }

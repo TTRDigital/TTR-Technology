@@ -142,6 +142,8 @@ export type RenderCtx = {
   templates: Record<string, EbDoc>;
   /** Images the page shows first (eager + high fetch priority). */
   hero?: Set<string>;
+  /** Redesign: the one heading drawn as the page's h1. */
+  h1?: string;
   /** The page's own address (/blog/ for /blog/2/), to mark its menu item as current. */
   path?: string;
 };

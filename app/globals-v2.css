@@ -31,7 +31,7 @@
   --color-navy-2: #06244a;
   --color-brand: #21aae1;
   --color-brand-2: #3cc8f5;
-  --color-electric: #2f6bff;
+  --color-electric: #2563eb;
   --color-mist: #f4f8fc;
   --color-line: #e3eaf2;
   --color-body: #4a5a70;
@@ -326,7 +326,7 @@
     font-size: 0.85rem;
     text-align: center;
     margin-top: 0.6rem;
-    color: #7a879a;
+    color: var(--color-body);
   }
   .v2-prose table {
     width: 100%;
@@ -560,12 +560,13 @@
       opacity 0.7s ease,
       transform 0.7s ease;
   }
-  html.v2-js [data-reveal]:not(.is-in) {
+  /* (not inside FAQ answers: a closed answer is never "in view") */
+  html.v2-js [data-reveal]:not(.is-in):not(details [data-reveal]) {
     opacity: 0;
     transform: translateY(18px);
   }
   @media (prefers-reduced-motion: reduce) {
-    html.v2-js [data-reveal]:not(.is-in) {
+    html.v2-js [data-reveal]:not(.is-in):not(details [data-reveal]) {
       opacity: 1;
       transform: none;
     }
@@ -617,45 +618,6 @@
     width: 2.3rem;
     height: 2.3rem;
   }
-  .v2-hero-art .ring {
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    border-radius: 9999px;
-    border: 1px solid rgb(60 200 245 / 0.22);
-  }
-  .v2-hero-art .orbit {
-    animation: v2-spin 38s linear infinite;
-  }
-  .v2-hero-art .orbit.rev {
-    animation-direction: reverse;
-    animation-duration: 54s;
-  }
-  .v2-hero-art .pulse {
-    animation: v2-pulse 3.2s ease-in-out infinite;
-  }
-  @keyframes v2-spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @keyframes v2-pulse {
-    0%,
-    100% {
-      opacity: 0.55;
-      transform: scale(0.96);
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1.04);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .v2-hero-art .orbit,
-    .v2-hero-art .pulse {
-      animation: none;
-    }
-  }
 }
 
 @layer components {
@@ -678,5 +640,68 @@
   }
   .v2-search .wpr-search-form-submit {
     min-width: 2.9rem;
+  }
+}
+
+/* Professional finish (client, Nov 30 2026: "more professional look"): squarer corners, solid
+   buttons, quieter glow, photos instead of illustrations, uniform icon tiles. */
+@layer components {
+  .v2-btn {
+    border-radius: 0.6rem;
+    padding: 0.85rem 1.35rem;
+  }
+  .v2-btn-primary {
+    /* white text at 5.2:1 contrast (WCAG AA) */
+    background: #2563eb;
+    box-shadow: 0 8px 22px -12px rgb(37 99 235 / 0.8);
+  }
+  .v2-btn-primary:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px -14px rgb(47 107 255 / 0.9);
+  }
+  .v2-h1 {
+    font-size: clamp(2.2rem, 4.6vw, 3.9rem);
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    line-height: 1.06;
+  }
+  .v2-h2 {
+    font-weight: 700;
+  }
+  .v2-card {
+    border-radius: 0.9rem;
+  }
+  .v2-glow {
+    opacity: 0.55;
+  }
+  .v2-icon-tile {
+    border-radius: 0.7rem;
+  }
+  .v2-icon-white img {
+    filter: brightness(0) invert(1);
+  }
+  .v2-icon-flat,
+  .v2-dark .v2-icon-flat {
+    width: 3.6rem;
+    height: 3.6rem;
+    background: #fff;
+    border: 1px solid var(--color-line);
+  }
+  .v2-icon-flat img {
+    width: 2.5rem;
+    height: 2.5rem;
+    mix-blend-mode: multiply;
+    filter: grayscale(1) contrast(1.25);
+  }
+  .v2-photo img {
+    object-fit: cover;
+  }
+}
+
+@layer components {
+  /* a page that already ends with a call to action doesn't repeat it in the footer */
+  .v2:has(main > section:last-child[data-section="cta"]) .v2-footer-cta {
+    display: none;
   }
 }

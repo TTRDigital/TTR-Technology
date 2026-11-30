@@ -5,6 +5,8 @@ import type { CSSProperties } from "react";
 import type { Img as ImgT } from "@/lib/types";
 import { cssToStyle } from "@/lib/text";
 import fileSizes from "@/lib/data/image-sizes.json";
+import { V2 } from "@/lib/design";
+import { PHOTO_SWAP } from "@/lib/v2-visuals";
 
 const fileCache = new Map<string, boolean>();
 
@@ -67,6 +69,12 @@ function realSrcSet(srcSet: string, orig: number, shown: number) {
  */
 export function Img({ img, className, priority, eager, style, extra }: { img?: ImgT | null; className?: string; priority?: boolean; eager?: boolean; style?: CSSProperties; extra?: Record<string, string> }) {
   if (!img) return null;
+  // staging redesign: a photo in place of a cartoon illustration (same shown width, photo proportions)
+  const photo = V2 ? PHOTO_SWAP[img.src] : undefined;
+  if (photo) {
+    const w = img.dw ?? img.width ?? 1200;
+    img = { ...img, src: photo, width: 1600, height: 1067, dw: w, dh: Math.round((w * 1067) / 1600), style: undefined };
+  }
   // no file at all (a dead image on the live site, which showed its alt text): the same here
   // eslint-disable-next-line @next/next/no-img-element
   if (!img.src) return <img alt={img.alt ?? ""} />;

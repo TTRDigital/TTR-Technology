@@ -86,6 +86,9 @@ function v2(){
   if(!("IntersectionObserver" in window)){for(var i=0;i<els.length;i++)els[i].classList.add("is-in");return}
   var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++)if(es[i].isIntersecting){es[i].target.classList.add("is-in");io.unobserve(es[i].target)}},{rootMargin:"0px 0px -6% 0px"});
   for(var j=0;j<els.length;j++)io.observe(els[j]);
+  /* fail-safe: anything already scrolled to or past is shown, however fast the scroll */
+  var queued=false;function sweep(){queued=false;var left=document.querySelectorAll("[data-reveal]:not(.is-in)");for(var k=0;k<left.length;k++)if(left[k].getBoundingClientRect().top<innerHeight){left[k].classList.add("is-in");io.unobserve(left[k])}}
+  window.addEventListener("scroll",function(){if(!queued){queued=true;setTimeout(sweep,120)}},{passive:true});
 }
 /* ---------- entrance animations, counters ---------- */
 function reveal(){

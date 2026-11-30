@@ -35,6 +35,10 @@ ErrorDocument 410 /404.html
   RewriteRule ^managed-it-services/cyber-security/?$ https://%{HTTP_HOST}/cyber-security-24x7/ [R=301,L,NC]
   RewriteRule ^managed-it-services/endpoint-security/?$ https://%{HTTP_HOST}/whitepaper/endpoint-security-checklist-decoded/ [R=301,L,NC]
   RewriteRule ^managed-it-services/network-security/?$ https://%{HTTP_HOST}/whitepaper/network-security-solutions/ [R=301,L,NC]
+  # Pages that blog posts link to but the live site never had (404 there): the closest existing page.
+  RewriteRule ^it-consulting-small-businesses/?$ https://%{HTTP_HOST}/it-consulting-services/ [R=301,L,NC]
+  RewriteRule ^managed-it-services/247-helpdesk-it-support/?$ https://%{HTTP_HOST}/it-helpdesk/ [R=301,L,NC]
+  RewriteRule ^cloud-backup-services/backup-as-as-service-solutions/?$ https://%{HTTP_HOST}/cloud-backup-services/ [R=301,L,NC]
   RewriteRule ^whitepaper/(ddos-attack-prevention-strategies(-3)?|how-xdr-security-is-transforming)/?$ https://%{HTTP_HOST}/whitepaper/types-of-cybersecurity/ [R=301,L,NC]
   RewriteRule ^datasheet/?$ https://%{HTTP_HOST}/resources/datasheets/ [R=301,L,NC]
   RewriteRule ^whitepaper/?$ https://%{HTTP_HOST}/resources/whitepapers/ [R=301,L,NC]

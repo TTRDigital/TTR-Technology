@@ -24,6 +24,7 @@ import { cleanHtml } from "@/components/eb/HtmlWidget";
 import { isPlaceholder, safeInline } from "@/lib/text";
 import { PostsV2 } from "./Posts";
 import { Arrow } from "./ui";
+import { ICON_FLAT, ICON_IMAGES, PHOTO_SWAP, PHOTOS } from "@/lib/v2-visuals";
 
 /*
  * The redesign lays every page out from its structure: each section of the page's element
@@ -46,7 +47,8 @@ const CARDS = new Set([
 ]);
 const phoneOnly = (n: EbNode) =>
   /\belementor-hidden-desktop\b/.test(n.cls ?? "");
-const kids = (n: EbNode) => (n.children ?? []).filter((c) => !phoneOnly(c));
+const hasContent = (n: EbNode): boolean => !phoneOnly(n) && (n._type !== "container" || (n.children ?? []).some(hasContent));
+const kids = (n: EbNode) => (n.children ?? []).filter(hasContent);
 const isBox = (n: EbNode) => n._type === "container";
 
 /** Every widget under a node (containers walked through). */
@@ -120,6 +122,24 @@ const levelOf = (n: EbNode) => {
   return m ? +m[1] : 7;
 };
 
+/* ------------------------------------------------------------------ icons */
+
+/** Decorative shapes the live site used as card pictures: shown as the brand check icon. */
+const DECOR = new Set(["/images/2024/04/down-arrow.svg", "/images/2024/04/3-nested-circle.svg", "/images/2024/04/eclipse-circle.svg"]);
+
+/** The live site's icon fonts (ElementsKit) are not loaded in the redesign: their icons are drawn as SVG. */
+function V2Icon({ value, icons }: { value: IconValue; icons: Record<string, string> }) {
+  if (typeof value === "string" && value.trim().startsWith("<i")) {
+    const d = /arrow/.test(value) ? "M5 12h14m-6-6 6 6-6 6" : /cross/.test(value) ? "m6 6 12 12M18 6 6 18" : /quote/.test(value) ? "M7 17h4v-6H8a3 3 0 0 1 3-3V6a5 5 0 0 0-5 5v6Zm8 0h4v-6h-3a3 3 0 0 1 3-3V6a5 5 0 0 0-5 5v6Z" : "m5 12.5 4.5 4.5L19 7.5";
+    return (
+      <svg viewBox="0 0 24 24" style={{ fill: "none" }} stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={d} />
+      </svg>
+    );
+  }
+  return <Icon value={value} icons={icons} />;
+}
+
 /* ------------------------------------------------------------------ sections */
 
 type Variant = "hero" | "light" | "muted" | "stats" | "cta" | "dark";
@@ -182,8 +202,13 @@ const SECTION: Record<Variant, string> = {
   dark: "v2-dark bg-ink py-20 md:py-28",
 };
 
-export function Sections({ doc, ctx }: { doc: EbDoc; ctx: RenderCtx }) {
-  const secs = sectionsOf(doc.children, ctx);
+export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) {
+  const secs = sectionsOf(doc.children, pageCtx);
+  // exactly one h1 per page: the page's first h1, else its first heading (a post's title is its h1)
+  const all = secs.flatMap((sec) => widgets(sec));
+  const heads = all.filter((w) => w._type === "heading" && !isPlaceholder(w.text));
+  const h1 = all.some((w) => w._type === "postTitle") ? "" : (heads.find((w) => s(w.tag) === "h1") ?? heads[0])?._key;
+  const ctx: RenderCtx = { ...pageCtx, h1 };
   const alt = { n: 0 };
   return (
     <>
@@ -206,7 +231,7 @@ export function Sections({ doc, ctx }: { doc: EbDoc; ctx: RenderCtx }) {
             <div className="relative mx-auto max-w-7xl px-5 lg:px-8">
               {v === "cta" ? (
                 <div
-                  className="v2-dark relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-navy-2 via-navy to-ink px-6 py-12 text-center md:px-16"
+                  className="v2-dark relative overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-navy-2 via-navy to-ink px-6 py-12 text-center md:px-16"
                   data-reveal
                 >
                   <div
@@ -258,7 +283,7 @@ function Hero({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
         <div className="flex min-w-0 flex-col gap-6" data-reveal>
           <Stack nodes={lead} ctx={ctx} hero />
         </div>
-        <HeroArt />
+        {heroPhoto(ctx) ? <HeroPhoto src={heroPhoto(ctx)!} /> : null}
       </div>
       {rest.length ? (
         <div className="mt-16 md:mt-24">
@@ -269,62 +294,26 @@ function Hero({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
   );
 }
 
-/** Decorative: a shield inside orbiting rings and nodes (no text, no claims). */
-function HeroArt() {
+/** A photo for the hero of pages that have no picture of their own, by topic (none on blog posts). */
+function heroPhoto(ctx: RenderCtx): string | undefined {
+  if (ctx.postKind) return undefined;
+  const p = ctx.path ?? "/";
+  if (/locations|managed-it-services\/[a-z-]+-[a-z]{2}\//.test(p)) return PHOTOS.city;
+  if (/helpdesk|help-desk|contact|onsite/.test(p)) return PHOTOS.support;
+  if (/backup|recovery|noc|network-operations|cloud|infrastructure/.test(p)) return PHOTOS.dc;
+  if (/cyber|security|soc|mdr|xdr|edr|firewall|penetration|vulnerab|dark-web|phish|forensic|siem|sase|mfa|trust|compliance/.test(p)) return PHOTOS.soc;
+  if (/consult|about|partner|industr|case-stud|career/.test(p)) return PHOTOS.board;
+  if (/blog|resources|whitepaper|datasheet|guide/.test(p)) return PHOTOS.analytics;
+  return PHOTOS.dcwoman;
+}
+
+function HeroPhoto({ src }: { src: string }) {
   return (
-    <div
-      className="v2-hero-art relative mx-auto hidden aspect-square w-full max-w-[460px] lg:block"
-      aria-hidden="true"
-    >
-      <div className="absolute inset-[12%] rounded-full bg-[radial-gradient(circle,rgba(47,107,255,0.35),transparent_65%)] blur-2xl" />
-      <div className="ring" style={{ width: "100%", height: "100%" }} />
-      <div className="ring" style={{ width: "74%", height: "74%" }} />
-      <div
-        className="ring"
-        style={{
-          width: "48%",
-          height: "48%",
-          borderColor: "rgb(60 200 245 / 0.35)",
-        }}
-      />
-      <svg
-        className="orbit absolute inset-0 h-full w-full"
-        viewBox="0 0 100 100"
-      >
-        <circle cx="50" cy="0.6" r="1.5" fill="#3cc8f5" />
-        <circle cx="99.4" cy="50" r="1" fill="#2f6bff" />
-        <circle cx="15" cy="85" r="1.2" fill="#3cc8f5" />
-      </svg>
-      <svg
-        className="orbit rev absolute inset-[13%] h-[74%] w-[74%]"
-        viewBox="0 0 100 100"
-      >
-        <circle cx="50" cy="0.8" r="1.8" fill="#2f6bff" />
-        <circle cx="6" cy="72" r="1.4" fill="#3cc8f5" />
-        <circle cx="92" cy="74" r="1.2" fill="#fff" fillOpacity=".7" />
-      </svg>
-      <div className="pulse absolute inset-0 m-auto grid h-[34%] w-[34%] place-items-center rounded-[2rem] border border-white/15 bg-gradient-to-br from-navy-2/90 to-ink/90 shadow-[0_0_80px_-10px_rgba(60,200,245,0.55)] backdrop-blur">
-        <svg viewBox="0 0 64 64" className="h-1/2 w-1/2" fill="none">
-          <defs>
-            <linearGradient id="v2shield" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#3cc8f5" />
-              <stop offset="1" stopColor="#2f6bff" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M32 5 9 14v16c0 14.5 9.8 25.7 23 29 13.2-3.3 23-14.5 23-29V14L32 5Z"
-            stroke="url(#v2shield)"
-            strokeWidth="3.2"
-            strokeLinejoin="round"
-          />
-          <path
-            d="m21.5 32.5 7 7 14-15"
-            stroke="#fff"
-            strokeWidth="3.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+    <div className="relative hidden lg:block" aria-hidden="true">
+      <div className="absolute -inset-4 rounded-[1.6rem] bg-gradient-to-tr from-brand/25 via-electric/15 to-transparent blur-2xl" />
+      <div className="v2-photo relative aspect-[4/3] overflow-hidden rounded-[1.1rem] border border-white/15 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.7)] [&_img]:h-full [&_img]:w-full">
+        <Img img={{ src, alt: "", width: 1600, height: 1067, dw: 640, dh: 427, sizes: "560px" }} />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/45 via-transparent to-transparent" />
       </div>
     </div>
   );
@@ -475,7 +464,7 @@ function Stack({
       levelOf(unwrap(next.node)) < levelOf(unwrap(it.node)) &&
       (s(unwrap(it.node).text) ?? "").length < 80;
     return eyebrow ? (
-      <Eyebrow key={it.node._key} node={unwrap(it.node)} />
+      <Eyebrow key={it.node._key} node={unwrap(it.node)} h1={ctx.h1} />
     ) : (
       <Block key={it.node._key} node={it.node} ctx={ctx} hero={hero} />
     );
@@ -507,6 +496,19 @@ function Columns({
 }) {
   const n = nodes.length;
   const media = nodes.map(mediaOnly);
+  // an article and its sidebar
+  const article = n === 2 && widgets(nodes[0]).some((x) => x._type === "postContent");
+  if (n === 2 && article)
+    return (
+      <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14">
+        <div className="min-w-0">
+          <Block node={nodes[0]} ctx={ctx} hero={false} />
+        </div>
+        <aside className="min-w-0">
+          <Block node={nodes[1]} ctx={ctx} hero={false} />
+        </aside>
+      </div>
+    );
   if (n === 2) {
     return (
       <div
@@ -564,11 +566,11 @@ function MediaFrame({ node, ctx, hero }: BP) {
     <div className="relative">
       {hero ? (
         <div
-          className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-tr from-brand/30 via-electric/20 to-transparent blur-2xl"
+          className="absolute -inset-6 rounded-[1.6rem] bg-gradient-to-tr from-brand/30 via-electric/20 to-transparent blur-2xl"
           aria-hidden="true"
         />
       ) : null}
-      <div className="relative overflow-hidden rounded-[1.75rem] border border-line/60 shadow-[0_40px_80px_-40px_rgba(0,21,46,0.45)] [&_img]:h-auto [&_img]:w-full">
+      <div className="relative overflow-hidden rounded-[1.1rem] border border-line/60 shadow-[0_40px_80px_-40px_rgba(0,21,46,0.45)] [&_img]:h-auto [&_img]:w-full">
         <Block node={node} ctx={ctx} hero={hero} />
       </div>
     </div>
@@ -638,12 +640,28 @@ function Card({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
   const iconTile = (v?: IconValue) =>
     v ? (
       <span className="v2-icon-tile">
-        {<Icon value={v} icons={ctx.icons} />}
+        {<V2Icon value={v} icons={ctx.icons} />}
       </span>
     ) : null;
   const imgTile = (img?: ImgT) =>
     img?.src ? (
-      (img.dw ?? img.width ?? 0) <= 240 ? (
+      DECOR.has(img.src) ? (
+        <span className="v2-icon-tile v2-icon-solid text-white">
+          <V2Icon value='<i class="icon icon-checkmark"></i>' icons={ctx.icons} />
+        </span>
+      ) : PHOTO_SWAP[img.src] ? (
+        <div className="v2-photo -mx-[1.6rem] -mt-[1.6rem] mb-2 aspect-[16/10] overflow-hidden rounded-t-[0.9rem] [&_img]:h-full [&_img]:w-full">
+          <Img img={img} />
+        </div>
+      ) : ICON_IMAGES.has(img.src) ? (
+        <span className="v2-icon-tile v2-icon-solid v2-icon-white">
+          <Img img={img} />
+        </span>
+      ) : ICON_FLAT.has(img.src) ? (
+        <span className="v2-icon-tile v2-icon-flat">
+          <Img img={img} />
+        </span>
+      ) : (img.dw ?? img.width ?? 0) <= 240 ? (
         <span className="v2-icon-tile">
           <Img img={img} />
         </span>
@@ -680,7 +698,9 @@ function Card({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
     case "flipBox": {
       const f = (node.front ?? {}) as FlipSide;
       const b = (node.back ?? {}) as FlipSide;
-      media = f.image?.src ? (
+      media = f.image?.src && (ICON_FLAT.has(f.image.src) || PHOTO_SWAP[f.image.src]) ? (
+        imgTile(f.image)
+      ) : f.image?.src ? (
         <span className="v2-icon-tile v2-icon-solid">
           <Img img={f.image} />
         </span>
@@ -755,7 +775,7 @@ function Chip({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
       className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2.5 text-[0.95rem] font-medium text-navy shadow-sm transition hover:-translate-y-0.5 hover:border-brand hover:text-electric [&_svg]:h-3.5 [&_svg]:w-3.5 [&_svg]:fill-brand"
     >
       {node.iconLeft ? (
-        <Icon value={node.iconLeft as IconValue} icons={ctx.icons} />
+        <V2Icon value={node.iconLeft as IconValue} icons={ctx.icons} />
       ) : null}
       {s(node.text)}
     </a>
@@ -799,16 +819,16 @@ function Stat({ node }: { node: EbNode }) {
 
 /* ------------------------------------------------------------------ widgets */
 
-function Eyebrow({ node }: { node: EbNode }) {
-  const P = (
-    s(node.tag) && /^h[1-6]$/.test(s(node.tag)!) ? s(node.tag) : "p"
-  ) as "p";
+function Eyebrow({ node, h1 }: { node: EbNode; h1?: string }) {
+  const own = s(node.tag) && /^h[1-6]$/.test(s(node.tag)!) ? s(node.tag)! : "p";
+  const P = (h1 === undefined ? own : node._key === h1 ? "h1" : own === "h1" ? "h2" : own) as "p";
   return <P className="v2-eyebrow" dangerouslySetInnerHTML={html(node.text)} />;
 }
 
-function HeadingW({ node, hero }: { node: EbNode; hero: boolean }) {
+function HeadingW({ node, hero, h1 }: { node: EbNode; hero: boolean; h1?: string }) {
   if (isPlaceholder(node.text)) return null;
-  const tag = s(node.tag) ?? "h2";
+  const own = s(node.tag) ?? "h2";
+  const tag = h1 === undefined ? own : node._key === h1 ? "h1" : own === "h1" ? "h2" : own;
   const T = (/^(h[1-6]|p|div|span)$/.test(tag) ? tag : "h2") as "h2";
   const lvl = levelOf(node);
   const cls =
@@ -882,7 +902,7 @@ function ListW({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
       </ul>
     );
   return (
-    <ul className="grid gap-3 @lg:grid-cols-2">
+    <ul className={`grid gap-3 ${items.some((it) => (it.text ?? "").length > 110) ? "" : "@lg:grid-cols-2"}`}>
       {items.map((it) => (
         <li
           key={it._key}
@@ -1026,6 +1046,12 @@ function TestimonialsW({ node }: { node: EbNode }) {
 function ImageW({ node, hero }: { node: EbNode; hero: boolean }) {
   const img = node.image as ImgT | undefined;
   if (!img) return null;
+  if (ICON_IMAGES.has(img.src) || ICON_FLAT.has(img.src))
+    return (
+      <span className={`v2-icon-tile ${ICON_FLAT.has(img.src) ? "v2-icon-flat" : "v2-icon-solid v2-icon-white"}`}>
+        <Img img={img} />
+      </span>
+    );
   const small = imgWidth(node) > 0 && imgWidth(node) <= 240;
   const link = node.link as Link | undefined;
   const pic = (
@@ -1033,7 +1059,7 @@ function ImageW({ node, hero }: { node: EbNode; hero: boolean }) {
       img={img}
       priority={hero}
       className={
-        small ? "h-auto max-h-28 w-auto" : "h-auto w-full rounded-[1.5rem]"
+        small ? "h-auto max-h-28 w-auto" : "h-auto w-full rounded-[1.1rem]"
       }
     />
   );
@@ -1055,7 +1081,7 @@ function ImageW({ node, hero }: { node: EbNode; hero: boolean }) {
 function Widget({ node, ctx, hero }: BP): ReactNode {
   switch (node._type) {
     case "heading":
-      return <HeadingW node={node} hero={hero} />;
+      return <HeadingW node={node} hero={hero} h1={ctx.h1} />;
     case "textEditor":
       return (
         <div className="v2-prose max-w-none">
@@ -1069,7 +1095,7 @@ function Widget({ node, ctx, hero }: BP): ReactNode {
     case "icon":
       return (
         <span className="v2-icon-tile">
-          <Icon value={node.icon as IconValue} icons={ctx.icons} />
+          <V2Icon value={node.icon as IconValue} icons={ctx.icons} />
         </span>
       );
     case "iconList":
@@ -1119,7 +1145,7 @@ function Widget({ node, ctx, hero }: BP): ReactNode {
         <div className="elementor-widget-wpr-search v2-search">
           <SearchWidget
             placeholder={s(node.placeholder) ?? "Search..."}
-            icon={<Icon value={node.icon as IconValue} icons={ctx.icons} />}
+            icon={<V2Icon value={node.icon as IconValue} icons={ctx.icons} />}
             posts={ctx.posts.map((p) => ({ title: p.title, path: p.path }))}
           />
         </div>
@@ -1127,13 +1153,13 @@ function Widget({ node, ctx, hero }: BP): ReactNode {
     case "html":
       return (
         <div
-          className="v2-form min-w-0 rounded-[1.5rem] border border-line bg-white p-6 text-navy shadow-sm md:p-8"
+          className="v2-form min-w-0 rounded-[1.1rem] border border-line bg-white p-6 text-navy shadow-sm md:p-8"
           dangerouslySetInnerHTML={{ __html: cleanHtml(s(node.code) ?? "") }}
         />
       );
     case "fluentForm":
       return (
-        <div className="v2-form rounded-[1.5rem] border border-line bg-white p-6 text-navy shadow-sm md:p-8">
+        <div className="v2-form rounded-[1.1rem] border border-line bg-white p-6 text-navy shadow-sm md:p-8">
           <FluentForm
             formHtml={s(node.formHtml) ?? ""}
             pdf={ctx.post && "pdf" in ctx.post ? ctx.post.pdf : undefined}
@@ -1148,7 +1174,7 @@ function Widget({ node, ctx, hero }: BP): ReactNode {
       );
     case "postImage":
       return (
-        <div className="overflow-hidden rounded-[1.5rem] [&_img]:h-auto [&_img]:w-full">
+        <div className="overflow-hidden rounded-[1.1rem] [&_img]:h-auto [&_img]:w-full">
           <PostImage ctx={ctx} />
         </div>
       );

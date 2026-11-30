@@ -38,7 +38,7 @@ export function Footer({
 
       <div className="relative mx-auto max-w-7xl px-5 pt-20 lg:px-8">
         <div
-          className="flex flex-col items-start justify-between gap-8 rounded-[2rem] border border-white/10 bg-gradient-to-br from-navy-2 to-navy p-8 md:flex-row md:items-center md:p-12"
+          className="v2-footer-cta flex flex-col items-start justify-between gap-8 rounded-[1.25rem] border border-white/10 bg-gradient-to-br from-navy-2 to-navy p-8 md:flex-row md:items-center md:p-12"
           data-reveal
         >
           <div>
