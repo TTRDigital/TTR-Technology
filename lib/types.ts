@@ -144,6 +144,8 @@ export type RenderCtx = {
   hero?: Set<string>;
   /** Redesign: the one heading drawn as the page's h1. */
   h1?: string;
+  /** Redesign: the phone number shown under calls to action. */
+  phone?: string;
   /** The page's own address (/blog/ for /blog/2/), to mark its menu item as current. */
   path?: string;
 };

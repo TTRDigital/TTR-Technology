@@ -139,3 +139,12 @@ export const ICON_FLAT = new Set<string>([
   "/images/2024/09/Copy-of-Web-Filtering-as-a-Service-2.png",
   "/images/2024/09/Copy-of-Web-Filtering-as-a-Service-3.png",
 ]);
+
+/** Cartoons the site repeats in several sections: each place shows one of these related photos
+ *  (picked by the element's id, so the same place always shows the same photo). */
+export const PHOTO_ALTS: Record<string, string[]> = {
+  "/images/2024/04/city-location-3678885-3166661.webp": [PHOTOS.city, PHOTOS.space, PHOTOS.office, PHOTOS.board],
+  "/images/2024/04/Artboard-29.png": [PHOTOS.dc, PHOTOS.dcwoman, PHOTOS.cables, PHOTOS.soc, PHOTOS.patch],
+  "/images/2024/04/managed-it-support.svg": [PHOTOS.dcwoman, PHOTOS.team, PHOTOS.support, PHOTOS.pair],
+  "/images/2024/05/1000_F_358800829_vpKiwtie5e5CvruSLf2A1eyVgnSVmdIX-e1714349197814-removebg-preview.png": [PHOTOS.office, PHOTOS.pair, PHOTOS.desk, PHOTOS.cowork],
+};

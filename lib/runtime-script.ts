@@ -86,7 +86,9 @@ function v2(){
   if(tilt&&hero&&matchMedia("(pointer:fine)").matches&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var t=tilt.querySelector(".v2-tilt");
     hero.addEventListener("pointermove",function(e){var r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;t.style.setProperty("--ry",(-8+x*12).toFixed(2)+"deg");t.style.setProperty("--rx",(4-y*10).toFixed(2)+"deg")});
     hero.addEventListener("pointerleave",function(){t.style.removeProperty("--ry");t.style.removeProperty("--rx")})}
-  function sc(){h.classList.toggle("is-scrolled",window.scrollY>8)}sc();window.addEventListener("scroll",sc,{passive:true});
+  function sc(){h.classList.toggle("is-scrolled",window.scrollY>8);var m=document.documentElement.scrollHeight-innerHeight;h.style.setProperty("--p",m>0?Math.min(1,scrollY/m).toFixed(4):"0")}sc();window.addEventListener("scroll",sc,{passive:true});
+  /* cards: the light follows the pointer */
+  document.addEventListener("pointermove",function(e){var c=e.target&&e.target.closest&&e.target.closest(".v2-spot");if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")},{passive:true});
   var els=document.querySelectorAll("[data-reveal]");
   if(!("IntersectionObserver" in window)){for(var i=0;i<els.length;i++)els[i].classList.add("is-in");return}
   var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++)if(es[i].isIntersecting){es[i].target.classList.add("is-in");io.unobserve(es[i].target)}},{rootMargin:"0px 0px -6% 0px"});

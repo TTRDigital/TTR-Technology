@@ -77,7 +77,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
         <V2Frame templates={templates} settings={settings} icons={icons} path={ctx.path}>
           {doc ? (
             <main id="content">
-              <Sections doc={doc} ctx={ctx} />
+              <Sections doc={doc} ctx={{ ...ctx, phone: settings.phone }} />
             </main>
           ) : route.kind === "theme" ? (
             <V2Plain title={route.page.title}>

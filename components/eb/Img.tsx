@@ -6,7 +6,7 @@ import type { Img as ImgT } from "@/lib/types";
 import { cssToStyle } from "@/lib/text";
 import fileSizes from "@/lib/data/image-sizes.json";
 import { V2 } from "@/lib/design";
-import { PHOTO_SWAP } from "@/lib/v2-visuals";
+import { PHOTO_ALTS, PHOTO_SWAP } from "@/lib/v2-visuals";
 
 const fileCache = new Map<string, boolean>();
 
@@ -67,10 +67,11 @@ function realSrcSet(srcSet: string, orig: number, shown: number) {
  * in the first screen (priority: eager + fetchPriority high; eager: loads right
  * away without raising its priority, e.g. the logo, which is never preloaded).
  */
-export function Img({ img, className, priority, eager, style, extra }: { img?: ImgT | null; className?: string; priority?: boolean; eager?: boolean; style?: CSSProperties; extra?: Record<string, string> }) {
+export function Img({ img, className, priority, eager, style, extra, swapKey }: { img?: ImgT | null; className?: string; priority?: boolean; eager?: boolean; style?: CSSProperties; extra?: Record<string, string>; swapKey?: string }) {
   if (!img) return null;
   // staging redesign: a photo in place of a cartoon illustration (same shown width, photo proportions)
-  const photo = V2 ? PHOTO_SWAP[img.src] : undefined;
+  const alts = V2 && swapKey ? PHOTO_ALTS[img.src] : undefined;
+  const photo = alts ? alts[[...swapKey!].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % alts.length] : V2 ? PHOTO_SWAP[img.src] : undefined;
   if (photo) {
     const w = img.dw ?? img.width ?? 1200;
     img = { ...img, src: photo, width: 1600, height: 1067, dw: w, dh: Math.round((w * 1067) / 1600), style: undefined };

@@ -23,7 +23,7 @@ import { SearchWidget } from "@/components/eb/Search";
 import { cleanHtml } from "@/components/eb/HtmlWidget";
 import { isPlaceholder, safeInline } from "@/lib/text";
 import { PostsV2 } from "./Posts";
-import { Arrow } from "./ui";
+import { Arrow, Phone, phoneParts } from "./ui";
 import { ICON_FLAT, ICON_IMAGES, PHOTO_SWAP, PHOTOS } from "@/lib/v2-visuals";
 import { BRAND_LINE, TAGLINE } from "@/lib/data/site";
 
@@ -48,7 +48,9 @@ const CARDS = new Set([
 ]);
 const phoneOnly = (n: EbNode) =>
   /\belementor-hidden-desktop\b/.test(n.cls ?? "");
-const hasContent = (n: EbNode): boolean => !phoneOnly(n) && (n._type !== "container" || (n.children ?? []).some(hasContent));
+const hasContent = (n: EbNode): boolean =>
+  !phoneOnly(n) &&
+  (n._type !== "container" || (n.children ?? []).some(hasContent));
 const kids = (n: EbNode) => (n.children ?? []).filter(hasContent);
 const isBox = (n: EbNode) => n._type === "container";
 
@@ -126,14 +128,38 @@ const levelOf = (n: EbNode) => {
 /* ------------------------------------------------------------------ icons */
 
 /** Decorative shapes the live site used as card pictures: shown as the brand check icon. */
-const DECOR = new Set(["/images/2024/04/down-arrow.svg", "/images/2024/04/3-nested-circle.svg", "/images/2024/04/eclipse-circle.svg"]);
+const DECOR = new Set([
+  "/images/2024/04/down-arrow.svg",
+  "/images/2024/04/3-nested-circle.svg",
+  "/images/2024/04/eclipse-circle.svg",
+]);
 
 /** The live site's icon fonts (ElementsKit) are not loaded in the redesign: their icons are drawn as SVG. */
-function V2Icon({ value, icons }: { value: IconValue; icons: Record<string, string> }) {
+function V2Icon({
+  value,
+  icons,
+}: {
+  value: IconValue;
+  icons: Record<string, string>;
+}) {
   if (typeof value === "string" && value.trim().startsWith("<i")) {
-    const d = /arrow/.test(value) ? "M5 12h14m-6-6 6 6-6 6" : /cross/.test(value) ? "m6 6 12 12M18 6 6 18" : /quote/.test(value) ? "M7 17h4v-6H8a3 3 0 0 1 3-3V6a5 5 0 0 0-5 5v6Zm8 0h4v-6h-3a3 3 0 0 1 3-3V6a5 5 0 0 0-5 5v6Z" : "m5 12.5 4.5 4.5L19 7.5";
+    const d = /arrow/.test(value)
+      ? "M5 12h14m-6-6 6 6-6 6"
+      : /cross/.test(value)
+        ? "m6 6 12 12M18 6 6 18"
+        : /quote/.test(value)
+          ? "M7 17h4v-6H8a3 3 0 0 1 3-3V6a5 5 0 0 0-5 5v6Zm8 0h4v-6h-3a3 3 0 0 1 3-3V6a5 5 0 0 0-5 5v6Z"
+          : "m5 12.5 4.5 4.5L19 7.5";
     return (
-      <svg viewBox="0 0 24 24" style={{ fill: "none" }} stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        style={{ fill: "none" }}
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
         <path d={d} />
       </svg>
     );
@@ -143,7 +169,7 @@ function V2Icon({ value, icons }: { value: IconValue; icons: Record<string, stri
 
 /* ------------------------------------------------------------------ sections */
 
-type Variant = "hero" | "light" | "muted" | "stats" | "cta" | "dark";
+type Variant = "hero" | "light" | "muted" | "stats" | "cta" | "dark" | "logos";
 
 /** Page sections, with sections that only include a shared section (template) expanded. */
 function sectionsOf(children: EbNode[], ctx: RenderCtx): EbNode[] {
@@ -190,60 +216,63 @@ function variantOf(sec: EbNode, i: number, alt: { n: number }): Variant {
     ),
   );
   if (short && types.has("button") && w.length <= 5) return "cta";
+  if (types.has("ekitTestimonial")) return "dark";
+  if (types.has("imageCarousel") && w.length <= 4) return "logos";
   alt.n++;
   return alt.n % 2 ? "light" : "muted";
 }
 
 const SECTION: Record<Variant, string> = {
   hero: "v2-dark relative overflow-hidden bg-ink pb-20 pt-36 md:pb-28 md:pt-44",
-  light: "bg-white py-20 md:py-28",
-  muted: "bg-mist py-20 md:py-28",
-  stats: "v2-dark relative overflow-hidden bg-navy py-16 md:py-20",
-  cta: "bg-white py-16 md:py-20",
-  dark: "v2-dark bg-ink py-20 md:py-28",
+  light: "v2-sec relative bg-white py-20 md:py-28",
+  muted: "v2-sec v2-sec-muted relative bg-mist py-20 md:py-28",
+  stats: "v2-dark relative isolate overflow-hidden bg-ink py-20 md:py-24",
+  cta: "bg-white py-16 md:py-24",
+  dark: "v2-dark relative isolate overflow-hidden bg-ink py-20 md:py-28",
+  logos: "v2-sec relative bg-white py-16 md:py-20",
 };
 
-export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) {
+export function Sections({
+  doc,
+  ctx: pageCtx,
+}: {
+  doc: EbDoc;
+  ctx: RenderCtx;
+}) {
   const secs = sectionsOf(doc.children, pageCtx);
   // exactly one h1 per page: the page's first h1, else its first heading (a post's title is its h1)
   const all = secs.flatMap((sec) => widgets(sec));
-  const heads = all.filter((w) => w._type === "heading" && !isPlaceholder(w.text));
-  const h1 = all.some((w) => w._type === "postTitle") ? "" : (heads.find((w) => s(w.tag) === "h1") ?? heads[0])?._key;
+  const heads = all.filter(
+    (w) => w._type === "heading" && !isPlaceholder(w.text),
+  );
+  const h1 = all.some((w) => w._type === "postTitle")
+    ? ""
+    : (heads.find((w) => s(w.tag) === "h1") ?? heads[0])?._key;
   const ctx: RenderCtx = { ...pageCtx, h1 };
   const alt = { n: 0 };
   return (
     <>
       {secs.map((sec, i) => {
         const v = variantOf(sec, i, alt);
-        if (v === "hero") return <HeroSection key={sec._key} sec={sec} ctx={ctx} />;
+        if (v === "hero")
+          return <HeroSection key={sec._key} sec={sec} ctx={ctx} />;
         return (
           <section key={sec._key} className={SECTION[v]} data-section={v}>
-            {v === "stats" ? (
-              <>
-                <div
-                  className="v2-glow pointer-events-none absolute inset-0"
-                  aria-hidden="true"
-                />
-                <div
-                  className="v2-grid-bg pointer-events-none absolute inset-0"
-                  aria-hidden="true"
-                />
-              </>
-            ) : null}
+            {v === "stats" || v === "dark" ? <HeroBackdrop soft /> : null}
             <div className="relative mx-auto max-w-7xl px-5 lg:px-8">
               {v === "cta" ? (
                 <div
-                  className="v2-dark relative overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-navy-2 via-navy to-ink px-6 py-12 text-center md:px-16"
+                  className="v2-cta v2-dark relative isolate overflow-hidden rounded-[1.5rem] bg-ink px-6 py-14 text-center md:px-16 md:py-20"
                   data-reveal
                 >
-                  <div
-                    className="v2-glow pointer-events-none absolute inset-0 opacity-70"
-                    aria-hidden="true"
-                  />
+                  <HeroBackdrop soft />
                   <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-5 [&_.v2-btnrow]:justify-center">
                     <Block node={sec} ctx={ctx} hero={false} top />
+                    {ctx.phone ? <PhoneLink raw={ctx.phone} /> : null}
                   </div>
                 </div>
+              ) : splitText(sec) ? (
+                <SplitText node={sec} ctx={ctx} />
               ) : (
                 <Block node={sec} ctx={ctx} hero={false} top />
               )}
@@ -255,19 +284,63 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
   );
 }
 
+/* ------------------------------------------------------------------ text sections */
+
+const PROSE = new Set(["heading", "textEditor", "iconList", "divider", "button"]);
+
+/** A section of only headings, text and lists that opens with a heading and has enough text
+ *  to fill a column: drawn as heading on the left (sticky), text on the right. */
+function splitText(sec: EbNode) {
+  if (sec._merged) return false;
+  const top = unwrap(sec);
+  if (isBox(top) && kids(top).length >= 2 && kids(top).every(isBox)) return false;
+  const w = widgets(sec);
+  if (w.length < 3 || !w.every((x) => PROSE.has(x._type)) || w[0]._type !== "heading") return false;
+  if (w.filter((x) => x._type === "heading").length > 3) return false;
+  const body = w.filter((x) => x._type === "textEditor" || x._type === "iconList").length;
+  return body >= 1 && JSON.stringify(w).length > 900;
+}
+
+function SplitText({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
+  const w = widgets(node);
+  let n = 1;
+  while (n < w.length && (w[n]._type === "divider" || (w[n]._type === "heading" && n < 2 && levelOf(w[n]) >= levelOf(w[0])))) n++;
+  return (
+    <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+      <div className="lg:sticky lg:top-28 lg:self-start" data-reveal>
+        <div className="flex flex-col gap-5">
+          <Stack nodes={w.slice(0, n)} ctx={ctx} hero={false} />
+          <span className="block h-1 w-16 rounded-full bg-gradient-to-r from-brand-2 to-electric" aria-hidden="true" />
+        </div>
+      </div>
+      <div className="v2-split-body min-w-0" data-reveal>
+        <Stack nodes={w.slice(n)} ctx={ctx} hero={false} />
+      </div>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ hero */
 
-type HeroParts = { lead: EbNode[]; rest: EbNode[]; media?: EbNode; generic: boolean };
+type HeroParts = {
+  lead: EbNode[];
+  rest: EbNode[];
+  media?: EbNode;
+  generic: boolean;
+};
 
 /** The first section split into its text (lead), its own picture (media) and any rows of
  *  cards that follow inside it (rest). Multi-column heroes without a text column (the blog's
  *  featured + related posts) are drawn as they are (generic). */
 function heroParts(node: EbNode): HeroParts {
   let top = node;
-  while (isBox(top) && kids(top).length === 1 && isBox(kids(top)[0])) top = kids(top)[0];
+  while (isBox(top) && kids(top).length === 1 && isBox(kids(top)[0]))
+    top = kids(top)[0];
   let items = isBox(top) ? kids(top) : [top];
   let media: EbNode | undefined;
-  const isPic = (c: EbNode) => (isBox(c) && mediaOnly(c)) || (!isBox(c) && c._type === "image" && imgWidth(c) > 240);
+  const isPic = (c: EbNode) =>
+    (isBox(c) && mediaOnly(c)) ||
+    (!isBox(c) && c._type === "image" && imgWidth(c) > 240);
   if (items.length === 2 && items.every(isBox) && items.some(isPic)) {
     const mi = items.findIndex(isPic);
     media = items[mi];
@@ -276,16 +349,35 @@ function heroParts(node: EbNode): HeroParts {
     media = items.find(isPic);
     items = items.filter((c) => c !== media);
   }
-  if (!media && items.length >= 2 && items.every(isBox) && !items.some(badgeRow) && !items.some(texty))
+  if (
+    !media &&
+    items.length >= 2 &&
+    items.every(isBox) &&
+    !items.some(badgeRow) &&
+    !items.some(texty)
+  )
     return { lead: [], rest: [], generic: true };
-  const split = items.findIndex((c) => isBox(c) && !badgeRow(c) && !texty(c) && (kids(c).length >= 2 || !!cardsOf(c)));
-  return { lead: split < 0 ? items : items.slice(0, split), rest: split < 0 ? [] : items.slice(split), media, generic: false };
+  const split = items.findIndex(
+    (c) =>
+      isBox(c) &&
+      !badgeRow(c) &&
+      !texty(c) &&
+      (kids(c).length >= 2 || !!cardsOf(c)),
+  );
+  return {
+    lead: split < 0 ? items : items.slice(0, split),
+    rest: split < 0 ? [] : items.slice(split),
+    media,
+    generic: false,
+  };
 }
 
 /** The site's own key figures (the counters of the shared stats section), for the hero cards. */
 function siteStats(ctx: RenderCtx): EbNode[] {
   for (const t of Object.values(ctx.templates)) {
-    const c = t.children.flatMap((n) => widgets(n)).filter((w) => w._type === "counter");
+    const c = t.children
+      .flatMap((n) => widgets(n))
+      .filter((w) => w._type === "counter");
     if (c.length >= 3) return c;
   }
   return [];
@@ -297,7 +389,13 @@ function Count({ node }: { node: EbNode }) {
   return (
     <>
       {s(node.prefix)}
-      <span className="elementor-counter-number" data-duration="1800" data-to-value={end} data-from-value={s(node.start)} data-delimiter={delim}>
+      <span
+        className="elementor-counter-number"
+        data-duration="1800"
+        data-to-value={end}
+        data-from-value={s(node.start)}
+        data-delimiter={delim}
+      >
         {delim ? Number(end).toLocaleString("en-US").replace(/,/g, delim) : end}
       </span>
       <span className="text-brand-2">{s(node.suffix)}</span>
@@ -311,23 +409,35 @@ function HeroSection({ sec, ctx }: { sec: EbNode; ctx: RenderCtx }) {
   const parts = heroParts(sec);
   const home = ctx.path === "/";
   const stats = ctx.postKind ? [] : siteStats(ctx);
-  const mediaImg = parts.media ? (widgets(parts.media).find((w) => w._type === "image")?.image as ImgT | undefined) : undefined;
+  const mediaImg = parts.media
+    ? (widgets(parts.media).find((w) => w._type === "image")?.image as
+        ImgT | undefined)
+    : undefined;
   const photo = mediaImg?.src ? undefined : heroPhoto(ctx);
   // a hero that is only a title (Contact) stays a compact band
   const short = parts.lead.flatMap((n) => widgets(n)).length < 2;
   const showVisual = !parts.generic && !short && !!(mediaImg?.src || photo);
   return (
     <>
-      <section className={`v2-hero v2-dark relative isolate overflow-hidden bg-ink ${parts.rest.length ? "pb-40 md:pb-48" : "pb-20 md:pb-28"} ${home ? "lg:min-h-[100svh]" : ""}`} data-section="hero">
+      <section
+        className={`v2-hero v2-dark relative isolate overflow-hidden bg-ink ${parts.rest.length ? "pb-40 md:pb-48" : "pb-20 md:pb-28"} ${home ? "lg:min-h-[100svh]" : ""}`}
+        data-section="hero"
+      >
         <HeroBackdrop />
-        <div className={`relative mx-auto flex max-w-7xl items-center px-5 pt-32 md:pt-40 lg:px-8 ${home ? "lg:min-h-[calc(100svh-8rem)]" : ""}`}>
+        <div
+          className={`relative mx-auto flex max-w-7xl items-center px-5 pt-32 md:pt-40 lg:px-8 ${home ? "lg:min-h-[calc(100svh-8rem)]" : ""}`}
+        >
           {parts.generic ? (
             <div className="w-full">
               <Block node={sec} ctx={ctx} hero />
             </div>
           ) : (
-            <div className={`grid w-full items-center gap-14 ${showVisual ? "lg:grid-cols-[1.05fr_0.95fr]" : ""}`}>
-              <div className={`v2-hero-copy flex min-w-0 flex-col gap-6 ${showVisual ? "" : "max-w-4xl"}`}>
+            <div
+              className={`grid w-full items-center gap-14 ${showVisual ? "lg:grid-cols-[1.05fr_0.95fr]" : ""}`}
+            >
+              <div
+                className={`v2-hero-copy flex min-w-0 flex-col gap-6 ${showVisual ? "" : "max-w-4xl"}`}
+              >
                 <p className="v2-hero-pill">
                   <span className="v2-live-dot" aria-hidden="true" />
                   {BRAND_LINE}
@@ -349,7 +459,9 @@ function HeroSection({ sec, ctx }: { sec: EbNode; ctx: RenderCtx }) {
                   </dl>
                 ) : null}
               </div>
-              {showVisual ? <HeroVisual img={mediaImg} photo={photo} stats={stats} /> : null}
+              {showVisual ? (
+                <HeroVisual img={mediaImg} photo={photo} stats={stats} />
+              ) : null}
             </div>
           )}
         </div>
@@ -360,7 +472,11 @@ function HeroSection({ sec, ctx }: { sec: EbNode; ctx: RenderCtx }) {
         ) : null}
       </section>
       {parts.rest.length ? (
-        <section className="relative z-10 -mt-28 pb-6 md:-mt-36" data-section="hero-cards" id="v2-next">
+        <section
+          className="relative z-10 -mt-28 pb-6 md:-mt-36"
+          data-section="hero-cards"
+          id="v2-next"
+        >
           <div className="mx-auto max-w-7xl px-5 lg:px-8 [&_.v2-card]:shadow-[0_30px_60px_-30px_rgba(0,21,46,0.35)]">
             <Stack nodes={parts.rest} ctx={ctx} hero={false} />
           </div>
@@ -372,50 +488,99 @@ function HeroSection({ sec, ctx }: { sec: EbNode; ctx: RenderCtx }) {
   );
 }
 
-function HeroBackdrop() {
+function HeroBackdrop({ soft }: { soft?: boolean }) {
   return (
-    <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+    <div
+      className={`pointer-events-none absolute inset-0 -z-10 ${soft ? "v2-backdrop-soft" : ""}`}
+      aria-hidden="true"
+    >
       <div className="v2-aurora">
         <span />
         <span />
         <span />
       </div>
       <div className="v2-hero-grid absolute inset-0" />
-      <svg className="v2-flow absolute inset-0 h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="v2flow" x1="0" x2="1">
-            <stop offset="0" stopColor="#3cc8f5" stopOpacity="0" />
-            <stop offset=".5" stopColor="#3cc8f5" />
-            <stop offset="1" stopColor="#2563eb" stopOpacity="0" />
-          </linearGradient>
-        </defs>
+      <svg
+        className="v2-flow absolute inset-0 h-full w-full"
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        {soft ? null : (
+          <defs>
+            <linearGradient id="v2flow" x1="0" x2="1">
+              <stop offset="0" stopColor="#3cc8f5" stopOpacity="0" />
+              <stop offset=".5" stopColor="#3cc8f5" />
+              <stop offset="1" stopColor="#2563eb" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+        )}
         <path d="M760 860 C 900 760 960 700 1100 700 S 1320 640 1500 520" />
         <path d="M700 120 C 860 150 980 90 1120 110 S 1360 170 1500 120" />
         <path d="M-40 870 C 200 840 380 880 600 850 S 900 800 1000 900" />
       </svg>
-      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-ink" />
+      {soft ? null : (
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-ink" />
+      )}
     </div>
   );
 }
 
-function HeroVisual({ img, photo, stats }: { img?: ImgT; photo?: string; stats: EbNode[] }) {
-  const isPhoto = !!photo || (!!img && (!!PHOTO_SWAP[img.src] || /\.(jpe?g)$/i.test(img.src)));
-  const pic: ImgT = photo ? { src: photo, alt: "", width: 1600, height: 1067 } : img!;
+/** "Or call (866) 217-7225" under a call to action. */
+function PhoneLink({ raw }: { raw: string }) {
+  const tel = phoneParts(raw);
+  return (
+    <a
+      href={tel.href}
+      className="inline-flex items-center gap-2 text-sm font-medium text-white/70 transition hover:text-white"
+    >
+      <span className="grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/5 [&_svg]:h-3.5 [&_svg]:w-3.5">
+        <Phone />
+      </span>
+      Or call {tel.label}
+    </a>
+  );
+}
+
+function HeroVisual({
+  img,
+  photo,
+  stats,
+}: {
+  img?: ImgT;
+  photo?: string;
+  stats: EbNode[];
+}) {
+  const isPhoto =
+    !!photo ||
+    (!!img && (!!PHOTO_SWAP[img.src] || /\.(jpe?g)$/i.test(img.src)));
+  const pic: ImgT = photo
+    ? { src: photo, alt: "", width: 1600, height: 1067 }
+    : img!;
   const [a, b, c] = stats;
   return (
     <div className="v2-hero-visual relative hidden lg:block" data-tilt>
       <div className="v2-tilt relative">
-        <div className="absolute -inset-10 rounded-[2rem] bg-[radial-gradient(closest-side,rgba(37,99,235,0.45),transparent)] blur-2xl" aria-hidden="true" />
+        <div
+          className="absolute -inset-10 rounded-[2rem] bg-[radial-gradient(closest-side,rgba(37,99,235,0.45),transparent)] blur-2xl"
+          aria-hidden="true"
+        />
         <div className="v2-frame relative overflow-hidden rounded-[1.25rem] border border-white/15 bg-white/[0.04] shadow-[0_50px_100px_-40px_rgba(0,0,0,0.8)] backdrop-blur">
-          <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-2.5" aria-hidden="true">
+          <div
+            className="flex items-center gap-1.5 border-b border-white/10 px-4 py-2.5"
+            aria-hidden="true"
+          >
             <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
             <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
             <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
             <span className="ml-3 h-2 w-40 rounded-full bg-white/10" />
           </div>
-          <div className={`relative aspect-[5/4] ${isPhoto ? "v2-photo [&_img]:h-full [&_img]:w-full" : "grid place-items-center bg-white p-8 [&_img]:max-h-full [&_img]:w-auto [&_img]:object-contain"}`}>
+          <div
+            className={`relative aspect-[5/4] ${isPhoto ? "v2-photo [&_img]:h-full [&_img]:w-full" : "grid place-items-center bg-white p-8 [&_img]:max-h-full [&_img]:w-auto [&_img]:object-contain"}`}
+          >
             <Img img={{ ...pic, dw: 640, dh: 512, sizes: "600px" }} />
-            {isPhoto ? <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" /> : null}
+            {isPhoto ? (
+              <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" />
+            ) : null}
             <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-white/15 bg-ink/70 px-3.5 py-2 text-sm font-medium text-white backdrop-blur">
               <span className="v2-live-dot" aria-hidden="true" />
               24/7 SOC monitoring
@@ -423,9 +588,22 @@ function HeroVisual({ img, photo, stats }: { img?: ImgT; photo?: string; stats: 
           </div>
         </div>
         {a ? (
-          <div className="v2-float v2-glass absolute -left-12 top-16 w-56" style={{ animationDelay: "0s" }}>
-            <span className="v2-icon-tile v2-icon-solid !h-10 !w-10 text-white" aria-hidden="true">
-              <svg viewBox="0 0 24 24" style={{ fill: "none" }} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <div
+            className="v2-float v2-glass absolute -left-12 top-16 w-56"
+            style={{ animationDelay: "0s" }}
+          >
+            <span
+              className="v2-icon-tile v2-icon-solid !h-10 !w-10 text-white"
+              aria-hidden="true"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                style={{ fill: "none" }}
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M12 3 5 6v6c0 4.4 3 8.3 7 9 4-.7 7-4.6 7-9V6l-7-3Z" />
                 <path d="m9 12 2 2 4-4" />
               </svg>
@@ -437,18 +615,32 @@ function HeroVisual({ img, photo, stats }: { img?: ImgT; photo?: string; stats: 
           </div>
         ) : null}
         {b ? (
-          <div className="v2-float v2-glass absolute -right-8 -top-8 flex items-center gap-3" style={{ animationDelay: "-2s" }}>
+          <div
+            className="v2-float v2-glass absolute -right-8 -top-8 flex items-center gap-3"
+            style={{ animationDelay: "-2s" }}
+          >
             <span className="font-display text-3xl font-bold text-white">
               <Count node={b} />
             </span>
-            <span className="max-w-[7rem] text-sm leading-tight text-white/65">{s(b.title)}</span>
+            <span className="max-w-[7rem] text-sm leading-tight text-white/65">
+              {s(b.title)}
+            </span>
           </div>
         ) : null}
         {c ? (
-          <div className="v2-float v2-glass absolute -bottom-10 right-10 flex items-center gap-3" style={{ animationDelay: "-4s" }}>
+          <div
+            className="v2-float v2-glass absolute -bottom-10 right-10 flex items-center gap-3"
+            style={{ animationDelay: "-4s" }}
+          >
             <span className="flex -space-x-2" aria-hidden="true">
               {["#3cc8f5", "#2563eb", "#21aae1"].map((col) => (
-                <span key={col} className="h-8 w-8 rounded-full border-2 border-ink" style={{ background: `linear-gradient(135deg, ${col}, #00152e)` }} />
+                <span
+                  key={col}
+                  className="h-8 w-8 rounded-full border-2 border-ink"
+                  style={{
+                    background: `linear-gradient(135deg, ${col}, #00152e)`,
+                  }}
+                />
               ))}
             </span>
             <span>
@@ -468,12 +660,21 @@ function HeroVisual({ img, photo, stats }: { img?: ImgT; photo?: string; stats: 
 function heroPhoto(ctx: RenderCtx): string | undefined {
   if (ctx.postKind) return undefined;
   const p = ctx.path ?? "/";
-  if (/locations|managed-it-services\/[a-z-]+-[a-z]{2}\//.test(p)) return PHOTOS.city;
+  if (/locations|managed-it-services\/[a-z-]+-[a-z]{2}\//.test(p))
+    return PHOTOS.city;
   if (/helpdesk|help-desk|contact|onsite/.test(p)) return PHOTOS.support;
-  if (/backup|recovery|noc|network-operations|cloud|infrastructure/.test(p)) return PHOTOS.dc;
-  if (/cyber|security|soc|mdr|xdr|edr|firewall|penetration|vulnerab|dark-web|phish|forensic|siem|sase|mfa|trust|compliance/.test(p)) return PHOTOS.soc;
-  if (/consult|about|partner|industr|case-stud|career/.test(p)) return PHOTOS.board;
-  if (/blog|resources|whitepaper|datasheet|guide/.test(p)) return PHOTOS.analytics;
+  if (/backup|recovery|noc|network-operations|cloud|infrastructure/.test(p))
+    return PHOTOS.dc;
+  if (
+    /cyber|security|soc|mdr|xdr|edr|firewall|penetration|vulnerab|dark-web|phish|forensic|siem|sase|mfa|trust|compliance/.test(
+      p,
+    )
+  )
+    return PHOTOS.soc;
+  if (/consult|about|partner|industr|case-stud|career/.test(p))
+    return PHOTOS.board;
+  if (/blog|resources|whitepaper|datasheet|guide/.test(p))
+    return PHOTOS.analytics;
   return PHOTOS.dcwoman;
 }
 
@@ -495,6 +696,22 @@ function Block({ node, ctx, hero, top }: BP): ReactNode {
       </div>
     );
   const ks = kids(node);
+  // a widget (FAQ, text, list) next to a large picture: side by side
+  if (ks.length === 2 && !ks.some(isBox)) {
+    const pi = ks.findIndex((k) => k._type === "image" && imgWidth(k) > 240);
+    const other = ks[1 - pi];
+    if (pi >= 0 && ["nestedAccordion", "textEditor", "iconList"].includes(other?._type))
+      return (
+        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          <div className={`min-w-0 ${pi === 0 ? "lg:order-2" : ""}`} data-reveal>
+            <Widget node={other} ctx={ctx} hero={false} />
+          </div>
+          <div className="v2-media-col min-w-0" data-reveal>
+            <MediaFrame node={ks[pi]} ctx={ctx} hero={false} />
+          </div>
+        </div>
+      );
+  }
   if (node._merged) return <Stack nodes={ks} ctx={ctx} hero={false} top />;
   // rows of cards with one intro column among them: the intro on top, then one grid
   if (ks.length && ks.every(isBox)) {
@@ -655,7 +872,8 @@ function Columns({
   const n = nodes.length;
   const media = nodes.map(mediaOnly);
   // an article and its sidebar
-  const article = n === 2 && widgets(nodes[0]).some((x) => x._type === "postContent");
+  const article =
+    n === 2 && widgets(nodes[0]).some((x) => x._type === "postContent");
   if (n === 2 && article)
     return (
       <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14">
@@ -721,14 +939,15 @@ function Columns({
 
 function MediaFrame({ node, ctx, hero }: BP) {
   return (
-    <div className="relative">
+    <div className="v2-media relative">
+      <div className="v2-media-deco" aria-hidden="true" />
       {hero ? (
         <div
           className="absolute -inset-6 rounded-[1.6rem] bg-gradient-to-tr from-brand/30 via-electric/20 to-transparent blur-2xl"
           aria-hidden="true"
         />
       ) : null}
-      <div className="relative overflow-hidden rounded-[1.1rem] border border-line/60 shadow-[0_40px_80px_-40px_rgba(0,21,46,0.45)] [&_img]:h-auto [&_img]:w-full">
+      <div className="v2-media-frame relative overflow-hidden rounded-[1.1rem] border border-line/60 shadow-[0_40px_80px_-40px_rgba(0,21,46,0.45)] [&_img]:h-auto [&_img]:w-full">
         <Block node={node} ctx={ctx} hero={hero} />
       </div>
     </div>
@@ -757,6 +976,12 @@ function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
       </div>
     );
   const n = cards.length;
+  // three across: wide cards fill what would be a half-empty last row (bento layout)
+  const three = !(n === 2 || n === 4 || n === 8);
+  const wide = (i: number) =>
+    three &&
+    n > 3 &&
+    ((n % 3 === 2 && i === 0) || (n % 3 === 1 && (i === 0 || i === 4)));
   const cols =
     n === 2
       ? "@xl:grid-cols-2"
@@ -770,9 +995,10 @@ function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
           <div
             key={c._key}
             data-reveal
+            className={wide(i) ? "@4xl:col-span-2" : undefined}
             style={{ transitionDelay: `${(i % 4) * 70}ms` }}
           >
-            <Card node={c} ctx={ctx} />
+            <Card node={c} ctx={ctx} index={n >= 3 ? i + 1 : undefined} />
           </div>
         ))}
       </div>
@@ -789,7 +1015,15 @@ type FlipSide = {
   button?: Link & { text: string };
 };
 
-function Card({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
+function Card({
+  node,
+  ctx,
+  index,
+}: {
+  node: EbNode;
+  ctx: RenderCtx;
+  index?: number;
+}) {
   let media: ReactNode = null;
   let title: string | undefined;
   let text: ReactNode = null;
@@ -805,7 +1039,10 @@ function Card({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
     img?.src ? (
       DECOR.has(img.src) ? (
         <span className="v2-icon-tile v2-icon-solid text-white">
-          <V2Icon value='<i class="icon icon-checkmark"></i>' icons={ctx.icons} />
+          <V2Icon
+            value='<i class="icon icon-checkmark"></i>'
+            icons={ctx.icons}
+          />
         </span>
       ) : PHOTO_SWAP[img.src] ? (
         <div className="v2-photo -mx-[1.6rem] -mt-[1.6rem] mb-2 aspect-[16/10] overflow-hidden rounded-t-[0.9rem] [&_img]:h-full [&_img]:w-full">
@@ -856,15 +1093,17 @@ function Card({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
     case "flipBox": {
       const f = (node.front ?? {}) as FlipSide;
       const b = (node.back ?? {}) as FlipSide;
-      media = f.image?.src && (ICON_FLAT.has(f.image.src) || PHOTO_SWAP[f.image.src]) ? (
-        imgTile(f.image)
-      ) : f.image?.src ? (
-        <span className="v2-icon-tile v2-icon-solid">
-          <Img img={f.image} />
-        </span>
-      ) : (
-        iconTile(f.icon)
-      );
+      media =
+        f.image?.src &&
+        (ICON_FLAT.has(f.image.src) || PHOTO_SWAP[f.image.src]) ? (
+          imgTile(f.image)
+        ) : f.image?.src ? (
+          <span className="v2-icon-tile v2-icon-solid">
+            <Img img={f.image} />
+          </span>
+        ) : (
+          iconTile(f.icon)
+        );
       title = f.title || b.title;
       const body = b.body?.length ? b.body : f.body;
       text = body?.length ? (
@@ -899,7 +1138,12 @@ function Card({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
   if (button?.href && !link?.href) link = button;
   const H = "h3";
   return (
-    <div className="v2-card group">
+    <div className="v2-card v2-spot group">
+      {index ? (
+        <span className="v2-index" aria-hidden="true">
+          {String(index).padStart(2, "0")}
+        </span>
+      ) : null}
       {media}
       {title ? (
         <H className="v2-h3 !text-[1.15rem]">
@@ -948,10 +1192,10 @@ function Stat({ node }: { node: EbNode }) {
     : end;
   return (
     <div
-      className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur"
+      className="v2-stat v2-spot relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-7 backdrop-blur"
       data-reveal
     >
-      <p className="font-display text-4xl font-extrabold tracking-tight text-white md:text-5xl">
+      <p className="font-display text-5xl font-extrabold tracking-tight text-white md:text-6xl">
         {s(node.prefix)}
         <span
           className="elementor-counter-number"
@@ -979,14 +1223,31 @@ function Stat({ node }: { node: EbNode }) {
 
 function Eyebrow({ node, h1 }: { node: EbNode; h1?: string }) {
   const own = s(node.tag) && /^h[1-6]$/.test(s(node.tag)!) ? s(node.tag)! : "p";
-  const P = (h1 === undefined ? own : node._key === h1 ? "h1" : own === "h1" ? "h2" : own) as "p";
+  const P = (
+    h1 === undefined ? own : node._key === h1 ? "h1" : own === "h1" ? "h2" : own
+  ) as "p";
   return <P className="v2-eyebrow" dangerouslySetInnerHTML={html(node.text)} />;
 }
 
-function HeadingW({ node, hero, h1 }: { node: EbNode; hero: boolean; h1?: string }) {
+function HeadingW({
+  node,
+  hero,
+  h1,
+}: {
+  node: EbNode;
+  hero: boolean;
+  h1?: string;
+}) {
   if (isPlaceholder(node.text)) return null;
   const own = s(node.tag) ?? "h2";
-  const tag = h1 === undefined ? own : node._key === h1 ? "h1" : own === "h1" ? "h2" : own;
+  const tag =
+    h1 === undefined
+      ? own
+      : node._key === h1
+        ? "h1"
+        : own === "h1"
+          ? "h2"
+          : own;
   const T = (/^(h[1-6]|p|div|span)$/.test(tag) ? tag : "h2") as "h2";
   const lvl = levelOf(node);
   const cls =
@@ -1060,7 +1321,9 @@ function ListW({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
       </ul>
     );
   return (
-    <ul className={`grid gap-3 ${items.some((it) => (it.text ?? "").length > 110) ? "" : "@lg:grid-cols-2"}`}>
+    <ul
+      className={`grid gap-3 ${items.some((it) => (it.text ?? "").length > 110) ? "" : "@lg:grid-cols-2"}`}
+    >
       {items.map((it) => (
         <li
           key={it._key}
@@ -1106,10 +1369,13 @@ function AccordionW({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
   const items = (node.items as AccItem[]) ?? [];
   return (
     <div className="flex flex-col gap-3">
-      {items.map((it) => (
+      {items.map((it, i) => (
         <details key={it._key} className="v2-acc" open={it.open}>
           <summary>
-            <span dangerouslySetInnerHTML={html(it.title)} />
+            <span className="v2-acc-num" aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <span className="flex-1" dangerouslySetInnerHTML={html(it.title)} />
             <span className="v2-plus" aria-hidden="true">
               <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none">
                 <path
@@ -1144,6 +1410,42 @@ function LogosW({ node }: { node: EbNode }) {
         <Img img={sl.image} />
       </div>
     ));
+  // logo sheets (several logos in one wide image): shown whole, one under the other
+  if (slides.every((sl) => (sl.image.width ?? 0) > 3 * (sl.image.height ?? 1)))
+    return (
+      <div className="flex flex-col gap-4" data-reveal>
+        {slides.map((sl) => (
+          <div key={sl._key} className="rounded-2xl border border-line bg-white px-6 py-5 shadow-sm [&_img]:h-auto [&_img]:w-full">
+            <Img img={{ ...sl.image, dw: 1200, dh: Math.round((1200 * (sl.image.height ?? 180)) / (sl.image.width ?? 1536)), sizes: "(max-width: 1280px) 100vw, 1200px" }} />
+          </div>
+        ))}
+      </div>
+    );
+  if (slides.length >= 10) {
+    const half = Math.ceil(slides.length / 2);
+    const part = (list: Slide[], dup: boolean) =>
+      list.map((sl) => (
+        <div
+          key={(dup ? "d" : "") + sl._key}
+          className="v2-logo"
+          aria-hidden={dup || undefined}
+        >
+          <Img img={sl.image} />
+        </div>
+      ));
+    return (
+      <div className="flex flex-col gap-4" data-reveal>
+        {[slides.slice(0, half), slides.slice(half)].map((list, r) => (
+          <div key={r} className="v2-marquee overflow-hidden">
+            <div className={`v2-marquee-track ${r ? "v2-reverse" : ""}`}>
+              {part(list, false)}
+              {part(list, true)}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
   return (
     <div className="v2-marquee overflow-hidden" data-reveal>
       <div className="v2-marquee-track">
@@ -1167,36 +1469,57 @@ function TestimonialsW({ node }: { node: EbNode }) {
   const items = ((node.items as Testimonial[]) ?? []).filter(
     (t) => !isPlaceholder(t.quote),
   );
+  const avg = items.length
+    ? items.reduce((a, t) => a + (t.stars || 5), 0) / items.length
+    : 0;
   return (
-    <div className="gap-6 md:columns-2 lg:columns-3">
-      {items.map((t) => (
-        <figure
-          key={t._key}
-          className="v2-card mb-6 !h-auto break-inside-avoid"
+    <div className="flex flex-col gap-10">
+      {items.length ? (
+        <p
+          className="flex flex-wrap items-center gap-3 text-sm text-white/70"
           data-reveal
         >
-          <div
-            className="text-amber-400"
-            aria-label={`${t.stars} out of 5 stars`}
+          <span className="font-display text-3xl font-bold text-white">
+            {avg.toFixed(1)}
+          </span>
+          <span className="text-amber-400" aria-hidden="true">
+            ★★★★★
+          </span>
+          <span>average rating from {items.length} client reviews</span>
+        </p>
+      ) : null}
+      <div className="gap-6 md:columns-2 lg:columns-3">
+        {items.map((t) => (
+          <figure
+            key={t._key}
+            className="v2-card v2-spot v2-quote mb-6 !h-auto break-inside-avoid"
+            data-reveal
           >
-            {"★".repeat(t.stars || 5)}
-          </div>
-          <blockquote className="text-[1.02rem] leading-relaxed text-navy">
-            “{t.quote}”
-          </blockquote>
-          <figcaption className="mt-auto flex items-center gap-3 pt-3">
-            {t.image?.src ? (
-              <span className="h-11 w-11 overflow-hidden rounded-full [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
-                <Img img={t.image} />
+            <div
+              className="text-amber-400"
+              aria-label={`${t.stars} out of 5 stars`}
+            >
+              {"★".repeat(t.stars || 5)}
+            </div>
+            <blockquote className="text-[1.02rem] leading-relaxed text-navy [.v2-dark_&]:text-white/85">
+              “{t.quote}”
+            </blockquote>
+            <figcaption className="mt-auto flex items-center gap-3 pt-3">
+              {t.image?.src ? (
+                <span className="h-11 w-11 overflow-hidden rounded-full [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
+                  <Img img={t.image} />
+                </span>
+              ) : null}
+              <span>
+                <span className="block font-semibold text-navy [.v2-dark_&]:text-white">
+                  {t.name}
+                </span>
+                <span className="block text-sm">{t.designation}</span>
               </span>
-            ) : null}
-            <span>
-              <span className="block font-semibold text-navy">{t.name}</span>
-              <span className="block text-sm">{t.designation}</span>
-            </span>
-          </figcaption>
-        </figure>
-      ))}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
     </div>
   );
 }
@@ -1206,7 +1529,9 @@ function ImageW({ node, hero }: { node: EbNode; hero: boolean }) {
   if (!img) return null;
   if (ICON_IMAGES.has(img.src) || ICON_FLAT.has(img.src))
     return (
-      <span className={`v2-icon-tile ${ICON_FLAT.has(img.src) ? "v2-icon-flat" : "v2-icon-solid v2-icon-white"}`}>
+      <span
+        className={`v2-icon-tile ${ICON_FLAT.has(img.src) ? "v2-icon-flat" : "v2-icon-solid v2-icon-white"}`}
+      >
         <Img img={img} />
       </span>
     );
@@ -1215,9 +1540,14 @@ function ImageW({ node, hero }: { node: EbNode; hero: boolean }) {
   const pic = (
     <Img
       img={img}
+      swapKey={node._key}
       priority={hero}
       className={
-        small ? "h-auto max-h-28 w-auto" : "h-auto w-full rounded-[1.1rem]"
+        small
+          ? "h-auto max-h-28 w-auto"
+          : PHOTO_SWAP[img.src] || /\.jpe?g$/i.test(img.src)
+            ? "v2-wide-photo w-full rounded-[1.1rem] object-cover"
+            : "mx-auto h-auto max-h-[620px] w-auto max-w-full rounded-[1.1rem] object-contain"
       }
     />
   );
