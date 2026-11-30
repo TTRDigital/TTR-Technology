@@ -25,6 +25,7 @@ import { isPlaceholder, safeInline } from "@/lib/text";
 import { PostsV2 } from "./Posts";
 import { Arrow } from "./ui";
 import { ICON_FLAT, ICON_IMAGES, PHOTO_SWAP, PHOTOS } from "@/lib/v2-visuals";
+import { BRAND_LINE, TAGLINE } from "@/lib/data/site";
 
 /*
  * The redesign lays every page out from its structure: each section of the page's element
@@ -214,9 +215,10 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
     <>
       {secs.map((sec, i) => {
         const v = variantOf(sec, i, alt);
+        if (v === "hero") return <HeroSection key={sec._key} sec={sec} ctx={ctx} />;
         return (
           <section key={sec._key} className={SECTION[v]} data-section={v}>
-            {v === "hero" || v === "stats" ? (
+            {v === "stats" ? (
               <>
                 <div
                   className="v2-glow pointer-events-none absolute inset-0"
@@ -242,8 +244,6 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
                     <Block node={sec} ctx={ctx} hero={false} top />
                   </div>
                 </div>
-              ) : v === "hero" ? (
-                <Hero node={sec} ctx={ctx} />
               ) : (
                 <Block node={sec} ctx={ctx} hero={false} top />
               )}
@@ -257,40 +257,210 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
 
 /* ------------------------------------------------------------------ hero */
 
-/** The first section: its text (left) with its own picture, or a graphic, on the right; any
- *  rows of cards that follow inside it run full width underneath. */
-function Hero({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
+type HeroParts = { lead: EbNode[]; rest: EbNode[]; media?: EbNode; generic: boolean };
+
+/** The first section split into its text (lead), its own picture (media) and any rows of
+ *  cards that follow inside it (rest). Multi-column heroes without a text column (the blog's
+ *  featured + related posts) are drawn as they are (generic). */
+function heroParts(node: EbNode): HeroParts {
   let top = node;
-  while (isBox(top) && kids(top).length === 1 && isBox(kids(top)[0]))
-    top = kids(top)[0];
-  const items = isBox(top) ? kids(top) : [top];
-  const media =
-    items.some((c) => isBox(c) && mediaOnly(c)) ||
-    items.some((c) => !isBox(c) && c._type === "image" && imgWidth(c) > 240);
-  if (
-    media ||
-    (items.length >= 2 && items.every(isBox) && !items.some(badgeRow))
-  )
-    return <Block node={node} ctx={ctx} hero />;
-  const split = items.findIndex(
-    (c) => isBox(c) && !badgeRow(c) && (kids(c).length >= 2 || !!cardsOf(c)),
-  );
-  const lead = split < 0 ? items : items.slice(0, split);
-  const rest = split < 0 ? [] : items.slice(split);
+  while (isBox(top) && kids(top).length === 1 && isBox(kids(top)[0])) top = kids(top)[0];
+  let items = isBox(top) ? kids(top) : [top];
+  let media: EbNode | undefined;
+  const isPic = (c: EbNode) => (isBox(c) && mediaOnly(c)) || (!isBox(c) && c._type === "image" && imgWidth(c) > 240);
+  if (items.length === 2 && items.every(isBox) && items.some(isPic)) {
+    const mi = items.findIndex(isPic);
+    media = items[mi];
+    items = kids(items[1 - mi]);
+  } else if (items.some(isPic)) {
+    media = items.find(isPic);
+    items = items.filter((c) => c !== media);
+  }
+  if (!media && items.length >= 2 && items.every(isBox) && !items.some(badgeRow) && !items.some(texty))
+    return { lead: [], rest: [], generic: true };
+  const split = items.findIndex((c) => isBox(c) && !badgeRow(c) && !texty(c) && (kids(c).length >= 2 || !!cardsOf(c)));
+  return { lead: split < 0 ? items : items.slice(0, split), rest: split < 0 ? [] : items.slice(split), media, generic: false };
+}
+
+/** The site's own key figures (the counters of the shared stats section), for the hero cards. */
+function siteStats(ctx: RenderCtx): EbNode[] {
+  for (const t of Object.values(ctx.templates)) {
+    const c = t.children.flatMap((n) => widgets(n)).filter((w) => w._type === "counter");
+    if (c.length >= 3) return c;
+  }
+  return [];
+}
+
+function Count({ node }: { node: EbNode }) {
+  const end = s(node.end) ?? "0";
+  const delim = s(node.delimiter);
   return (
     <>
-      <div className="grid items-center gap-12 lg:grid-cols-[1.12fr_0.88fr]">
-        <div className="flex min-w-0 flex-col gap-6" data-reveal>
-          <Stack nodes={lead} ctx={ctx} hero />
-        </div>
-        {heroPhoto(ctx) ? <HeroPhoto src={heroPhoto(ctx)!} /> : null}
-      </div>
-      {rest.length ? (
-        <div className="mt-16 md:mt-24">
-          <Stack nodes={rest} ctx={ctx} hero={false} />
-        </div>
-      ) : null}
+      {s(node.prefix)}
+      <span className="elementor-counter-number" data-duration="1800" data-to-value={end} data-from-value={s(node.start)} data-delimiter={delim}>
+        {delim ? Number(end).toLocaleString("en-US").replace(/,/g, delim) : end}
+      </span>
+      <span className="text-brand-2">{s(node.suffix)}</span>
     </>
+  );
+}
+
+/** The first screen: animated aurora + grid + data lines behind the page's own headline, and a
+ *  3D-tilting picture with floating glass cards of the site's real figures. */
+function HeroSection({ sec, ctx }: { sec: EbNode; ctx: RenderCtx }) {
+  const parts = heroParts(sec);
+  const home = ctx.path === "/";
+  const stats = ctx.postKind ? [] : siteStats(ctx);
+  const mediaImg = parts.media ? (widgets(parts.media).find((w) => w._type === "image")?.image as ImgT | undefined) : undefined;
+  const photo = mediaImg?.src ? undefined : heroPhoto(ctx);
+  // a hero that is only a title (Contact) stays a compact band
+  const short = parts.lead.flatMap((n) => widgets(n)).length < 2;
+  const showVisual = !parts.generic && !short && !!(mediaImg?.src || photo);
+  return (
+    <>
+      <section className={`v2-hero v2-dark relative isolate overflow-hidden bg-ink ${parts.rest.length ? "pb-40 md:pb-48" : "pb-20 md:pb-28"} ${home ? "lg:min-h-[100svh]" : ""}`} data-section="hero">
+        <HeroBackdrop />
+        <div className={`relative mx-auto flex max-w-7xl items-center px-5 pt-32 md:pt-40 lg:px-8 ${home ? "lg:min-h-[calc(100svh-8rem)]" : ""}`}>
+          {parts.generic ? (
+            <div className="w-full">
+              <Block node={sec} ctx={ctx} hero />
+            </div>
+          ) : (
+            <div className={`grid w-full items-center gap-14 ${showVisual ? "lg:grid-cols-[1.05fr_0.95fr]" : ""}`}>
+              <div className={`v2-hero-copy flex min-w-0 flex-col gap-6 ${showVisual ? "" : "max-w-4xl"}`}>
+                <p className="v2-hero-pill">
+                  <span className="v2-live-dot" aria-hidden="true" />
+                  {BRAND_LINE}
+                  <span className="hidden sm:inline">
+                    <span className="text-white/40">·</span> {TAGLINE}
+                  </span>
+                </p>
+                <Stack nodes={parts.lead} ctx={ctx} hero />
+                {stats.length ? (
+                  <dl className="mt-2 grid max-w-md grid-cols-3 gap-4 border-t border-white/10 pt-6 lg:hidden">
+                    {stats.slice(0, 3).map((st) => (
+                      <div key={st._key}>
+                        <dt className="text-xs text-white/60">{s(st.title)}</dt>
+                        <dd className="font-display text-2xl font-bold text-white">
+                          <Count node={st} />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : null}
+              </div>
+              {showVisual ? <HeroVisual img={mediaImg} photo={photo} stats={stats} /> : null}
+            </div>
+          )}
+        </div>
+        {home && !parts.rest.length ? (
+          <a href="#v2-next" className="v2-scroll-cue" aria-label="Scroll down">
+            <span />
+          </a>
+        ) : null}
+      </section>
+      {parts.rest.length ? (
+        <section className="relative z-10 -mt-28 pb-6 md:-mt-36" data-section="hero-cards" id="v2-next">
+          <div className="mx-auto max-w-7xl px-5 lg:px-8 [&_.v2-card]:shadow-[0_30px_60px_-30px_rgba(0,21,46,0.35)]">
+            <Stack nodes={parts.rest} ctx={ctx} hero={false} />
+          </div>
+        </section>
+      ) : (
+        <span id="v2-next" />
+      )}
+    </>
+  );
+}
+
+function HeroBackdrop() {
+  return (
+    <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+      <div className="v2-aurora">
+        <span />
+        <span />
+        <span />
+      </div>
+      <div className="v2-hero-grid absolute inset-0" />
+      <svg className="v2-flow absolute inset-0 h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="v2flow" x1="0" x2="1">
+            <stop offset="0" stopColor="#3cc8f5" stopOpacity="0" />
+            <stop offset=".5" stopColor="#3cc8f5" />
+            <stop offset="1" stopColor="#2563eb" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d="M760 860 C 900 760 960 700 1100 700 S 1320 640 1500 520" />
+        <path d="M700 120 C 860 150 980 90 1120 110 S 1360 170 1500 120" />
+        <path d="M-40 870 C 200 840 380 880 600 850 S 900 800 1000 900" />
+      </svg>
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-ink" />
+    </div>
+  );
+}
+
+function HeroVisual({ img, photo, stats }: { img?: ImgT; photo?: string; stats: EbNode[] }) {
+  const isPhoto = !!photo || (!!img && (!!PHOTO_SWAP[img.src] || /\.(jpe?g)$/i.test(img.src)));
+  const pic: ImgT = photo ? { src: photo, alt: "", width: 1600, height: 1067 } : img!;
+  const [a, b, c] = stats;
+  return (
+    <div className="v2-hero-visual relative hidden lg:block" data-tilt>
+      <div className="v2-tilt relative">
+        <div className="absolute -inset-10 rounded-[2rem] bg-[radial-gradient(closest-side,rgba(37,99,235,0.45),transparent)] blur-2xl" aria-hidden="true" />
+        <div className="v2-frame relative overflow-hidden rounded-[1.25rem] border border-white/15 bg-white/[0.04] shadow-[0_50px_100px_-40px_rgba(0,0,0,0.8)] backdrop-blur">
+          <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-2.5" aria-hidden="true">
+            <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+            <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+            <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+            <span className="ml-3 h-2 w-40 rounded-full bg-white/10" />
+          </div>
+          <div className={`relative aspect-[5/4] ${isPhoto ? "v2-photo [&_img]:h-full [&_img]:w-full" : "grid place-items-center bg-white p-8 [&_img]:max-h-full [&_img]:w-auto [&_img]:object-contain"}`}>
+            <Img img={{ ...pic, dw: 640, dh: 512, sizes: "600px" }} />
+            {isPhoto ? <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" /> : null}
+            <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-white/15 bg-ink/70 px-3.5 py-2 text-sm font-medium text-white backdrop-blur">
+              <span className="v2-live-dot" aria-hidden="true" />
+              24/7 SOC monitoring
+            </div>
+          </div>
+        </div>
+        {a ? (
+          <div className="v2-float v2-glass absolute -left-12 top-16 w-56" style={{ animationDelay: "0s" }}>
+            <span className="v2-icon-tile v2-icon-solid !h-10 !w-10 text-white" aria-hidden="true">
+              <svg viewBox="0 0 24 24" style={{ fill: "none" }} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3 5 6v6c0 4.4 3 8.3 7 9 4-.7 7-4.6 7-9V6l-7-3Z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </span>
+            <p className="mt-3 font-display text-3xl font-bold text-white">
+              <Count node={a} />
+            </p>
+            <p className="text-sm text-white/65">{s(a.title)}</p>
+          </div>
+        ) : null}
+        {b ? (
+          <div className="v2-float v2-glass absolute -right-8 -top-8 flex items-center gap-3" style={{ animationDelay: "-2s" }}>
+            <span className="font-display text-3xl font-bold text-white">
+              <Count node={b} />
+            </span>
+            <span className="max-w-[7rem] text-sm leading-tight text-white/65">{s(b.title)}</span>
+          </div>
+        ) : null}
+        {c ? (
+          <div className="v2-float v2-glass absolute -bottom-10 right-10 flex items-center gap-3" style={{ animationDelay: "-4s" }}>
+            <span className="flex -space-x-2" aria-hidden="true">
+              {["#3cc8f5", "#2563eb", "#21aae1"].map((col) => (
+                <span key={col} className="h-8 w-8 rounded-full border-2 border-ink" style={{ background: `linear-gradient(135deg, ${col}, #00152e)` }} />
+              ))}
+            </span>
+            <span>
+              <span className="block font-display text-2xl font-bold leading-none text-white">
+                <Count node={c} />
+              </span>
+              <span className="text-sm text-white/65">{s(c.title)}</span>
+            </span>
+          </div>
+        ) : null}
+      </div>
+    </div>
   );
 }
 
@@ -307,18 +477,6 @@ function heroPhoto(ctx: RenderCtx): string | undefined {
   return PHOTOS.dcwoman;
 }
 
-function HeroPhoto({ src }: { src: string }) {
-  return (
-    <div className="relative hidden lg:block" aria-hidden="true">
-      <div className="absolute -inset-4 rounded-[1.6rem] bg-gradient-to-tr from-brand/25 via-electric/15 to-transparent blur-2xl" />
-      <div className="v2-photo relative aspect-[4/3] overflow-hidden rounded-[1.1rem] border border-white/15 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.7)] [&_img]:h-full [&_img]:w-full">
-        <Img img={{ src, alt: "", width: 1600, height: 1067, dw: 640, dh: 427, sizes: "560px" }} />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/45 via-transparent to-transparent" />
-      </div>
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ layout */
 
 type BP = { node: EbNode; ctx: RenderCtx; hero: boolean; top?: boolean };
@@ -330,7 +488,7 @@ function Block({ node, ctx, hero, top }: BP): ReactNode {
   if (cards) return <CardGrid cards={cards} ctx={ctx} />;
   if (badgeRow(node))
     return (
-      <div className="flex flex-wrap items-center gap-5">
+      <div className="v2-badges flex flex-wrap items-center gap-5">
         {widgets(node).map((w) => (
           <ImageW key={w._key} node={w} hero={hero} />
         ))}
@@ -504,7 +662,7 @@ function Columns({
         <div className="min-w-0">
           <Block node={nodes[0]} ctx={ctx} hero={false} />
         </div>
-        <aside className="min-w-0">
+        <aside className="min-w-0 [&_.v2-h1]:!text-2xl [&_.v2-h2]:!text-2xl">
           <Block node={nodes[1]} ctx={ctx} hero={false} />
         </aside>
       </div>

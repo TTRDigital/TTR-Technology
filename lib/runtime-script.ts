@@ -81,6 +81,11 @@ function v2(){
   var root=document.documentElement;root.classList.add("v2-js");
   if(b)b.addEventListener("click",function(){var open=root.classList.toggle("v2-menu-open");b.setAttribute("aria-expanded",open?"true":"false")});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&root.classList.contains("v2-menu-open")){root.classList.remove("v2-menu-open");if(b){b.setAttribute("aria-expanded","false");b.focus()}}});
+  /* hero picture tilts toward the pointer */
+  var tilt=document.querySelector("[data-tilt]"),hero=document.querySelector(".v2-hero");
+  if(tilt&&hero&&matchMedia("(pointer:fine)").matches&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var t=tilt.querySelector(".v2-tilt");
+    hero.addEventListener("pointermove",function(e){var r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;t.style.setProperty("--ry",(-8+x*12).toFixed(2)+"deg");t.style.setProperty("--rx",(4-y*10).toFixed(2)+"deg")});
+    hero.addEventListener("pointerleave",function(){t.style.removeProperty("--ry");t.style.removeProperty("--rx")})}
   function sc(){h.classList.toggle("is-scrolled",window.scrollY>8)}sc();window.addEventListener("scroll",sc,{passive:true});
   var els=document.querySelectorAll("[data-reveal]");
   if(!("IntersectionObserver" in window)){for(var i=0;i<els.length;i++)els[i].classList.add("is-in");return}
