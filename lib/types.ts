@@ -146,6 +146,8 @@ export type RenderCtx = {
   h1?: string;
   /** Redesign: the phone number shown under calls to action. */
   phone?: string;
+  /** Redesign: the site's own description, shown under the home page headline. */
+  lead?: string;
   /** The page's own address (/blog/ for /blog/2/), to mark its menu item as current. */
   path?: string;
 };

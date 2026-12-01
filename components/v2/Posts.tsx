@@ -7,109 +7,86 @@ import { Arrow } from "./ui";
 /* Blog listings as image cards (same posts and pagination as the live widgets). */
 export function PostsV2({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
   const { list, cur, total } = selectPosts(node, ctx);
-  const compact = typeof node.recent === "number" && node.recent > 0;
+  const compact = (typeof node.recent === "number" && node.recent > 0) || node._compact === true;
+  const single = !compact && list.length === 1;
   return (
-    <div className="@container flex flex-col gap-10">
-      <div
-        className={`grid gap-6 ${compact || list.length < 2 ? "" : list.length === 2 ? "@xl:grid-cols-2" : "@xl:grid-cols-2 @4xl:grid-cols-3"}`}
-      >
-        {list.map((p, i) => (
-          <article
-            key={p.slug}
-            className={`v2-card group !p-0 overflow-hidden ${compact ? "!flex-row items-center !gap-4 !p-3" : ""}`}
-            data-reveal
-          >
-            {p.image ? (
-              <div
-                className={`overflow-hidden ${compact ? "h-20 w-24 flex-none rounded-xl" : "aspect-[16/9]"} [&_img]:h-full [&_img]:w-full [&_img]:object-cover [&_img]:transition [&_img]:duration-500 group-hover:[&_img]:scale-105`}
-              >
-                <Img
-                  img={{
-                    ...p.image,
-                    sizes: compact ? "96px" : "(max-width: 768px) 100vw, 400px",
-                  }}
-                  priority={i === 0 && !!ctx.hero?.has(node._key)}
-                />
-              </div>
-            ) : null}
-            <div
-              className={`flex flex-1 flex-col gap-3 ${compact ? "" : "p-6"}`}
-            >
-              {!compact && p.categories?.[0] ? (
-                <span className="v2-eyebrow !text-[0.7rem]">
-                  {p.categories[0]}
-                </span>
-              ) : null}
-              <h3
-                className={
-                  compact
-                    ? "text-[0.95rem] font-semibold leading-snug text-navy"
-                    : "v2-h3 !text-[1.15rem]"
-                }
-              >
-                <a href={p.path} className="after:absolute after:inset-0">
-                  {p.title}
-                </a>
-              </h3>
-              {node.showExcerpt ? (
-                <p className={compact ? "line-clamp-2 text-[0.85rem] leading-snug" : "line-clamp-3 text-[0.95rem] leading-relaxed"}>
-                  {excerpt(p, typeof node.excerptLength === "number" ? node.excerptLength : undefined)}
-                </p>
-              ) : null}
-              <div className="mt-auto flex items-center justify-between pt-1 text-sm">
-                <span>
-                  {Array.isArray(node.meta) && (node.meta as string[]).includes("author") && p.author ? `${p.author} · ` : ""}
-                  {p.dateText || formatDate(p.date)}
-                </span>
-                {!compact ? (
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-electric">
-                    Read <Arrow />
-                  </span>
+    <div className="@container flex w-full flex-col gap-12">
+      <div className={compact ? "flex flex-col" : single ? "" : `grid gap-x-7 gap-y-10 ${list.length === 2 ? "@xl:grid-cols-2" : list.length === 4 || list.length === 8 ? "@xl:grid-cols-2 @5xl:grid-cols-4" : "@xl:grid-cols-2 @4xl:grid-cols-3"}`}>
+        {list.map((p, i) => {
+          const meta = `${Array.isArray(node.meta) && (node.meta as string[]).includes("author") && p.author ? `${p.author} · ` : ""}${p.dateText || formatDate(p.date)}`;
+          if (compact)
+            return (
+              <article key={p.slug} className="v2-post-sm group relative flex items-center gap-4 border-t border-line py-4 last:border-b [.v2-dark_&]:border-white/12">
+                {p.image ? (
+                  <div className="v2-media h-[4.5rem] w-24 flex-none !rounded-lg">
+                    <Img img={{ ...p.image, sizes: "96px" }} />
+                  </div>
                 ) : null}
+                <div className="min-w-0">
+                  <h3 className="line-clamp-2 text-[0.9688rem] font-semibold leading-snug text-navy transition group-hover:text-electric [.v2-dark_&]:text-white [.v2-dark_&]:group-hover:text-brand-2">
+                    <a href={p.path} className="after:absolute after:inset-0">
+                      {p.title}
+                    </a>
+                  </h3>
+                  <p className="mt-1 text-[0.8125rem] text-muted [.v2-dark_&]:text-white/60">{meta}</p>
+                </div>
+              </article>
+            );
+          return (
+            <article key={p.slug} className={`group relative flex flex-col ${single ? "gap-6 @3xl:grid @3xl:grid-cols-2 @3xl:items-center @3xl:gap-10" : "gap-5"}`} data-reveal>
+              {p.image ? (
+                <div className="v2-media aspect-[16/10] [&_img]:transition [&_img]:duration-500 group-hover:[&_img]:scale-[1.03]">
+                  <Img
+                    img={{ ...p.image, sizes: single ? "(max-width: 768px) 100vw, 600px" : "(max-width: 768px) 100vw, 400px" }}
+                    priority={i === 0 && !!ctx.hero?.has(node._key)}
+                  />
+                </div>
+              ) : null}
+              <div className="flex flex-1 flex-col gap-3">
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem] text-muted [.v2-dark_&]:text-white/60">
+                  {p.categories?.[0] ? <span className="v2-eyebrow !text-[0.75rem]">{p.categories[0]}</span> : null}
+                  <span>{meta}</span>
+                </p>
+                <h3 className={single ? "v2-h2 !text-[clamp(1.5rem,2.4vw,2.125rem)]" : "v2-h4 !text-[1.1875rem]"}>
+                  <a href={p.path} className="transition after:absolute after:inset-0 group-hover:text-electric [.v2-dark_&]:group-hover:text-brand-2">
+                    {p.title}
+                  </a>
+                </h3>
+                {node.showExcerpt ? (
+                  <p className={`text-[0.9688rem] leading-relaxed ${single ? "line-clamp-4" : "line-clamp-3"}`}>
+                    {excerpt(p, typeof node.excerptLength === "number" ? node.excerptLength : undefined)}
+                  </p>
+                ) : null}
+                <span className="v2-more mt-auto pt-1">
+                  Read article <Arrow />
+                </span>
               </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
       {node.pagination && total > 1 ? (
-        <nav
-          className="flex flex-wrap items-center justify-center gap-2"
-          aria-label="Pagination"
-        >
+        <nav className="flex flex-wrap items-center justify-center gap-2" aria-label="Pagination">
           {cur > 1 ? (
-            <a
-              className="v2-btn v2-btn-ghost !px-4 !py-2"
-              href={pageHref(cur - 1)}
-            >
-              « Previous
+            <a className="v2-btn v2-btn-ghost v2-btn-sm" href={pageHref(cur - 1)}>
+              Previous
             </a>
           ) : null}
           {Array.from({ length: total }, (_, i) => i + 1).map((n) =>
             n === cur ? (
-              <span
-                key={n}
-                aria-current="page"
-                className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-brand to-electric font-semibold text-white"
-              >
+              <span key={n} aria-current="page" className="grid h-10 w-10 place-items-center rounded-lg bg-navy font-semibold text-white">
                 {n}
               </span>
             ) : (
-              <a
-                key={n}
-                className="grid h-10 w-10 place-items-center rounded-full border border-line bg-white font-semibold text-navy hover:border-brand"
-                href={pageHref(n)}
-              >
+              <a key={n} className="grid h-10 w-10 place-items-center rounded-lg border border-line bg-white font-semibold text-navy transition hover:border-navy" href={pageHref(n)}>
                 <span className="sr-only">Page </span>
                 {n}
               </a>
             ),
           )}
           {cur < total ? (
-            <a
-              className="v2-btn v2-btn-ghost !px-4 !py-2"
-              href={pageHref(cur + 1)}
-            >
-              Next »
+            <a className="v2-btn v2-btn-ghost v2-btn-sm" href={pageHref(cur + 1)}>
+              Next
             </a>
           ) : null}
         </nav>

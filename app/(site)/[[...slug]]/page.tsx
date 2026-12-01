@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { preload } from "react-dom";
 import type { Metadata } from "next";
-import { getPosts, getSettings, getTemplates, icons } from "@/lib/content";
+import { getPosts, getSettings, getTemplates, icons, getPages } from "@/lib/content";
 import { bodyClsOf, getRoute, getRoutes, routeName, seoOf, type Route } from "@/lib/routes";
 import { pageMetadata } from "@/lib/seo";
 import { heroBackgrounds, heroKeys, heroSections } from "@/lib/hero";
@@ -77,10 +77,17 @@ export default async function Page({ params }: { params: Promise<Params> }) {
         <V2Frame templates={templates} settings={settings} icons={icons} path={ctx.path}>
           {doc ? (
             <main id="content">
-              <Sections doc={doc} ctx={{ ...ctx, phone: settings.phone }} />
+              <Sections doc={doc} ctx={{ ...ctx, phone: settings.phone, lead: settings.description }} />
             </main>
           ) : route.kind === "theme" ? (
-            <V2Plain title={route.page.title}>
+            <V2Plain
+              title={route.page.title}
+              empty={!route.page.body?.length}
+              links={(await getPages())
+                .map((pg) => pg.path)
+                .filter((x) => x !== route.path && x.startsWith(route.path) && x.split("/").length === route.path.split("/").length + 1)
+                .map((href) => ({ href, label: href.split("/").filter(Boolean).pop()!.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) }))}
+            >
               <Rich value={route.page.body} />
             </V2Plain>
           ) : null}
