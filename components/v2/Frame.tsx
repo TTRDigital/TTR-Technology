@@ -3,6 +3,7 @@ import type { SiteSettings, Templates } from "@/lib/types";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { Arrow } from "./ui";
+import { navModel } from "./model";
 
 /* The redesign's page frame: skip link, glass header, page, footer. */
 export function V2Frame({
@@ -18,14 +19,21 @@ export function V2Frame({
   path?: string;
   children: ReactNode;
 }) {
+  const { cta } = navModel(templates);
   return (
-    <div className="v2 min-h-screen bg-white font-sans text-body antialiased">
+    <div className="v2 min-h-screen font-sans text-body antialiased">
       <a className="v2-skip" href="#content">
         Skip to content
       </a>
       <Header templates={templates} phone={settings.phone} path={path} />
       {children}
       <Footer templates={templates} settings={settings} icons={icons} path={path} />
+      {path === cta.href ? null : (
+        <a href={cta.href} className="v2-btn v2-btn-accent v2-btn-sm v2-float">
+          {cta.label}
+          <Arrow />
+        </a>
+      )}
     </div>
   );
 }
@@ -45,17 +53,17 @@ export function V2Plain({
 }) {
   return (
     <main id="content">
-      <section className="v2-hero v2-dark">
-        <div className="mx-auto w-full max-w-[78rem] px-5 pb-14 pt-32 lg:px-8 lg:pb-16 lg:pt-40">
+      <section className="v2-hero v2-hero-plain v2-dark">
+        <div className="mx-auto w-full max-w-[78rem] px-5 pb-14 pt-36 lg:px-8 lg:pb-16 lg:pt-44">
           <h1 className="v2-h1 max-w-4xl">{title}</h1>
         </div>
       </section>
       {empty && links?.length ? (
-        <section className="v2-sec bg-white">
+        <section className="v2-sec">
           <div className="@container mx-auto w-full max-w-[78rem] px-5 lg:px-8">
-            <div className="v2-cells grid @xl:grid-cols-2">
+            <div className="v2-pills v2-pills-lg">
               {links.map((l) => (
-                <a key={l.href} href={l.href} className="v2-tile !py-6 text-lg">
+                <a key={l.href} href={l.href} className="v2-pill">
                   {l.label}
                   <Arrow />
                 </a>
@@ -64,7 +72,7 @@ export function V2Plain({
           </div>
         </section>
       ) : empty ? null : (
-        <section className="v2-sec bg-white">
+        <section className="v2-sec">
           <div className="v2-prose v2-article mx-auto max-w-3xl px-5 lg:px-8">{children}</div>
         </section>
       )}

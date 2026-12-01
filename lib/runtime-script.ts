@@ -81,7 +81,20 @@ function v2(){
   var root=document.documentElement;root.classList.add("v2-js");
   if(b)b.addEventListener("click",function(){var open=root.classList.toggle("v2-menu-open");b.setAttribute("aria-expanded",open?"true":"false")});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&root.classList.contains("v2-menu-open")){root.classList.remove("v2-menu-open");if(b){b.setAttribute("aria-expanded","false");b.focus()}}});
-  function sc(){h.classList.toggle("is-scrolled",window.scrollY>8)}sc();window.addEventListener("scroll",sc,{passive:true});
+  var fl=document.querySelector(".v2-float");
+  function sc(){h.classList.toggle("is-scrolled",window.scrollY>8);if(fl)fl.classList.toggle("is-on",window.scrollY>innerHeight*.7)}sc();window.addEventListener("scroll",sc,{passive:true});
+  /* photo panels: the chosen panel opens, the others fold to their title */
+  var ps=document.querySelectorAll("[data-v2-panels]");
+  for(var q=0;q<ps.length;q++)(function(el){var its=el.querySelectorAll("[data-v2-pan]");
+    function on(k){for(var i=0;i<its.length;i++){var o=i===k;its[i].classList.toggle("is-on",o);var tb=its[i].querySelector(".v2-pan-tab");if(tb)tb.setAttribute("aria-expanded",o?"true":"false")}}
+    for(var i=0;i<its.length;i++)(function(k){its[k].addEventListener("click",function(){if(!its[k].classList.contains("is-on"))on(k)})})(i)})(ps[q]);
+  /* numbered steps: the step at the middle of the screen is the current one, and its picture shows */
+  var ss=document.querySelectorAll("[data-v2-show]");
+  if(ss.length){var two=function(n){return(n<10?"0":"")+n},tick=false,upd=function(){tick=false;for(var s=0;s<ss.length;s++){var st=ss[s].querySelectorAll("[data-v2-step]"),im=ss[s].querySelectorAll(".v2-show-img"),ct=ss[s].querySelector("[data-v2-count]"),cur=0;
+      for(var i=0;i<st.length;i++)if(st[i].getBoundingClientRect().top<=innerHeight*.5)cur=i;
+      for(var j=0;j<st.length;j++){st[j].classList.toggle("is-on",j===cur);if(im[j])im[j].classList.toggle("is-on",j===cur)}
+      if(ct)ct.textContent=two(cur+1)+" / "+two(st.length)}};
+    upd();window.addEventListener("scroll",function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true})}
   /* testimonials: the arrows scroll the row by one screenful */
   var cs=document.querySelectorAll("[data-v2-carousel]");
   for(var c=0;c<cs.length;c++)(function(el){var tr=el.querySelector("[data-v2-track]");if(!tr)return;

@@ -9,6 +9,7 @@ import type {
 } from "@/lib/types";
 import { BRAND_LINE, TAGLINE } from "@/lib/data/site";
 import { footerModel, navModel } from "./model";
+import { PHOTOS } from "@/lib/v2-visuals";
 import { Arrow, Phone, phoneParts } from "./ui";
 
 /* Call-to-action band + dark footer (brand, link columns from the CMS footer, contact, social). */
@@ -31,14 +32,15 @@ export function Footer({
     <footer className="v2-dark bg-ink">
       {/* closing call to action (hidden on pages that already end with one, and on the page it leads to) */}
       {path === cta.href ? null : (
-      <div className="v2-footer-cta v2-cta py-16 lg:py-20">
-        <div className="mx-auto grid w-full max-w-[78rem] items-center gap-x-16 gap-y-8 px-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:px-8" data-reveal>
-          <div className="flex flex-col gap-3">
-            <p className="v2-eyebrow !text-white/75">{BRAND_LINE}</p>
-            <p className="v2-h2">{TAGLINE}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <a href={cta.href} className="v2-btn bg-white text-navy hover:bg-[#e6f5fd]">
+      <div className="v2-footer-cta v2-cta">
+        <div className="v2-cta-photo" aria-hidden="true">
+          <Img img={{ src: PHOTOS.city, alt: "", width: 1600, height: 1067, dw: 1600, dh: 1067, sizes: "100vw" }} />
+        </div>
+        <div className="mx-auto flex w-full max-w-[84rem] flex-col items-center gap-6 px-5 lg:px-8" data-reveal>
+          <p className="v2-eyebrow v2-eyebrow-plain">{BRAND_LINE}</p>
+          <p className="v2-h2 max-w-3xl">{TAGLINE}</p>
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
+            <a href={cta.href} className="v2-btn v2-btn-primary">
               {cta.label}
               <Arrow />
             </a>
@@ -51,7 +53,7 @@ export function Footer({
       </div>
       )}
 
-      <div className="mx-auto w-full max-w-[78rem] px-5 lg:px-8">
+      <div className="mx-auto w-full max-w-[84rem] px-5 lg:px-8">
         <div className="grid gap-x-10 gap-y-12 py-16 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.15fr] lg:py-20">
           <div>
             {logoImg ? (
@@ -74,7 +76,7 @@ export function Footer({
                     target="_blank"
                     rel="noopener"
                     aria-label={s.label.replace(/-f$/, "")}
-                    className="grid h-10 w-10 place-items-center rounded-lg border border-white/15 text-white/75 transition hover:border-brand-2 hover:text-white [&_svg]:h-4 [&_svg]:w-4 [&_svg]:fill-current"
+                    className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-white/75 transition hover:border-brand-2 hover:text-white [&_svg]:h-4 [&_svg]:w-4 [&_svg]:fill-current"
                   >
                     <Icon value={s.icon as IconValue} icons={icons} />
                   </a>
@@ -84,7 +86,7 @@ export function Footer({
           </div>
           {f.linkColumns.map((c) => (
             <nav key={c.title} aria-label={c.title}>
-              <p className="text-[0.8125rem] font-semibold uppercase tracking-[0.14em] text-white">{c.title}</p>
+              <p className="text-[0.75rem] font-semibold uppercase tracking-[0.18em] text-brand-2">{c.title}</p>
               <ul className="mt-5 space-y-3">
                 {c.items.map((i) => (
                   <li key={i.text}>
@@ -97,7 +99,7 @@ export function Footer({
             </nav>
           ))}
           <div>
-            <p className="text-[0.8125rem] font-semibold uppercase tracking-[0.14em] text-white">{f.contact?.title || "Contact"}</p>
+            <p className="text-[0.75rem] font-semibold uppercase tracking-[0.18em] text-brand-2">{f.contact?.title || "Contact"}</p>
             <ul className="mt-5 space-y-3 text-[0.9688rem] text-white/70">
               {(f.contact?.items ?? []).map((i) => (
                 <li key={i.text}>
@@ -112,7 +114,7 @@ export function Footer({
               ))}
             </ul>
             {f.hasReviews ? (
-              <div className="mt-7 inline-flex items-center gap-3 rounded-lg border border-white/12 px-4 py-3">
+              <div className="mt-7 inline-flex items-center gap-3 rounded-2xl border border-white/12 px-4 py-3">
                 <span className="text-2xl font-semibold text-white">5.0</span>
                 <span>
                   <span className="v2-stars block text-sm" aria-hidden="true">

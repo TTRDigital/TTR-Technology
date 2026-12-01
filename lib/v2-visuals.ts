@@ -148,3 +148,32 @@ export const PHOTO_ALTS: Record<string, string[]> = {
   "/images/2024/04/managed-it-support.svg": [PHOTOS.dcwoman, PHOTOS.team, PHOTOS.support, PHOTOS.pair],
   "/images/2024/05/1000_F_358800829_vpKiwtie5e5CvruSLf2A1eyVgnSVmdIX-e1714349197814-removebg-preview.png": [PHOTOS.office, PHOTOS.pair, PHOTOS.desk, PHOTOS.cowork],
 };
+
+/** A photo for a card that has no picture of its own, by the words of its title (staging redesign:
+ *  photo panels, photo tiles and the picture beside numbered steps). `used` keeps the photos of
+ *  one group different from each other. */
+const TOPICS: [RegExp, (keyof typeof PHOTOS)[]][] = [
+  [/help ?desk|support|customer|24\s?[/x]\s?7/i, ["support", "pair", "desk"]],
+  [/monitor|soc\b|detect|threat|siem|incident|response/i, ["soc", "dash", "code"]],
+  [/network|firewall|infrastructure|server|data ?cent/i, ["dc", "cables", "patch", "dcwoman"]],
+  [/cloud|backup|recover|continuity|disaster/i, ["cables", "earth", "dc"]],
+  [/consult|strategy|plan|vision|mission|advis/i, ["board", "meeting", "present", "workshop"]],
+  [/team|expert|professional|personal|people|staff|touch/i, ["team", "teamlaptop", "cowork", "office"]],
+  [/location|on-?site|city|office|multiple|remote|global/i, ["city", "space", "office"]],
+  [/complian|iso|certif|quality|legal|audit|assess|framework/i, ["paper", "lock", "analytics"]],
+  [/cost|price|budget|predictable|financial|saving/i, ["chart", "analytics", "dash"]],
+  [/secur|cyber|protect|endpoint|saas|vulnerab|data/i, ["lock", "circuit", "code", "soc"]],
+  [/project|custom|solution|execution/i, ["workshop", "teamlaptop", "desk"]],
+];
+const ALL = Object.keys(PHOTOS) as (keyof typeof PHOTOS)[];
+export function photoFor(title: string, index: number, used: Set<string>): string {
+  const lists = [...TOPICS.filter(([re]) => re.test(title)).map(([, keys]) => keys), ALL.slice(index * 3), ALL];
+  for (const keys of lists) {
+    const hit = keys.find((k) => !used.has(PHOTOS[k]));
+    if (hit) {
+      used.add(PHOTOS[hit]);
+      return PHOTOS[hit];
+    }
+  }
+  return PHOTOS[ALL[index % ALL.length]];
+}
