@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { Fragment, type ReactNode } from "react";
 import type {
   EbDoc,
@@ -48,15 +50,20 @@ const CARDS = new Set([
 ]);
 const phoneOnly = (n: EbNode) =>
   /\belementor-hidden-desktop\b/.test(n.cls ?? "");
+/** A local image file that is missing (it was already missing on the live site) is no content. */
+const missing = (n: EbNode) => {
+  const src = (n.image as ImgT | undefined)?.src;
+  return n._type === "image" && (!src || (src.startsWith("/images/") && !existsSync(path.join(process.cwd(), "public", src))));
+};
 const hasContent = (n: EbNode): boolean =>
-  !phoneOnly(n) &&
-  (n._type !== "container" || (n.children ?? []).some(hasContent));
+  !missing(n) && (!phoneOnly(n) &&
+  (n._type !== "container" || (n.children ?? []).some(hasContent)));
 const kids = (n: EbNode) => (n.children ?? []).filter(hasContent);
 const isBox = (n: EbNode) => n._type === "container";
 
 /** Every widget under a node (containers walked through). */
 function widgets(n: EbNode, out: EbNode[] = []): EbNode[] {
-  if (phoneOnly(n)) return out;
+  if (phoneOnly(n) || missing(n)) return out;
   if (isBox(n)) kids(n).forEach((c) => widgets(c, out));
   else out.push(n);
   return out;
@@ -124,6 +131,42 @@ const levelOf = (n: EbNode) => {
   const m = /^h([1-6])$/.exec(s(n.tag) ?? "h2");
   return m ? +m[1] : 7;
 };
+
+/* ------------------------------------------------------------------ text */
+
+const ACRONYMS = new Set("IT TTR SOC MSP MSSP GSA ISO NIST MDR XDR EDR SIEM SASE MFA MDM NOC DR IR CMMC US USA AI IDS IPS VPN DDOS SAAS IAAS PAAS CISO CEO CTO HIPAA GDPR PCI DSS SOX SLA UBA ATT&CK MITRE DC VA NY FL IL MD GA TX CA NGFW UTM ITSM".split(" "));
+const SMALL = new Set("a an the of for and or with to in on as at by vs".split(" "));
+
+/** Acronyms typed as words in titles ("Iso 9001", "Managed It Services") back in capitals. */
+function fixTitle(htmlText: string): string {
+  return htmlText.replace(/(<[^>]+>)|([^<]+)/g, (m, tag: string | undefined, text: string | undefined) =>
+    tag
+      ? tag
+      : (text ?? "")
+          .replace(/\b(Iso|Gsa|Soc|Nist|Msp|Mdr|Xdr|Edr|Siem|Sase|Mfa|Mdm|Noc|Cmmc|Hipaa|Gdpr|Sla|Ngfw|Itsm)\b/g, (w) => w.toUpperCase())
+          .replace(/\bIt(?= (?:Services?|Support|Solutions?|Consulting|Team|Professionals?|Infrastructure|Management|Helpdesk|Help|Experts?|Provider|Operations|Security|Needs|Partner|Outsourcing|Department|Systems?)\b)/g, "IT"),
+  );
+}
+
+/** Headings typed in capitals on the old site ("MANAGED FIREWALL AS-A-SERVICE") are shown in
+ *  title case; acronyms stay in capitals. Markup inside the heading is kept. */
+function calm(htmlText?: string): string | undefined {
+  if (!htmlText) return htmlText;
+  const plain = htmlText.replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, "");
+  const letters = plain.replace(/[^A-Za-z]/g, "");
+  if (letters.length < 6 || letters.replace(/[^A-Z]/g, "").length / letters.length < 0.7) return fixTitle(htmlText);
+  let first = true;
+  return fixTitle(htmlText.replace(/(<[^>]+>)|([^<]+)/g, (m, tag: string | undefined, text: string | undefined) =>
+    tag
+      ? tag
+      : (text ?? "").replace(/[A-Za-z0-9&]+/g, (w) => {
+          const up = w.toUpperCase();
+          const out = ACRONYMS.has(up) ? up : !first && SMALL.has(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+          first = false;
+          return out;
+        }),
+  ));
+}
 
 /* ------------------------------------------------------------------ icons */
 
@@ -310,7 +353,6 @@ function SplitText({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
       <div className="lg:sticky lg:top-28 lg:self-start" data-reveal>
         <div className="flex flex-col gap-5">
           <Stack nodes={w.slice(0, n)} ctx={ctx} hero={false} />
-          <span className="block h-1 w-16 rounded-full bg-gradient-to-r from-brand-2 to-electric" aria-hidden="true" />
         </div>
       </div>
       <div className="v2-split-body min-w-0" data-reveal>
@@ -849,7 +891,7 @@ function Stack({
     return (
       <div className="flex flex-col gap-12">
         <div
-          className="mx-auto flex max-w-3xl flex-col items-center gap-5 text-center"
+          className="v2-intro mx-auto flex max-w-3xl flex-col items-center gap-5 text-center"
           data-reveal
         >
           {items.slice(0, introEnd).map(render)}
@@ -888,7 +930,7 @@ function Columns({
   if (n === 2) {
     return (
       <div
-        className={`grid gap-12 lg:grid-cols-2 lg:gap-16 [&_.v2-h2]:!text-[clamp(1.7rem,2.8vw,2.5rem)] ${media.some(Boolean) ? "items-center" : "items-start"}`}
+        className={`grid gap-12 lg:grid-cols-2 lg:gap-16 [&_.v2-h1]:!text-[clamp(1.5rem,2.1vw,2rem)] [&_.v2-h2]:!text-[clamp(1.5rem,2.1vw,2rem)] ${media.some(Boolean) ? "items-center" : "items-start"}`}
       >
         {nodes.map((c, i) => (
           <div
@@ -927,7 +969,7 @@ function Columns({
       {nodes.map((c) => (
         <div
           key={c._key}
-          className={`min-w-0 ${asCard(c) ? "v2-card [&_.v2-h1]:!text-[1.7rem] [&_.v2-h2]:!text-[1.7rem]" : ""}`}
+          className={`min-w-0 ${asCard(c) ? "v2-card [&_.v2-h1]:!text-[1.25rem] [&_.v2-h2]:!text-[1.25rem] [&_.v2-h3]:!text-[1.15rem]" : ""}`}
           data-reveal
         >
           <Block node={c} ctx={ctx} hero={false} />
@@ -940,7 +982,6 @@ function Columns({
 function MediaFrame({ node, ctx, hero }: BP) {
   return (
     <div className="v2-media relative">
-      <div className="v2-media-deco" aria-hidden="true" />
       {hero ? (
         <div
           className="absolute -inset-6 rounded-[1.6rem] bg-gradient-to-tr from-brand/30 via-electric/20 to-transparent blur-2xl"
@@ -976,12 +1017,6 @@ function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
       </div>
     );
   const n = cards.length;
-  // three across: wide cards fill what would be a half-empty last row (bento layout)
-  const three = !(n === 2 || n === 4 || n === 8);
-  const wide = (i: number) =>
-    three &&
-    n > 3 &&
-    ((n % 3 === 2 && i === 0) || (n % 3 === 1 && (i === 0 || i === 4)));
   const cols =
     n === 2
       ? "@xl:grid-cols-2"
@@ -995,10 +1030,9 @@ function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
           <div
             key={c._key}
             data-reveal
-            className={wide(i) ? "@4xl:col-span-2" : undefined}
             style={{ transitionDelay: `${(i % 4) * 70}ms` }}
           >
-            <Card node={c} ctx={ctx} index={n >= 3 ? i + 1 : undefined} />
+            <Card node={c} ctx={ctx} />
           </div>
         ))}
       </div>
@@ -1015,15 +1049,7 @@ type FlipSide = {
   button?: Link & { text: string };
 };
 
-function Card({
-  node,
-  ctx,
-  index,
-}: {
-  node: EbNode;
-  ctx: RenderCtx;
-  index?: number;
-}) {
+function Card({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
   let media: ReactNode = null;
   let title: string | undefined;
   let text: ReactNode = null;
@@ -1098,7 +1124,7 @@ function Card({
         (ICON_FLAT.has(f.image.src) || PHOTO_SWAP[f.image.src]) ? (
           imgTile(f.image)
         ) : f.image?.src ? (
-          <span className="v2-icon-tile v2-icon-solid">
+          <span className="v2-icon-tile v2-icon-solid v2-icon-white">
             <Img img={f.image} />
           </span>
         ) : (
@@ -1138,12 +1164,7 @@ function Card({
   if (button?.href && !link?.href) link = button;
   const H = "h3";
   return (
-    <div className="v2-card v2-spot group">
-      {index ? (
-        <span className="v2-index" aria-hidden="true">
-          {String(index).padStart(2, "0")}
-        </span>
-      ) : null}
+    <div className="v2-card group">
       {media}
       {title ? (
         <H className="v2-h3 !text-[1.15rem]">
@@ -1151,10 +1172,10 @@ function Card({
             <a
               {...aProps(link)}
               className="after:absolute after:inset-0 after:rounded-[1.25rem]"
-              dangerouslySetInnerHTML={html(title)}
+              dangerouslySetInnerHTML={html(calm(title))}
             />
           ) : (
-            <span dangerouslySetInnerHTML={html(title)} />
+            <span dangerouslySetInnerHTML={html(calm(title))} />
           )}
         </H>
       ) : null}
@@ -1192,7 +1213,7 @@ function Stat({ node }: { node: EbNode }) {
     : end;
   return (
     <div
-      className="v2-stat v2-spot relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-7 backdrop-blur"
+      className="v2-stat relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-7 backdrop-blur"
       data-reveal
     >
       <p className="font-display text-5xl font-extrabold tracking-tight text-white md:text-6xl">
@@ -1266,9 +1287,9 @@ function HeadingW({
   return (
     <T className={cls}>
       {link?.href ? (
-        <a {...aProps(link)} dangerouslySetInnerHTML={html(node.text)} />
+        <a {...aProps(link)} dangerouslySetInnerHTML={html(calm(s(node.text)))} />
       ) : (
-        <span dangerouslySetInnerHTML={html(node.text)} />
+        <span dangerouslySetInnerHTML={html(calm(s(node.text)))} />
       )}
     </T>
   );
@@ -1320,31 +1341,14 @@ function ListW({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
         ))}
       </ul>
     );
+  const twoCols = items.length >= 6 && !items.some((it) => (it.text ?? "").length > 90);
   return (
-    <ul
-      className={`grid gap-3 ${items.some((it) => (it.text ?? "").length > 110) ? "" : "@lg:grid-cols-2"}`}
-    >
+    <ul className={`v2-list ${twoCols ? "@2xl:columns-2 @2xl:gap-x-12" : ""}`}>
       {items.map((it) => (
-        <li
-          key={it._key}
-          className="flex items-start gap-3 rounded-xl border border-line bg-white px-4 py-3 text-[0.97rem] text-navy [.v2-dark_&]:border-white/10 [.v2-dark_&]:bg-white/5 [.v2-dark_&]:text-white/85"
-        >
-          <span className="mt-1 grid h-5 w-5 flex-none place-items-center rounded-full bg-gradient-to-br from-brand to-electric text-white">
-            <svg
-              viewBox="0 0 20 20"
-              className="h-3 w-3"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="m5 10 3 3 7-7"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
+        <li key={it._key}>
+          <svg viewBox="0 0 20 20" className="v2-check" aria-hidden="true">
+            <path d="m4.5 10.5 3.5 3.5 7.5-8" />
+          </svg>
           {it.link?.href ? (
             <a {...aProps(it.link)} className="hover:text-electric">
               {label(it)}
@@ -1488,11 +1492,11 @@ function TestimonialsW({ node }: { node: EbNode }) {
           <span>average rating from {items.length} client reviews</span>
         </p>
       ) : null}
-      <div className="gap-6 md:columns-2 lg:columns-3">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {items.map((t) => (
           <figure
             key={t._key}
-            className="v2-card v2-spot v2-quote mb-6 !h-auto break-inside-avoid"
+            className="v2-card v2-quote"
             data-reveal
           >
             <div
@@ -1593,17 +1597,10 @@ function Widget({ node, ctx, hero }: BP): ReactNode {
         </div>
       );
     case "divider":
-      return node.inner ? (
-        <span
-          className="text-sm"
-          dangerouslySetInnerHTML={{ __html: s(node.inner)! }}
-        />
-      ) : (
-        <span
-          className="block h-1 w-14 rounded-full bg-gradient-to-r from-brand to-electric"
-          aria-hidden="true"
-        />
-      );
+      // decorative lines are left out; a divider with words keeps them
+      return node.inner && /[a-z]/i.test(String(node.inner).replace(/<[^>]+>/g, "")) ? (
+        <span className="text-sm" dangerouslySetInnerHTML={{ __html: s(node.inner)! }} />
+      ) : null;
     case "imageBox":
     case "iconBox":
     case "ekitIconBox":

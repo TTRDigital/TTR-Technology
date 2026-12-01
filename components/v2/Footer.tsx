@@ -162,9 +162,6 @@ export function Footer({
             Privacy Policy
           </a>
         </div>
-        <p className="v2-wordmark -mb-[0.12em] overflow-hidden" aria-hidden="true">
-          TTR Technology
-        </p>
       </div>
     </footer>
   );
