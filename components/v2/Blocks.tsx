@@ -159,7 +159,7 @@ const PLAIN_END = new Set("with from your that this them they have will more mos
  *  its last word when that is a real word (not an acronym, a number or a little word). */
 function accentWord(htmlText?: string): string | undefined {
   if (!htmlText || /style="[^"]*color|<(em|i)\b/.test(htmlText)) return htmlText;
-  const m = /^([\s\S]*\s)([A-Za-z][A-Za-z'’-]{3,})([.!?]*)\s*$/.exec(htmlText);
+  const m = /^([\s\S]*\s)([A-Za-z][A-Za-z'’]{3,})([.!?]*)\s*$/.exec(htmlText);
   if (!m || /[<>&]/.test(m[2]) || m[1].lastIndexOf("<") > m[1].lastIndexOf(">")) return htmlText;
   const w = m[2];
   if (w === w.toUpperCase() || ACRONYMS.has(w.toUpperCase()) || PLAIN_END.has(w.toLowerCase())) return htmlText;
