@@ -13,6 +13,7 @@ import { cleanHtml } from "@/components/eb/HtmlWidget";
 import { isPlaceholder, safeInline } from "@/lib/text";
 import pagesJson from "@/lib/data/pages.json";
 import { absoluteUrl } from "@/lib/site";
+import { BRAND_LINE, TAGLINE } from "@/lib/data/site";
 import { ICON_FLAT, ICON_IMAGES, PHOTO_SWAP, PHOTOS, photoFor } from "@/lib/v2-visuals";
 import { PostsV2 } from "./Posts";
 import { Arrow, Phone, phoneParts } from "./ui";
@@ -394,12 +395,12 @@ function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
   const avg = data.reduce((a, d) => a + d.chars, 0) / Math.max(n, 1);
   const linked = data.every((d) => d.link?.href);
   const noPhoto = kinds.every((k) => k !== "photo" && k !== "cover");
-  const cols = n === 2 ? "sm:grid-cols-2" : n % 4 === 0 || n > 6 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-3";
+  const cols = n === 1 ? "max-w-[60rem]" : n === 2 ? "sm:grid-cols-2" : n % 4 === 0 || n > 6 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-3";
 
   // their own photos: a tall picture, then title, text and link
   if (kinds.every((k) => k === "photo"))
     return (
-      <ul className={`grid gap-x-6 gap-y-12 ${cols}`}>
+      <ul className={`grid w-full gap-x-6 gap-y-12 ${cols}`}>
         {data.map((d) => (
           <li key={d.key} className="v2-pcard group" data-reveal>
             <figure className="v2-media">
@@ -417,7 +418,7 @@ function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
   // covers (datasheets, whitepapers)
   if (kinds.every((k) => k === "cover"))
     return (
-      <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid w-full gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {data.map((d) => (
           <li key={d.key} className="v2-card group" data-reveal>
             <figure className="v2-media [&_img]:object-top">
@@ -437,10 +438,10 @@ function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
   // three or four points: the photo panels (inside another layout they open on a click)
   if (panelCards(cards)) return <Journey data={data} />;
   // long descriptions: numbered steps, with a picture that follows the step being read
-  if (avg > 260) return <Showcase data={data} />;
+  if (avg > 260 && n >= 3) return <Showcase data={data} />;
   // short points: text items under a rule
   return (
-    <ul className={`grid gap-x-6 gap-y-10 ${cols}`}>
+    <ul className={`grid w-full gap-x-6 gap-y-10 ${cols}`}>
       {data.map((d) => (
         <li key={d.key} className="v2-rule-item" data-reveal>
           {imgKind(d.image) === "thumb" ? <CardIcon d={d} /> : null}
@@ -554,7 +555,7 @@ function Flow({ data, head, ctx, label }: { data: CardD[]; head: EbNode[]; ctx: 
       ) : (
         <div className="pt-12" />
       )}
-      <div className="v2-flow" data-v2-flow style={{ "--n": n } as CSSProperties}>
+      <div className="v2-glide" data-v2-flow style={{ "--n": n } as CSSProperties}>
         <div className="v2-flow-sticky">
           <div className="v2-flow-head container-x shrink-0 items-end justify-between gap-6 pb-4 pt-5" aria-hidden="true">
             <p className="v2-eyebrow">{title ? plain(calm(s(title.text))) : (label ?? "Overview")}</p>
@@ -604,6 +605,7 @@ function Flow({ data, head, ctx, label }: { data: CardD[]; head: EbNode[]; ctx: 
 function Showcase({ data }: { data: CardD[] }) {
   const used = new Set<string>();
   return (
+    <div className="@container">
     <div className="v2-show" data-v2-show>
       <div className="v2-show-media" aria-hidden="true">
         <div className="v2-show-frame">
@@ -629,6 +631,7 @@ function Showcase({ data }: { data: CardD[] }) {
           </li>
         ))}
       </ol>
+    </div>
     </div>
   );
 }
@@ -966,11 +969,19 @@ function SecHead({ nodes, ctx, label }: { nodes: EbNode[]; ctx: RenderCtx; stick
   );
   const body = (
     <>
-      {texts.map((t) => (
-        <div key={t._key} className={`v2-prose max-w-[60ch] ${lead ? "lead" : ""}`}>
-          <Rich value={t.body as RichT} />
-        </div>
-      ))}
+      {texts.map((t) =>
+        textLen([t]) > 420 ? (
+          <div key={t._key} className="@container w-full">
+            <div className="v2-prose v2-cols">
+              <Rich value={t.body as RichT} />
+            </div>
+          </div>
+        ) : (
+          <div key={t._key} className={`v2-prose max-w-[60ch] ${lead ? "lead" : ""}`}>
+            <Rich value={t.body as RichT} />
+          </div>
+        ),
+      )}
       {rest.map((r) => (
         <Widget key={r._key} node={r} ctx={ctx} />
       ))}
@@ -981,6 +992,27 @@ function SecHead({ nodes, ctx, label }: { nodes: EbNode[]; ctx: RenderCtx; stick
       ) : null}
     </>
   );
+  if (texts.length && title && textLen(texts) > 420)
+    return (
+      <div className="flex flex-col items-start" data-reveal>
+        {heading}
+        <div className="@container mt-8 w-full">
+          {texts.map((t) => (
+            <div key={t._key} className="v2-prose v2-cols">
+              <Rich value={t.body as RichT} />
+            </div>
+          ))}
+        </div>
+        {rest.length || buttons.length ? (
+          <div className="mt-8 flex flex-col items-start gap-5">
+            {rest.map((r) => (
+              <Widget key={r._key} node={r} ctx={ctx} />
+            ))}
+            <Buttons nodes={buttons} />
+          </div>
+        ) : null}
+      </div>
+    );
   if (texts.length && title)
     return (
       <div className="grid grid-cols-12 gap-x-6" data-reveal>
@@ -991,7 +1023,7 @@ function SecHead({ nodes, ctx, label }: { nodes: EbNode[]; ctx: RenderCtx; stick
   return (
     <div className="flex flex-col items-start" data-reveal>
       {heading}
-      {texts.length || rest.length || buttons.length ? <div className="mt-6 flex flex-col items-start gap-5">{body}</div> : null}
+      {texts.length || rest.length || buttons.length ? <div className="mt-6 flex w-full flex-col items-start gap-5">{body}</div> : null}
     </div>
   );
 }
@@ -1002,7 +1034,7 @@ function ProseSection({ sec, ctx, label }: { sec: Sec; ctx: RenderCtx; label?: s
   // several headed passages: a plain reading column
   if (heads.length > 2)
     return (
-      <div className="v2-flow flex max-w-[44rem] flex-col gap-5" data-reveal>
+      <div className="v2-flow flex flex-col gap-5" data-reveal>
         <Stack nodes={sec.head} ctx={ctx} />
       </div>
     );
@@ -1156,7 +1188,7 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
       <section className="border-b border-line" data-section="hero" data-hero="light">
         <div className="container-x pb-12 pt-[calc(var(--header-h)+3rem)] md:pb-16 md:pt-[calc(var(--header-h)+5rem)]">
           <div className="grid grid-cols-12 items-end gap-x-6 gap-y-8">
-            <div className={`v2-hero-copy col-span-12 flex flex-col items-start ${intro || ownArt ? "lg:col-span-7" : ""}`}>
+            <div className={`v2-hero-copy col-span-12 flex flex-col items-start ${intro || ownArt || (short && !ctx.postKind) ? "lg:col-span-7" : ""}`}>
               {copy(short ? "display-xl max-w-[16ch]" : ctx.postKind ? "display-m max-w-[24ch]" : "display-l max-w-[18ch]")}
             </div>
             {ownArt ? (
@@ -1166,7 +1198,13 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
                 </div>
               </div>
             ) : (
-              intro
+              (intro ??
+              (short && !ctx.postKind ? (
+                // a page that is only a title: the brand line beside it (as the reference's title bands)
+                <p className="lead col-span-12 max-w-[30ch] text-fg-muted lg:col-span-4 lg:col-start-9 lg:pb-3">
+                  {BRAND_LINE}. {TAGLINE}
+                </p>
+              ) : null))
             )}
           </div>
           {ownArt ? intro : null}
@@ -1689,6 +1727,22 @@ function Columns({ nodes, ctx }: { nodes: EbNode[]; ctx: RenderCtx }) {
         </div>
       );
   }
+  // two columns of text where one is much longer than the other: the short one stays in view
+  // while the long one scrolls past (so there is never a tall empty area beside the long one)
+  if (n === 2 && ws.every((x) => x.length > 0 && x.every((y) => is(y, "heading", "textEditor", "iconList", "button", "divider")))) {
+    const lens = nodes.map((c) => textLen([c]));
+    const short = lens[0] <= lens[1] ? 0 : 1;
+    if (lens[1 - short] > 1.6 * Math.max(lens[short], 1))
+      return (
+        <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-2 xl:gap-x-20">
+          {nodes.map((c, k) => (
+            <div key={c._key} className={`v2-sub v2-flow flex min-w-0 flex-col gap-5 ${k === short ? "lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]" : ""}`} data-reveal>
+              <Stack nodes={kids(c)} ctx={ctx} />
+            </div>
+          ))}
+        </div>
+      );
+  }
   // titled lists side by side: panels
   if (n <= 3 && ws.every((x) => x.some((y) => y._type === "iconList") && x.every((y) => is(y, "heading", "iconList", "textEditor", "divider"))))
     return (
@@ -1810,7 +1864,7 @@ function ListW({ items, ctx, cols, inline }: { items: ListItem[]; ctx: RenderCtx
     );
   if (items.length === 1 && plain(items[0].text).length > 160)
     return (
-      <div className="v2-prose max-w-[46rem]">
+      <div className={`v2-prose ${plain(items[0].text).length > 420 ? "v2-cols" : "max-w-[46rem]"}`}>
         <p>{items[0].link?.href ? <a {...aProps(items[0].link)}>{label(items[0])}</a> : label(items[0])}</p>
       </div>
     );
@@ -1860,7 +1914,14 @@ function Widget({ node, ctx, hero }: { node: EbNode; ctx: RenderCtx; hero?: bool
     case "heading":
       return <HeadingW node={node} ctx={ctx} />;
     case "textEditor":
-      return (
+      // long text runs in two columns where there is room, so it never leaves half the width empty
+      return textLen([node]) > 420 ? (
+        <div className="@container w-full">
+          <div className="v2-prose v2-cols">
+            <Rich value={node.body as RichT} />
+          </div>
+        </div>
+      ) : (
         <div className="v2-prose max-w-[46rem]">
           <Rich value={node.body as RichT} />
         </div>

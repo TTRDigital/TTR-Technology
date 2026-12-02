@@ -4,6 +4,7 @@ import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { Arrow } from "./ui";
 import { navModel } from "./model";
+import { BRAND_LINE, TAGLINE } from "@/lib/data/site";
 
 /* The redesign's page frame: skip link, glass header, page, footer. */
 export function V2Frame({
@@ -53,8 +54,11 @@ export function V2Plain({
   return (
     <main id="content">
       <section className="border-b border-line" data-hero="light">
-        <div className="container-x pb-12 pt-[calc(var(--header-h)+3rem)] md:pb-16 md:pt-[calc(var(--header-h)+5rem)]">
-          <h1 className="display-xl max-w-[16ch]">{title}</h1>
+        <div className="container-x grid grid-cols-12 items-end gap-x-6 gap-y-8 pb-12 pt-[calc(var(--header-h)+3rem)] md:pb-16 md:pt-[calc(var(--header-h)+5rem)]">
+          <h1 className="display-xl col-span-12 max-w-[16ch] lg:col-span-7">{title}</h1>
+          <p className="lead col-span-12 max-w-[30ch] text-fg-muted lg:col-span-4 lg:col-start-9 lg:pb-3">
+            {BRAND_LINE}. {TAGLINE}
+          </p>
         </div>
       </section>
       {empty && links?.length ? (

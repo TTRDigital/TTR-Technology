@@ -600,6 +600,20 @@
     line-height: 1.8;
   }
 
+  /* long text: two columns where its container is wide */
+  @container (min-width: 58rem) {
+    .v2-cols {
+      columns: 2;
+      column-gap: 4rem;
+    }
+    .v2-cols > :is(h1, h2, h3, h4, h5, h6) {
+      break-after: avoid;
+    }
+    .v2-cols :is(li, figure, table, blockquote) {
+      break-inside: avoid;
+    }
+  }
+
   /* ------------------------------------------------------------ grids that never leave an orphan */
   .v2-bal {
     display: grid;
@@ -1194,15 +1208,15 @@
     color: #fff;
   }
   /* while the section is in view (wide screens): the card in front is lit, the others wait */
-  .v2-flow[data-live] .v2-fcard:not(.is-on) {
+  .v2-glide[data-live] .v2-fcard:not(.is-on) {
     opacity: 0.42;
   }
-  .v2-flow[data-live] .v2-fcard.is-on {
+  .v2-glide[data-live] .v2-fcard.is-on {
     border-color: color-mix(in srgb, var(--color-accent-light) 55%, transparent);
     background: #2b2a27;
     transform: translateY(-0.75rem);
   }
-  .v2-flow[data-live] .v2-fcard.is-on::before {
+  .v2-glide[data-live] .v2-fcard.is-on::before {
     border-color: var(--color-accent-light);
     background: var(--color-accent-light);
     box-shadow: 0 0 0 6px rgb(142 214 246 / 0.18);
@@ -1217,15 +1231,15 @@
   .v2-flow-barwrap {
     display: none;
   }
-  .v2-flow[data-live] .v2-flow-head {
+  .v2-glide[data-live] .v2-flow-head {
     display: flex;
   }
-  .v2-flow[data-live] .v2-flow-barwrap {
+  .v2-glide[data-live] .v2-flow-barwrap {
     display: block;
   }
   /* pinned on wide screens that are tall enough for a card; sizes follow the screen height */
   @media (min-width: 1024px) and (min-height: 600px) {
-    html.v2-js .v2-flow {
+    html.v2-js .v2-glide {
       height: calc(100svh + var(--n, 6) * max(34svh, 300px));
     }
     html.v2-js .v2-flow-sticky {
@@ -1327,7 +1341,7 @@
   html.v2-js .v2-step.is-on .v2-num {
     color: var(--color-accent-ink);
   }
-  @media (min-width: 1024px) {
+  @container (min-width: 60rem) {
     html.v2-js .v2-show {
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       align-items: start;
