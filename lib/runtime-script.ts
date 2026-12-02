@@ -81,13 +81,15 @@ function v2(){
   var root=document.documentElement;root.classList.add("v2-js");
   if(b)b.addEventListener("click",function(){var open=root.classList.toggle("v2-menu-open");b.setAttribute("aria-expanded",open?"true":"false")});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&root.classList.contains("v2-menu-open")){root.classList.remove("v2-menu-open");if(b){b.setAttribute("aria-expanded","false");b.focus()}}});
-  var fl=document.querySelector(".v2-float");
-  function sc(){h.classList.toggle("is-scrolled",window.scrollY>8);if(fl)fl.classList.toggle("is-on",window.scrollY>innerHeight*.7)}sc();window.addEventListener("scroll",sc,{passive:true});
-  /* photo panels: the chosen panel opens, the others fold to their title */
-  var ps=document.querySelectorAll("[data-v2-panels]");
-  for(var q=0;q<ps.length;q++)(function(el){var its=el.querySelectorAll("[data-v2-pan]");
-    function on(k){for(var i=0;i<its.length;i++){var o=i===k;its[i].classList.toggle("is-on",o);var tb=its[i].querySelector(".v2-pan-tab");if(tb)tb.setAttribute("aria-expanded",o?"true":"false")}}
-    for(var i=0;i<its.length;i++)(function(k){its[k].addEventListener("click",function(){if(!its[k].classList.contains("is-on"))on(k)})})(i)})(ps[q]);
+  var fl=document.querySelector(".v2-float"),lastY=window.scrollY;
+  /* the journey: the open panel follows the scroll while the section stays in view; elsewhere (and on phones) a click opens it */
+  var js=document.querySelectorAll("[data-v2-journey]");
+  function jset(el,k,seg){var its=el.querySelectorAll("[data-v2-pan]"),c=el.querySelector("[data-v2-jcount]");for(var i=0;i<its.length;i++){var o=i===k;its[i].classList.toggle("is-on",o);its[i].style.setProperty("--seg",o?seg:(i<k?1:0));var tb=its[i].querySelector(".v2-jtab");if(tb)tb.setAttribute("aria-expanded",o?"true":"false")}if(c)c.textContent=(k<9?"0":"")+(k+1)}
+  function jtot(el){return el.hasAttribute("data-sticky")&&matchMedia("(min-width:1024px)").matches?el.getBoundingClientRect().height-(innerHeight-h.offsetHeight):0}
+  function jupd(){for(var q=0;q<js.length;q++){var el=js[q],tot=jtot(el);if(tot<=0)continue;var n=el.querySelectorAll("[data-v2-pan]").length,p=Math.min(.9999,Math.max(0,(h.offsetHeight-el.getBoundingClientRect().top)/tot)),k=Math.floor(p*n);jset(el,k,(p*n-k).toFixed(3))}}
+  for(var q=0;q<js.length;q++)(function(el){var its=el.querySelectorAll("[data-v2-pan]");for(var i=0;i<its.length;i++)(function(k){its[k].addEventListener("click",function(){if(its[k].classList.contains("is-on"))return;var tot=jtot(el);if(tot>0)window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-h.offsetHeight+(k+.08)/its.length*tot,behavior:"smooth"});else jset(el,k,1)})})(i)})(js[q]);
+  /* header: light once scrolled; out of the way while scrolling down, back when scrolling up */
+  function sc(){var y=window.scrollY;h.classList.toggle("is-scrolled",y>40);h.classList.toggle("is-hidden",y>lastY&&y>innerHeight*.6&&!root.classList.contains("v2-menu-open"));lastY=y;if(fl)fl.classList.toggle("is-on",y>innerHeight*.7);jupd()}sc();window.addEventListener("scroll",sc,{passive:true});window.addEventListener("resize",jupd);
   /* numbered steps: the step at the middle of the screen is the current one, and its picture shows */
   var ss=document.querySelectorAll("[data-v2-show]");
   if(ss.length){var two=function(n){return(n<10?"0":"")+n},tick=false,upd=function(){tick=false;for(var s=0;s<ss.length;s++){var st=ss[s].querySelectorAll("[data-v2-step]"),im=ss[s].querySelectorAll(".v2-show-img"),ct=ss[s].querySelector("[data-v2-count]"),cur=0;

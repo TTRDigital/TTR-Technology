@@ -26,7 +26,7 @@ import { LineIcon, TitleIcon } from "./icons";
  * sections are skipped (the redesign is responsive).
  */
 
-const WRAP = "mx-auto w-full max-w-[84rem] px-5 lg:px-8";
+const WRAP = "container-x";
 
 const s = (v: unknown) => (typeof v === "string" ? v : undefined);
 const html = (v: unknown) => ({ __html: safeInline(s(v)) });
@@ -162,7 +162,7 @@ function accentWord(htmlText?: string): string | undefined {
   if (!m || /[<>&]/.test(m[2]) || m[1].lastIndexOf("<") > m[1].lastIndexOf(">")) return htmlText;
   const w = m[2];
   if (w === w.toUpperCase() || ACRONYMS.has(w.toUpperCase()) || PLAIN_END.has(w.toLowerCase())) return htmlText;
-  return `${m[1]}<em class="v2-it">${w}</em>${m[3]}`;
+  return `${m[1]}<em>${w}</em>${m[3]}`;
 }
 const pad = (n: number) => String(n).padStart(2, "0");
 const photoImg = (src: string, w = 900): ImgT => ({ src, alt: "", width: 1600, height: 1067, dw: w, dh: Math.round((w * 1067) / 1600) });
@@ -354,11 +354,21 @@ function CardIcon({ d }: { d: CardD }) {
   return <TitleIcon title={plain(d.title)} />;
 }
 
+/** Three or four points with some text and no picture or link: drawn as the photo panels. */
+function panelCards(nodes: EbNode[]): EbNode[] | null {
+  const cards = nodes.length ? cardsDeep(box(nodes, "p")) : null;
+  if (!cards || cards.length < 3 || cards.length > 4 || cards.some((c) => c._type === "counter" || c._type === "creativeButton")) return null;
+  const data = cards.map(cardData);
+  const avg = data.reduce((a, d) => a + d.chars, 0) / data.length;
+  if (avg <= 110 || avg > 470 || data.some((d) => d.link?.href || ["photo", "cover"].includes(imgKind(d.image)))) return null;
+  return cards;
+}
+
 function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
   if (cards.every((c) => c._type === "creativeButton")) return <Chips cards={cards} ctx={ctx} />;
   if (cards.every((c) => c._type === "counter"))
     return (
-      <div className="v2-dark v2-navy rounded-[1.25rem] p-8 lg:p-12">
+      <div className="dark-section rounded-[1.25rem] p-8 lg:p-12">
         <Stats cards={cards} />
       </div>
     );
@@ -368,133 +378,150 @@ function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
   const avg = data.reduce((a, d) => a + d.chars, 0) / Math.max(n, 1);
   const linked = data.every((d) => d.link?.href);
   const noPhoto = kinds.every((k) => k !== "photo" && k !== "cover");
+  const cols = n === 2 ? "sm:grid-cols-2" : n % 4 === 0 || n > 6 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-3";
 
   // their own photos: a tall picture, then title, text and link
-  if (kinds.every((k) => k === "photo")) {
-    const sp = spans(n, 4);
+  if (kinds.every((k) => k === "photo"))
     return (
-      <div className="@container">
-        <div className="v2-bal v2-bal-gap gap-x-5 gap-y-12">
-          {data.map((d, i) => (
-            <article key={d.key} className="v2-pcard group" style={span(sp[i])} data-reveal>
-              <div className="v2-media v2-photo">
-                <Img img={{ ...d.image!, dw: 640, dh: 427, sizes: "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px" }} />
-              </div>
-              <div className="v2-pcard-body">
-                <CardTitle d={d} cls="v2-h3 !text-[1.3125rem]" />
-                <CardBody d={d} />
-                <CardMore d={d} />
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
+      <ul className={`grid gap-x-6 gap-y-12 ${cols}`}>
+        {data.map((d) => (
+          <li key={d.key} className="v2-pcard group" data-reveal>
+            <figure className="v2-media">
+              <Img img={{ ...d.image!, dw: 640, dh: 427, sizes: "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 330px" }} />
+            </figure>
+            <div className="v2-pcard-body">
+              <CardTitle d={d} cls="display-s" />
+              <CardBody d={d} />
+              <CardMore d={d} />
+            </div>
+          </li>
+        ))}
+      </ul>
     );
-  }
-  // covers (datasheets, whitepapers): framed cards
-  if (kinds.every((k) => k === "cover")) {
+  // covers (datasheets, whitepapers)
+  if (kinds.every((k) => k === "cover"))
     return (
-      <div className="@container">
-        <div className="grid gap-5 @xl:grid-cols-2 @4xl:grid-cols-3">
-          {data.map((d) => (
-            <article key={d.key} className="v2-card group" data-reveal>
-              <div className="aspect-[16/10] overflow-hidden border-b border-line bg-mist [&_img]:h-full [&_img]:w-full [&_img]:object-cover [&_img]:object-top [&_img]:transition [&_img]:duration-700 group-hover:[&_img]:scale-[1.04]">
-                <Img img={{ ...d.image!, dw: 640, sizes: "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px" }} />
-              </div>
-              <div className="v2-card-body">
-                <CardTitle d={d} />
-                <CardBody d={d} clamp />
-                <CardMore d={d} />
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
+      <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        {data.map((d) => (
+          <li key={d.key} className="v2-card group" data-reveal>
+            <figure className="v2-media [&_img]:object-top">
+              <Img img={{ ...d.image!, dw: 640, sizes: "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 440px" }} />
+            </figure>
+            <div className="v2-card-body">
+              <CardTitle d={d} cls="display-s" />
+              <CardBody d={d} clamp />
+              <CardMore d={d} />
+            </div>
+          </li>
+        ))}
+      </ul>
     );
-  }
-  // a few linked services: photo tiles, the first one large
-  if (linked && noPhoto && n >= 2 && n <= 6) return <Bento data={data} />;
-  // three or four longer points: photo panels that open one at a time
-  if (noPhoto && (n === 3 || n === 4) && avg > 110 && avg <= 470 && !data.some((d) => d.link?.href)) return <Panels data={data} />;
+  // a few linked services: the photo grid, the first one large
+  if (linked && noPhoto && n >= 2 && n <= 6) return <Tiles data={data} />;
+  // three or four points: the photo panels (inside another layout they open on a click)
+  if (panelCards(cards)) return <Journey data={data} />;
   // long descriptions: numbered steps, with a picture that follows the step being read
   if (avg > 260) return <Showcase data={data} />;
-  // features: cards
-  const sp = spans(n, avg > 150 ? 3 : 4);
+  // short points: text items under a rule
   return (
-    <div className="@container">
-      <div className="v2-bal v2-bal-gap gap-4">
-        {data.map((d, i) => (
-          <article key={d.key} className="v2-cell" style={span(sp[i])} data-reveal>
-            <CardIcon d={d} />
-            <div className="mt-3">
-              <CardTitle d={d} />
-            </div>
-            <CardBody d={d} />
-            <CardMore d={d} />
-          </article>
-        ))}
-      </div>
-    </div>
+    <ul className={`grid gap-x-6 gap-y-10 ${cols}`}>
+      {data.map((d) => (
+        <li key={d.key} className="v2-rule-item" data-reveal>
+          {imgKind(d.image) === "thumb" ? <CardIcon d={d} /> : null}
+          <CardTitle d={d} cls="display-s" />
+          <CardBody d={d} />
+          <CardMore d={d} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
-/** Linked services as photo tiles (each gets a topic photo); with three or more, the first is large. */
-function Bento({ data }: { data: CardD[] }) {
+/** Linked services as the photo grid (each gets a topic photo): the first is large, two stand
+ *  beside it and the rest form a row. On phones the tiles scroll sideways. */
+function Tiles({ data }: { data: CardD[] }) {
   const n = data.length;
   const lead = n >= 3;
   const rest = lead ? n - 3 : n;
+  const c = rest === 1 ? 12 : rest === 3 ? 4 : 6;
+  const shape = { "--c": c, "--r": c === 4 ? "4 / 5" : c === 12 ? "21 / 9" : "4 / 3" } as CSSProperties;
   const used = new Set<string>();
   return (
-    <div className={`v2-bento ${lead ? "v2-bento-lead" : ""}`}>
+    <ul className={`v2-tiles ${lead ? "v2-tiles-lead" : ""}`}>
       {data.map((d, i) => (
-        <article
-          key={d.key}
-          className="v2-ptile v2-dark v2-ontile group"
-          style={lead && i < 3 ? undefined : ({ "--c": 12 / Math.min(Math.max(rest, 1), 3) } as CSSProperties)}
-          data-reveal
-        >
-          <div className="v2-ptile-bg" aria-hidden="true">
-            <Img img={{ ...photoImg(photoFor(plain(d.title), i, used), i === 0 && lead ? 1200 : 800), sizes: "(max-width: 768px) 100vw, 60vw" }} />
+        <li key={d.key} className="v2-tile v2-ontile group" style={lead && i < 3 ? undefined : shape} data-reveal>
+          <div className="v2-tile-bg" aria-hidden="true">
+            <Img img={{ ...photoImg(photoFor(plain(d.title), i, used), i === 0 && lead ? 1200 : 800), sizes: "(max-width: 768px) 78vw, 58vw" }} />
+            <div className="scrim-bottom absolute inset-0" />
           </div>
-          <span className="v2-ptile-go" aria-hidden="true">
-            <Arrow />
-          </span>
-          <div className="v2-ptile-cap">
-            <span className="v2-num">{pad(i + 1)}</span>
-            <CardTitle d={d} cls="v2-h3" />
-            {d.desc ? <p className="line-clamp-3" dangerouslySetInnerHTML={html(d.desc)} /> : <CardBody d={d} clamp />}
+          <div className="v2-tile-cap">
+            <span className="eyebrow tnum">{pad(i + 1)}</span>
+            <CardTitle d={d} cls="display-s" />
+            {d.desc ? <p dangerouslySetInnerHTML={html(d.desc)} /> : null}
           </div>
-        </article>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
 /** Three or four points as photo panels: one is open (picture, title and text), the others show
- *  their number and title and open when chosen (the runtime moves .is-on). */
-function Panels({ data }: { data: CardD[] }) {
+ *  their number and title. As a page section (`sticky`) the section stays in view while the
+ *  page scrolls and the panels open one after the other; elsewhere they open on a click. The
+ *  runtime moves .is-on. */
+function Journey({ data, sticky, label, head, ctx }: { data: CardD[]; sticky?: boolean; label?: string; head?: EbNode[]; ctx?: RenderCtx }) {
   const used = new Set<string>();
+  const n = data.length;
+  const title = head?.find((x) => x._type === "heading" && !isPlaceholder(x.text));
+  const texts = head?.filter((x) => x._type === "textEditor") ?? [];
   return (
-    <div className="v2-panels" data-v2-panels data-reveal>
-      {data.map((d, i) => (
-        <article key={d.key} className={`v2-pan v2-dark ${i === 0 ? "is-on" : ""}`} data-v2-pan>
-          <div className="v2-pan-bg" aria-hidden="true">
-            <Img img={{ ...photoImg(photoFor(plain(d.title), i, used), 1200), sizes: "(max-width: 900px) 100vw, 70vw" }} />
+    <div className="v2-journey dark-section" data-v2-journey data-sticky={sticky || undefined} style={{ "--n": n } as CSSProperties}>
+      <div className="v2-journey-sticky">
+        <div className={`flex shrink-0 flex-wrap items-end justify-between gap-x-10 gap-y-6 pb-5 md:pb-7 lg:flex-nowrap ${sticky ? "container-x pt-12 md:pt-16" : "px-6 pt-6"}`}>
+          <div className="lg:max-w-[58%] lg:shrink-0">
+            <p className="v2-eyebrow">{label ?? "Overview"}</p>
+            {title && ctx ? <Title node={title} ctx={ctx} cls="display-l mt-4" accent /> : null}
           </div>
-          <button type="button" className="v2-pan-tab" data-title={plain(calm(d.title))} aria-label={plain(calm(d.title))} aria-expanded={i === 0}>
-            <span className="v2-num">{pad(i + 1)}</span>
-          </button>
-          <div className="v2-pan-body">
-            <p className="v2-pan-step">
-              <b>{pad(i + 1)}</b>
-              {pad(i + 1)} of {pad(data.length)}
+          <div className="flex min-w-0 items-end justify-end gap-10 lg:flex-1">
+            {ctx
+              ? texts.map((x) => (
+                  <div key={x._key} className="v2-prose small min-w-0 max-w-[46ch]">
+                    <Rich value={x.body as RichT} />
+                  </div>
+                ))
+              : null}
+            <p className="tnum hidden shrink-0 font-display text-5xl leading-none text-accent-light md:block" aria-hidden="true">
+              <span data-v2-jcount>01</span>
+              <span className="text-2xl text-white/40"> / {pad(n)}</span>
             </p>
-            <CardTitle d={d} cls="v2-h3" />
-            <CardBody d={d} />
-            <CardMore d={d} />
           </div>
-        </article>
-      ))}
+        </div>
+        <ol className="v2-jlist">
+          {data.map((d, i) => (
+            <li key={d.key} className={`v2-jpan ${i === 0 ? "is-on" : ""}`} data-v2-pan>
+              <div className="v2-jpan-bg" aria-hidden="true">
+                <Img img={{ ...photoImg(photoFor(plain(d.title), i, used), 1400), sizes: "(max-width: 768px) 100vw, 78vw" }} />
+              </div>
+              <button type="button" className="v2-jtab" aria-expanded={i === 0}>
+                <span className="v2-jtab-num tnum">{pad(i + 1)}</span>
+                <span className="v2-jtab-title display-s" dangerouslySetInnerHTML={html(calm(d.title))} />
+              </button>
+              <div className="v2-jbody">
+                <p className="v2-jstep eyebrow">
+                  <b className="tnum">{pad(i + 1)}</b>
+                  Step {i + 1} of {n}
+                </p>
+                <h3 className="v2-jtitle" dangerouslySetInnerHTML={html(calm(d.title))} />
+                <CardBody d={d} />
+                <CardMore d={d} />
+              </div>
+              <span className="v2-jbar" aria-hidden="true">
+                <span />
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   );
 }
@@ -509,7 +536,7 @@ function Showcase({ data }: { data: CardD[] }) {
         <div className="v2-show-frame">
           {data.map((d, i) => (
             <div key={d.key} className={`v2-show-img ${i === 0 ? "is-on" : ""}`}>
-              <Img img={{ ...photoImg(photoFor(plain(d.title), i, used), 800), sizes: "480px" }} />
+              <Img img={{ ...photoImg(photoFor(plain(d.title), i, used), 800), sizes: "520px" }} />
             </div>
           ))}
           <span className="v2-show-count" data-v2-count>
@@ -522,7 +549,7 @@ function Showcase({ data }: { data: CardD[] }) {
           <li key={d.key} className={`v2-step ${i === 0 ? "is-on" : ""}`} data-v2-step>
             <span className="v2-num">{pad(i + 1)}</span>
             <div>
-              <CardTitle d={d} cls="v2-h3" />
+              <CardTitle d={d} cls="display-s" />
               <CardBody d={d} />
               <CardMore d={d} />
             </div>
@@ -542,9 +569,9 @@ function Chips({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
         return (
           <a key={c._key} {...aProps(c.link as Link | undefined)} className="v2-pill">
             {pin ? (
-              <LineIcon name="pin" className="h-[1.125rem] w-[1.125rem] flex-none text-electric" />
+              <LineIcon name="pin" className="h-4 w-4 flex-none text-accent-ink" />
             ) : c.iconLeft ? (
-              <span className="flex-none text-electric [&_svg]:h-4 [&_svg]:w-4 [&_svg]:fill-current">
+              <span className="flex-none text-accent-ink [&_svg]:h-4 [&_svg]:w-4 [&_svg]:fill-current">
                 <V2Icon value={c.iconLeft as IconValue} icons={ctx.icons} />
               </span>
             ) : null}
@@ -558,20 +585,20 @@ function Chips({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
 
 function Stats({ cards }: { cards: EbNode[] }) {
   return (
-    <dl className={`v2-stats ${cards.length === 3 ? "lg:!grid-cols-3" : cards.length === 2 ? "lg:!grid-cols-2" : ""}`}>
+    <dl className="v2-stats" style={{ "--n": Math.min(cards.length, 4) } as CSSProperties}>
       {cards.map((c) => {
         const end = s(c.end) ?? "0";
         const delim = s(c.delimiter);
         return (
-          <div key={c._key} className="v2-stat">
-            <dd className="v2-stat-num">
+          <div key={c._key} className="v2-stat" data-reveal>
+            <dt className="eyebrow">{s(c.title)}</dt>
+            <dd className="stat">
               {s(c.prefix)}
               <span className="elementor-counter-number" data-duration="1600" data-to-value={end} data-from-value={s(c.start)} data-delimiter={delim}>
                 {delim ? Number(end).toLocaleString("en-US").replace(/,/g, delim) : end}
               </span>
               <i>{s(c.suffix)}</i>
             </dd>
-            {c.title ? <dt className="v2-stat-label">{s(c.title)}</dt> : null}
           </div>
         );
       })}
@@ -602,7 +629,7 @@ function V2Icon({ value, icons }: { value: IconValue; icons: Record<string, stri
 
 /* ------------------------------------------------------------------ page sections */
 
-type Kind = "stats" | "cta" | "quotes" | "logos" | "faq" | "split" | "prose" | "chips" | "other";
+type Kind = "stats" | "cta" | "quotes" | "logos" | "faq" | "split" | "prose" | "chips" | "journey" | "other";
 type Sec = { key: string; kind: Kind; head: EbNode[]; body: EbNode[]; rows?: EbNode[] };
 
 /** Page sections, with sections that only include a shared section (template) expanded. */
@@ -674,6 +701,7 @@ function describe(node: EbNode): Sec {
   else if (types.has("imageCarousel") && w.length <= 2) kind = "logos";
   else if (inner.length === 2 && splitPair(inner[0], inner[1])) kind = "split";
   else if (all.every((x) => is(x, "heading", "textEditor", "button", "divider")) && items.filter(isBox).length < 2 && !items.some((x) => isBox(x) && cardsOf(x))) kind = all.some((x) => x._type === "button") && textLen(all) <= 420 && all.length <= 6 ? "cta" : "prose";
+  if (kind === "other" && panelCards(items)) kind = "journey";
   if (kind === "cta" || kind === "prose") return { key: node._key, kind, head: all, body: [] };
   return { key: node._key, kind, head, body: items };
 }
@@ -721,38 +749,58 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
   const heads = all.filter((w) => w._type === "heading" && !isPlaceholder(w.text));
   const h1 = all.some((w) => w._type === "postTitle") ? "" : (heads.find((w) => s(w.tag) === "h1") ?? heads[0])?._key;
   const ctx: RenderCtx = { ...pageCtx, h1 };
-  // backgrounds: white and pale alternate; a dark band starts the rhythm again on white
+  // the label over section titles: the page's name
+  const first = heads.find((w) => w._key === h1);
+  const label = pageCtx.path === "/" ? "TTR Technology" : first && plain(first.text).length <= 34 ? plain(calm(s(first.text))) : slugTitle((pageCtx.path ?? "").split("/").filter(Boolean).pop() ?? "");
+  // backgrounds: the two light tones alternate; a dark band starts the rhythm again
+  const dark = (k: Kind) => k === "stats" || k === "cta" || k === "journey";
   const tones: ("white" | "mist" | "dark")[] = [];
   for (const sec of secs) {
     const prev = tones[tones.length - 1] ?? "dark";
-    tones.push(sec.kind === "stats" || sec.kind === "cta" ? "dark" : sec.kind === "chips" && prev !== "dark" ? prev : prev === "white" ? "mist" : "white");
+    tones.push(dark(sec.kind) ? "dark" : sec.kind === "chips" && prev !== "dark" ? prev : prev === "white" ? "mist" : "white");
   }
   return (
     <>
       <Hero sec={hero} parts={parts} ctx={ctx} />
       <span id="v2-next" />
       {secs.map((sec, i) => {
-        if (sec.kind === "stats") return <StatsBand key={sec.key} sec={sec} ctx={ctx} first={i === 0} />;
+        if (sec.kind === "stats") return <StatsBand key={sec.key} sec={sec} ctx={ctx} label={label} />;
         if (sec.kind === "cta") return <CtaBand key={sec.key} sec={sec} ctx={ctx} />;
+        if (sec.kind === "journey") {
+          return (
+            <section key={sec.key} className="dark-section relative" data-section="journey">
+              <Journey data={panelCards(sec.body)!.map(cardData)} sticky label={label} head={sec.head} ctx={ctx} />
+            </section>
+          );
+        }
         const tone = tones[i];
         const last = i === secs.length - 1;
         const ends = last && [...sec.head, ...sec.body].flatMap((n) => widgets(n)).some((w) => w._type === "button");
         return (
-          <section key={sec.key} className={`v2-sec ${tone === "mist" ? "bg-mist" : "bg-paper"} ${sec.kind === "chips" && i > 0 && tones[i - 1] === tone ? "!pt-0" : ""}`} data-section={ends ? "cta" : sec.kind} data-tone={tone}>
+          <section
+            key={sec.key}
+            className={`py-section ${tone === "mist" ? "bg-bone-deep" : ""} ${sec.kind === "chips" && i > 0 && tones[i - 1] === tone ? "!pt-0" : ""}`}
+            data-section={ends ? "cta" : sec.kind}
+            data-tone={tone}
+          >
             <div className={WRAP}>
               {sec.kind === "quotes" ? (
                 <Quotes sec={sec} ctx={ctx} />
               ) : sec.kind === "faq" ? (
-                <Faq sec={sec} ctx={ctx} />
+                <Faq sec={sec} ctx={ctx} label={label} />
               ) : sec.kind === "split" ? (
                 <ZigZag sec={sec} ctx={ctx} />
               ) : sec.kind === "prose" ? (
-                <ProseSection sec={sec} ctx={ctx} />
+                <ProseSection sec={sec} ctx={ctx} label={label} />
               ) : (
-                <div className="flex flex-col gap-12 lg:gap-14">
-                  {sec.head.length ? <SecHead nodes={sec.head} ctx={ctx} /> : null}
+                <div className="flex flex-col gap-10 md:gap-12">
+                  {sec.head.length ? <SecHead nodes={sec.head} ctx={ctx} label={label} /> : null}
                   <div className={sec.head.some((h) => h._type === "heading") ? "v2-sub" : undefined}>
-                    {sec.body.length > 1 && (sec.body.every(isBox) || (sec.body.length === 2 && sec.body.some(bigImg) && !sec.body.some(isBox))) ? <Block node={box(sec.body, `${sec.key}-b`)} ctx={ctx} /> : <Stack nodes={sec.body} ctx={ctx} roomy />}
+                    {sec.body.length > 1 && (sec.body.every(isBox) || (sec.body.length === 2 && sec.body.some(bigImg) && !sec.body.some(isBox))) ? (
+                      <Block node={box(sec.body, `${sec.key}-b`)} ctx={ctx} />
+                    ) : (
+                      <Stack nodes={sec.body} ctx={ctx} roomy />
+                    )}
                   </div>
                 </div>
               )}
@@ -819,60 +867,66 @@ function Buttons({ nodes, phone }: { nodes: EbNode[]; phone?: string }) {
 
 /** A section's title block: heading on the left and its text on the right when there is enough
  *  text to fill a column, else stacked. */
-function SecHead({ nodes, ctx, sticky, label }: { nodes: EbNode[]; ctx: RenderCtx; sticky?: boolean; label?: string }) {
+/** A section's title block, as on the reference: a label with a short line, the headline with
+ *  its accent word, and the intro text in a column on the right (under the headline when there
+ *  is no intro). */
+function SecHead({ nodes, ctx, label }: { nodes: EbNode[]; ctx: RenderCtx; sticky?: boolean; label?: string }) {
   const { eyebrow, title, subs, texts, buttons, rest } = splitTitle(nodes);
-  const wide = texts.length > 0 && !!title && textLen(texts) > 180;
-  const big = !!title && (levelOf(title) <= 2 || wide);
+  const big = !!title && (levelOf(title) <= 2 || texts.length > 0);
+  const lead = textLen(texts) <= 340;
+  const eb = eyebrow ? <Title node={eyebrow} ctx={ctx} cls="v2-eyebrow" /> : label && big ? <p className="v2-eyebrow">{label}</p> : null;
   const heading = (
     <>
-      {eyebrow ? <Title node={eyebrow} ctx={ctx} cls="v2-eyebrow" /> : label && big ? <p className="v2-eyebrow">{label}</p> : null}
-      {title ? <Title node={title} ctx={ctx} cls={big ? "v2-h2" : "v2-h3"} accent={big} /> : null}
+      {eb}
+      {title ? <Title node={title} ctx={ctx} cls={`${!big ? "display-s" : plain(title.text).length > 46 ? "display-m max-w-[26ch]" : "display-l max-w-[22ch]"} ${eb ? "mt-6" : ""}`} accent={big} /> : null}
       {subs.map((h) => (
-        <Title key={h._key} node={h} ctx={ctx} cls="v2-h3 !font-medium text-muted" />
+        <Title key={h._key} node={h} ctx={ctx} cls="display-s mt-4 !font-medium text-fg-muted" />
       ))}
     </>
   );
   const body = (
     <>
       {texts.map((t) => (
-        <div key={t._key} className="v2-prose max-w-none">
+        <div key={t._key} className={`v2-prose max-w-[60ch] ${lead ? "lead" : ""}`}>
           <Rich value={t.body as RichT} />
         </div>
       ))}
       {rest.map((r) => (
         <Widget key={r._key} node={r} ctx={ctx} />
       ))}
-      <Buttons nodes={buttons} />
+      {buttons.length ? (
+        <div className="mt-2">
+          <Buttons nodes={buttons} />
+        </div>
+      ) : null}
     </>
   );
-  if (wide)
+  if (texts.length && title)
     return (
-      <div className="grid gap-x-16 gap-y-7 lg:grid-cols-12" data-reveal>
-        <div className="lg:col-span-6">
-          <div className={`flex flex-col gap-5 ${sticky ? "lg:sticky lg:top-28" : ""}`}>{heading}</div>
-        </div>
-        <div className="flex flex-col gap-6 lg:col-span-5 lg:col-start-8 lg:pt-3">{body}</div>
+      <div className="grid grid-cols-12 gap-x-6" data-reveal>
+        <div className="col-span-12 md:col-span-6">{heading}</div>
+        <div className="col-span-12 mt-6 flex flex-col items-start gap-5 md:col-span-5 md:col-start-8 md:mt-16">{body}</div>
       </div>
     );
   return (
-    <div className="flex max-w-4xl flex-col gap-5" data-reveal>
+    <div className="flex flex-col items-start" data-reveal>
       {heading}
-      {body}
+      {texts.length || rest.length || buttons.length ? <div className="mt-6 flex flex-col items-start gap-5">{body}</div> : null}
     </div>
   );
 }
 
-/** A section of only text: the heading stays in view on the left while the text is read. */
-function ProseSection({ sec, ctx }: { sec: Sec; ctx: RenderCtx }) {
+/** A section of only text. */
+function ProseSection({ sec, ctx, label }: { sec: Sec; ctx: RenderCtx; label?: string }) {
   const heads = sec.head.filter((x) => x._type === "heading" && !isPlaceholder(x.text));
   // several headed passages: a plain reading column
   if (heads.length > 2)
     return (
-      <div className="mx-auto flex max-w-3xl flex-col gap-6" data-reveal>
+      <div className="v2-flow flex max-w-[44rem] flex-col gap-5" data-reveal>
         <Stack nodes={sec.head} ctx={ctx} />
       </div>
     );
-  return <SecHead nodes={sec.head} ctx={ctx} sticky />;
+  return <SecHead nodes={sec.head} ctx={ctx} label={label} />;
 }
 
 /* ------------------------------------------------------------------ hero */
@@ -944,12 +998,15 @@ function Crumbs({ ctx }: { ctx: RenderCtx }) {
 }
 
 /** The first screen: the page's own headline on navy, a photo fading in from the right. */
+/** The first screen, as on the reference: a full photo with the headline at the bottom left
+ *  (the intro text at the bottom right) and white pill buttons; full height on the home page.
+ *  Pages that are only a title, articles and listings get the light title band instead. */
 function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderCtx }) {
   const home = ctx.path === "/";
   if (parts.generic)
     return (
-      <section className="v2-hero v2-hero-plain v2-dark" data-section="hero">
-        <div className={`${WRAP} relative flex flex-col gap-8 pb-16 pt-36 lg:pt-44`}>
+      <section className="border-b border-line" data-section="hero" data-hero="light">
+        <div className="container-x flex flex-col gap-8 pb-12 pt-[calc(var(--header-h)+2.5rem)] md:pb-16">
           <Crumbs ctx={ctx} />
           <Block node={sec} ctx={ctx} />
         </div>
@@ -977,105 +1034,119 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
   const buttons = lw.filter((x) => x._type === "button");
   const others = lw.filter((x) => !is(x, "heading", "textEditor", "button", "divider"));
   const isCrumbList = (x: EbNode) => x._type === "iconList" && /layout-inline/.test(x.cls ?? "");
-  const ownCrumbs = others.some(isCrumbList);
   const short = !texts.length && !buttons.length && !certs.length && !others.some((x) => !is(x, "iconList", "postTitle"));
   const own = parts.media ? widgets(parts.media).find((w) => w._type === "image") : undefined;
   const ownPhoto = own && isPhotoSrc(imgOf(own)?.src) ? imgOf(own) : undefined;
   const ownArt = own && !ownPhoto ? own : undefined;
-  const photo: ImgT | undefined = ctx.postKind === "post" ? undefined : (ownPhoto ?? { src: heroPhoto(ctx), alt: "", width: 1600, height: 1067 });
-  const lead = home && !texts.length ? ctx.lead : undefined;
-  return (
-    <section className={`v2-hero v2-dark ${!photo || ownArt ? "v2-hero-plain" : home ? "v2-hero-home" : short ? "v2-hero-short" : ""}`} data-section="hero">
-      {photo && !ownArt ? (
-        <div className="v2-hero-photo" aria-hidden="true">
-          <Img img={{ ...photo, alt: "", dw: 1600, dh: 1067, sizes: "100vw" }} swapKey={own?._key} priority />
+  const photo: ImgT | undefined = ctx.postKind || (short && !home) || ownArt ? undefined : (ownPhoto ?? { src: heroPhoto(ctx), alt: "", width: 1600, height: 1067 });
+  const crumbs = others.some(isCrumbList) ? others.filter(isCrumbList).map((o) => <Widget key={o._key} node={o} ctx={ctx} hero />) : <Crumbs ctx={ctx} />;
+  const copy = (titleCls: string) => (
+    <>
+      {crumbs}
+      {eyebrow ? <Title node={eyebrow} ctx={ctx} cls="v2-eyebrow mt-6" /> : null}
+      {title ? <Title node={title} ctx={ctx} cls={`${titleCls} mt-6`} strip accent /> : null}
+      {subs.map((h) => (
+        <Title key={h._key} node={h} ctx={ctx} cls="display-s mt-5 !font-medium" />
+      ))}
+      {others
+        .filter((o) => !isCrumbList(o))
+        .map((o) => (
+          <div key={o._key} className="mt-6 w-full">
+            <Widget node={o} ctx={ctx} hero />
+          </div>
+        ))}
+    </>
+  );
+  const intro = texts.length ? (
+    <div className="col-span-12 flex flex-col gap-4 lg:col-span-5 lg:col-start-8">
+      {texts.map((t) => (
+        <div key={t._key} className={`v2-prose max-w-[46ch] ${textLen(texts) <= 420 ? "lead" : ""}`}>
+          <Rich value={t.body as RichT} />
         </div>
-      ) : null}
-      <div className={`${WRAP} v2-hero-in`}>
-        <div className={`grid items-end gap-12 ${ownArt ? "lg:grid-cols-[1.1fr_0.9fr]" : ""}`}>
-          <div className={`v2-hero-copy flex flex-col items-start gap-6 ${ownArt ? "" : "max-w-[70rem]"}`}>
-            {ownCrumbs ? (
-              others.filter(isCrumbList).map((o) => <Widget key={o._key} node={o} ctx={ctx} hero />)
-            ) : (
-              <Crumbs ctx={ctx} />
-            )}
-            {eyebrow ? <Title node={eyebrow} ctx={ctx} cls="v2-eyebrow" /> : null}
-            {title ? <Title node={title} ctx={ctx} cls={home ? "v2-display" : "v2-h1"} strip accent /> : null}
-            {subs.map((h) => (
-              <Title key={h._key} node={h} ctx={ctx} cls="v2-h3 !font-medium !text-white/90" />
-            ))}
-            {texts.map((t) => (
-              <div key={t._key} className="v2-prose v2-lead max-w-[36rem]">
-                <Rich value={t.body as RichT} />
-              </div>
-            ))}
-            {lead ? <p className="v2-lead max-w-[38rem] !text-white/90">{lead}</p> : null}
-            {others.filter((o) => !isCrumbList(o)).map((o) => (
-              <div key={o._key} className="w-full">
-                <Widget node={o} ctx={ctx} hero />
-              </div>
-            ))}
-            {buttons.length ? (
-              <div className="pt-2">
-                <Buttons nodes={buttons} phone={ctx.phone} />
-              </div>
-            ) : null}
-            {certs.map((c) => (
-              <div key={c._key} className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-white/70">Certifications</p>
-                <div className="v2-certs">
-                  {widgets(c).map((w) => (
-                    <Img key={w._key} img={imgOf(w)} priority />
-                  ))}
+      ))}
+    </div>
+  ) : null;
+  const actions = buttons.length ? (
+    <div className="mt-10" data-reveal>
+      <Buttons nodes={buttons} phone={ctx.phone} />
+    </div>
+  ) : null;
+  if (!photo)
+    return (
+      <section className="border-b border-line" data-section="hero" data-hero="light">
+        <div className="container-x pb-12 pt-[calc(var(--header-h)+3rem)] md:pb-16 md:pt-[calc(var(--header-h)+5rem)]">
+          <div className="grid grid-cols-12 items-end gap-x-6 gap-y-8">
+            <div className={`v2-hero-copy col-span-12 flex flex-col items-start ${intro || ownArt ? "lg:col-span-7" : ""}`}>
+              {copy(short ? "display-xl max-w-[16ch]" : ctx.postKind ? "display-m max-w-[24ch]" : "display-l max-w-[18ch]")}
+            </div>
+            {ownArt ? (
+              <div className="col-span-12 lg:col-span-5">
+                <div className="v2-figure">
+                  <Img img={{ ...imgOf(ownArt)!, sizes: "(max-width: 1024px) 100vw, 540px" }} priority />
                 </div>
               </div>
-            ))}
+            ) : (
+              intro
+            )}
           </div>
-          {ownArt ? (
-            <div className="hidden lg:block">
-              <div className="v2-figure">
-                <Img img={{ ...imgOf(ownArt)!, sizes: "(max-width: 1024px) 100vw, 540px" }} priority />
-              </div>
-            </div>
-          ) : null}
+          {ownArt ? intro : null}
+          {actions}
+        </div>
+      </section>
+    );
+  return (
+    <>
+      <section className={`dark-section relative flex flex-col justify-end overflow-hidden ${home ? "min-h-dvh" : "min-h-[80svh]"}`} data-section="hero" data-hero="photo">
+        <div className="v2-hero-img" aria-hidden="true">
+          <Img img={{ ...photo, alt: "", dw: 1600, dh: 1067, sizes: "100vw" }} swapKey={own?._key} priority />
+          <div className={`absolute inset-0 ${intro ? "bg-basalt/40" : "bg-basalt/15"}`} />
+        </div>
+        <div className="scrim-bottom absolute inset-0" aria-hidden="true" />
+        <div className="scrim-top absolute inset-x-0 top-0 h-48" aria-hidden="true" />
+        <div className="container-x relative pb-20 pt-[calc(var(--header-h)+4rem)] md:pb-28">
+          <div className="grid grid-cols-12 items-end gap-x-6 gap-y-8">
+            <div className="v2-hero-copy col-span-12 flex flex-col items-start lg:col-span-7">{copy(home ? "display-l max-w-[15ch]" : "display-l max-w-[18ch]")}</div>
+            {intro}
+          </div>
+          {actions}
         </div>
         {home ? (
-          <a href="#v2-next" className="v2-scroll">
-            Scroll
+          <a href="#v2-next" className="absolute bottom-[calc(2.5rem+var(--gutter))] right-[var(--gutter)] hidden items-center gap-3 text-white/70 md:flex">
+            <span className="eyebrow">Scroll</span>
+            <span className="v2-scrollhint" aria-hidden="true">
+              <span />
+            </span>
           </a>
         ) : null}
-      </div>
-    </section>
+      </section>
+      {certs.length ? (
+        <section className="dark-section border-t border-white/10" data-section="certs">
+          <div className="container-x flex flex-wrap items-center justify-between gap-x-10 gap-y-6 py-8 md:py-10">
+            <p className="eyebrow text-accent-light">Certifications</p>
+            <div className="v2-certs">
+              {certs.flatMap((c) => widgets(c)).map((w) => (
+                <Img key={w._key} img={imgOf(w)} priority />
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+    </>
   );
 }
 
 /* ------------------------------------------------------------------ bands */
 
-function StatsBand({ sec, ctx }: { sec: Sec; ctx: RenderCtx; first?: boolean }) {
+/** The figures, as the reference's strip: a label, then large numbers with captions in capitals,
+ *  divided by hairlines. */
+function StatsBand({ sec, ctx, label }: { sec: Sec; ctx: RenderCtx; label?: string }) {
   const cards = sec.body.flatMap((n) => widgets(n)).filter((w) => w._type === "counter");
-  const { eyebrow, title, subs, texts } = splitTitle(sec.head);
+  const titled = sec.head.some((x) => x._type === "heading" && !isPlaceholder(x.text));
   return (
-    <section className="v2-dark v2-navy py-16 lg:py-24" data-section="stats">
-      <div className={`${WRAP} flex flex-col gap-12 lg:gap-16`}>
-        {title ? (
-          <div className="grid gap-x-16 gap-y-6 lg:grid-cols-12" data-reveal>
-            <div className="flex flex-col gap-5 lg:col-span-6">
-              {eyebrow ? <Title node={eyebrow} ctx={ctx} cls="v2-eyebrow" /> : <p className="v2-eyebrow">In numbers</p>}
-              <Title node={title} ctx={ctx} cls="v2-h2" accent />
-              {subs.map((h) => (
-                <Title key={h._key} node={h} ctx={ctx} cls="v2-h3" />
-              ))}
-            </div>
-            <div className="flex flex-col gap-5 lg:col-span-5 lg:col-start-8 lg:pt-3">
-              {texts.map((t) => (
-                <div key={t._key} className="v2-prose">
-                  <Rich value={t.body as RichT} />
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : null}
-        <div data-reveal>
+    <section className="dark-section border-t border-white/10" data-section="stats">
+      <div className={`container-x ${titled ? "py-section" : "py-12 md:py-16"}`}>
+        {titled ? <SecHead nodes={sec.head} ctx={ctx} label="In numbers" /> : <p className="eyebrow text-accent-light">{label}</p>}
+        <div className={titled ? "mt-12 md:mt-16" : "mt-8"}>
           <Stats cards={cards} />
         </div>
       </div>
@@ -1083,7 +1154,8 @@ function StatsBand({ sec, ctx }: { sec: Sec; ctx: RenderCtx; first?: boolean }) 
   );
 }
 
-/** The page's closing call to action: a photo band with the headline and the actions centred. */
+/** The page's closing call to action, as the reference's closing section: a photo under a dark
+ *  veil, the headline and text on the left and a glass card with the ways to get in touch. */
 function CtaBand({ sec, ctx }: { sec: Sec; ctx: RenderCtx }) {
   const heads = sec.head.filter((x) => x._type === "heading" && !isPlaceholder(x.text));
   const big = heads.filter((h) => levelOf(h) <= 6);
@@ -1092,56 +1164,61 @@ function CtaBand({ sec, ctx }: { sec: Sec; ctx: RenderCtx }) {
   const label = big.find((h) => h !== title && plain(h.text).length <= 40);
   const texts = sec.head.filter((x) => x._type === "textEditor");
   const buttons = sec.head.filter((x) => x._type === "button");
-  const hasTel = [...buttons, ...notes].some((b) => /^tel:/.test((b.link as Link | undefined)?.href ?? ""));
-  const tel = ctx.phone && !hasTel ? phoneParts(ctx.phone) : undefined;
+  const telNote = notes.find((h) => /^tel:/.test((h.link as Link | undefined)?.href ?? ""));
+  const tel = telNote ? { href: (telNote.link as Link).href, label: plain(telNote.text) } : ctx.phone ? phoneParts(ctx.phone) : undefined;
   const photo = heroPhoto(ctx) === PHOTOS.city ? PHOTOS.space : PHOTOS.city;
   return (
-    <section className="v2-cta v2-dark" data-section="cta">
-      <div className="v2-cta-photo" aria-hidden="true">
+    <section className="dark-section relative isolate overflow-hidden py-section" data-section="cta">
+      <div className="absolute inset-0 -z-20 [&_img]:h-full [&_img]:w-full [&_img]:object-cover" aria-hidden="true">
         <Img img={{ ...photoImg(photo, 1600), sizes: "100vw" }} />
       </div>
-      <div className={`${WRAP} flex flex-col items-center gap-6`} data-reveal>
-        {label ? <Title node={label} ctx={ctx} cls="v2-eyebrow v2-eyebrow-plain" /> : null}
-        {title ? <Title node={title} ctx={ctx} cls="v2-h2 max-w-4xl" accent /> : null}
-        {big
-          .filter((h) => h !== title && h !== label)
-          .map((h) => (
-            <Title key={h._key} node={h} ctx={ctx} cls="v2-h3" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-basalt/95 via-basalt/80 to-basalt/55" aria-hidden="true" />
+      <div className="container-x relative grid grid-cols-12 items-center gap-x-6 gap-y-12">
+        <div className="col-span-12 lg:col-span-6" data-reveal>
+          {label ? <Title node={label} ctx={ctx} cls="v2-eyebrow" /> : <p className="v2-eyebrow">Get in touch</p>}
+          {title ? <Title node={title} ctx={ctx} cls="display-l mt-6 max-w-[16ch]" accent /> : null}
+          {big
+            .filter((h) => h !== title && h !== label)
+            .map((h) => (
+              <Title key={h._key} node={h} ctx={ctx} cls="display-s mt-5" />
+            ))}
+          {texts.map((t) => (
+            <div key={t._key} className="v2-prose lead mt-6 max-w-[40ch]">
+              <Rich value={t.body as RichT} />
+            </div>
           ))}
-        {texts.map((t) => (
-          <div key={t._key} className="v2-prose v2-lead max-w-2xl !text-white/90">
-            <Rich value={t.body as RichT} />
-          </div>
-        ))}
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
-          {buttons.map((b) => (
-            <a key={b._key} {...aProps(b.link as Link | undefined)} className="v2-btn v2-btn-primary">
-              {s(b.text)}
-              <Arrow />
-            </a>
-          ))}
+        </div>
+        <div
+          className="col-span-12 rounded-[1.75rem] border border-white/15 bg-basalt/70 p-6 shadow-[0_40px_80px_-40px_rgba(0,0,0,.8)] backdrop-blur-md md:p-10 lg:col-span-5 lg:col-start-8"
+          data-reveal
+        >
+          <p className="eyebrow text-accent-light">Talk to our team</p>
           {tel ? (
-            <a href={tel.href} className="v2-btn v2-btn-ghost">
-              <Phone />
+            <a href={tel.href} className="display-m mt-5 block transition-colors hover:text-accent-light">
               {tel.label}
             </a>
           ) : null}
           {notes
-            .filter((h) => (h.link as Link | undefined)?.href)
+            .filter((h) => h !== title && h !== telNote)
             .map((h) => (
-              <a key={h._key} {...aProps(h.link as Link)} className="v2-btn v2-btn-ghost">
-                <Phone />
+              <p key={h._key} className="small mt-3 text-fg-muted">
                 {plain(h.text)}
+              </p>
+            ))}
+          <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-white/15 pt-8">
+            {buttons.map((b) => (
+              <a key={b._key} {...aProps(b.link as Link | undefined)} className="v2-btn v2-btn-primary">
+                {s(b.text)}
               </a>
             ))}
+            {tel ? (
+              <a href={tel.href} className="v2-btn v2-btn-ghost">
+                <Phone />
+                Call us
+              </a>
+            ) : null}
+          </div>
         </div>
-        {notes
-          .filter((h) => h !== title && !(h.link as Link | undefined)?.href)
-          .map((h) => (
-            <p key={h._key} className="text-xs font-semibold uppercase tracking-[0.18em] text-white/75">
-              {plain(h.text)}
-            </p>
-          ))}
       </div>
     </section>
   );
@@ -1194,7 +1271,7 @@ function ZigZag({ sec, ctx }: { sec: Sec; ctx: RenderCtx }) {
   const rows = sec.rows ?? [box(sec.body, `${sec.key}-r`)];
   const lead = kids(descend(rows[0])).findIndex(mediaOnly) === 0;
   return (
-    <div className="flex flex-col gap-14 lg:gap-24">
+    <div className="flex flex-col gap-12 lg:gap-20">
       {sec.head.length ? <SecHead nodes={sec.head} ctx={ctx} /> : null}
       <div className={`flex flex-col gap-16 lg:gap-24 ${sec.head.some((h) => h._type === "heading") ? "v2-sub" : ""}`}>
         {rows.map((r, i) => (
@@ -1232,12 +1309,12 @@ function Accordion({ nodes, ctx }: { nodes: EbNode[]; ctx: RenderCtx }) {
   );
 }
 
-function Faq({ sec, ctx }: { sec: Sec; ctx: RenderCtx }) {
+function Faq({ sec, ctx, label }: { sec: Sec; ctx: RenderCtx; label?: string }) {
   const accs = sec.body.flatMap((n) => widgets(n));
   return (
-    <div className="flex flex-col gap-10 lg:gap-12">
-      {sec.head.length ? <SecHead nodes={sec.head} ctx={ctx} label="FAQs" /> : null}
-      <div className="w-full max-w-4xl" data-reveal>
+    <div className="flex flex-col gap-10 md:gap-12">
+      {sec.head.length ? <SecHead nodes={sec.head} ctx={ctx} label={label} /> : null}
+      <div className="w-full max-w-[52rem]" data-reveal>
         <Accordion nodes={accs} ctx={ctx} />
       </div>
     </div>
@@ -1252,16 +1329,16 @@ function Quotes({ sec, ctx }: { sec: Sec; ctx: RenderCtx }) {
   const heads = w.filter((x) => x._type === "heading" && !isPlaceholder(x.text));
   const avg = items.length ? items.reduce((a, t) => a + (t.stars || 5), 0) / items.length : 0;
   return (
-    <div className="flex flex-col gap-10" data-v2-carousel>
+    <div data-v2-carousel>
       <div className="flex flex-wrap items-end justify-between gap-6" data-reveal>
-        <div className="flex flex-col gap-4">
+        <div>
           <p className="v2-eyebrow">Client reviews</p>
           {heads.map((h) => (
-            <Title key={h._key} node={h} ctx={ctx} cls="v2-h2" accent />
+            <Title key={h._key} node={h} ctx={ctx} cls="display-l mt-6" accent />
           ))}
           {items.length ? (
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.9688rem]">
-              <span className="text-xl font-semibold text-navy">{avg.toFixed(1)}</span>
+            <p className="small mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-fg-muted">
+              <span className="font-display text-xl font-semibold text-charcoal">{avg.toFixed(1)}</span>
               <span className="v2-stars" aria-hidden="true">
                 ★★★★★
               </span>
@@ -1280,22 +1357,22 @@ function Quotes({ sec, ctx }: { sec: Sec; ctx: RenderCtx }) {
           </div>
         ) : null}
       </div>
-      <div className="v2-scroller" tabIndex={0} role="region" aria-label="Client reviews" data-v2-track data-reveal>
+      <div className="v2-scroller mt-12" tabIndex={0} role="region" aria-label="Client reviews" data-v2-track data-reveal>
         {items.map((t) => (
           <figure key={t._key} className="v2-quote">
             <div className="v2-stars" role="img" aria-label={`${t.stars || 5} out of 5 stars`}>
               {"★".repeat(t.stars || 5)}
             </div>
             <blockquote>“{t.quote}”</blockquote>
-            <figcaption className="mt-auto flex items-center gap-3 border-t border-line pt-5">
+            <figcaption className="mt-auto flex items-center gap-3">
               {t.image?.src ? (
                 <span className="h-11 w-11 flex-none overflow-hidden rounded-full [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
                   <Img img={{ ...t.image, sizes: "44px" }} />
                 </span>
               ) : null}
               <span className="min-w-0">
-                <span className="block font-semibold text-navy">{t.name}</span>
-                <span className="block text-sm text-muted">{t.designation}</span>
+                <span className="eyebrow block leading-snug">{t.name}</span>
+                <span className="small mt-1 block text-fg-muted">{t.designation}</span>
               </span>
             </figcaption>
           </figure>
@@ -1392,8 +1469,8 @@ function Block({ node, ctx }: { node: EbNode; ctx: RenderCtx }): ReactNode {
     const all = grids.filter(Boolean).flat() as EbNode[];
     if (all.length >= 2 && others.length === 1 && widgets(others[0]).every((x) => TEXTY.has(x._type) || x._type === "button"))
       return (
-        <div className="flex flex-col gap-12 lg:gap-14">
-          <SecHead nodes={widgets(others[0])} ctx={ctx} />
+        <div className="flex flex-col gap-10 md:gap-12">
+          <SecHead nodes={widgets(others[0])} ctx={ctx} label="Services" />
           <CardGrid cards={all} ctx={ctx} />
         </div>
       );
@@ -1577,7 +1654,7 @@ function Columns({ nodes, ctx }: { nodes: EbNode[]; ctx: RenderCtx }) {
 function HeadingW({ node, ctx }: { node: EbNode; ctx: RenderCtx }) {
   if (isPlaceholder(node.text)) return null;
   const lvl = levelOf(node);
-  const cls = lvl <= 2 ? "v2-h2" : lvl === 3 ? "v2-h3" : lvl <= 6 ? "v2-h4" : "text-lg font-medium text-navy [.v2-dark_&]:text-white";
+  const cls = lvl <= 2 ? (plain(node.text).length > 46 ? "v2-h2 !text-[length:var(--text-display-m)] !leading-[1.08] !tracking-[-0.03em]" : "v2-h2") : lvl === 3 ? "v2-h3" : lvl <= 6 ? "v2-h4" : "lead";
   return <Title node={node} ctx={ctx} cls={cls} />;
 }
 
@@ -1613,7 +1690,7 @@ function ListW({ items, ctx, cols, inline }: { items: ListItem[]; ctx: RenderCtx
       <ul className="flex flex-wrap gap-2">
         {items.map((it) => {
           const sh = it.link?.href ? { name: "Share", href: it.link.href } : share(String(it.icon));
-          const cls = "grid h-10 w-10 place-items-center rounded-full border border-line bg-white text-navy transition hover:border-navy hover:bg-navy hover:text-white [&_svg]:h-4 [&_svg]:w-4 [&_svg]:fill-current";
+          const cls = "grid h-10 w-10 place-items-center rounded-full border border-travertine-deep text-charcoal transition hover:border-basalt hover:bg-basalt hover:text-white [&_svg]:h-4 [&_svg]:w-4 [&_svg]:fill-current";
           return (
             <li key={it._key}>
               {sh ? (
@@ -1668,7 +1745,7 @@ function ListW({ items, ctx, cols, inline }: { items: ListItem[]; ctx: RenderCtx
             <path d="m5 10.5 3.2 3.2L15 6.5" />
           </svg>
           {it.link?.href ? (
-            <a {...aProps(it.link)} className="underline decoration-line underline-offset-4 hover:text-electric">
+            <a {...aProps(it.link)} className="link-underline">
               {label(it)}
             </a>
           ) : (
@@ -1736,7 +1813,7 @@ function Widget({ node, ctx, hero }: { node: EbNode; ctx: RenderCtx; hero?: bool
       return <CardGrid cards={[node]} ctx={ctx} />;
     case "counter":
       return (
-        <div className="v2-dark v2-navy rounded-[1.25rem] p-8">
+        <div className="dark-section rounded-[1.25rem] p-8">
           <Stats cards={[node]} />
         </div>
       );

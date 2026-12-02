@@ -31,15 +31,14 @@ export function V2Frame({
       {path === cta.href ? null : (
         <a href={cta.href} className="v2-btn v2-btn-accent v2-btn-sm v2-float">
           {cta.label}
-          <Arrow />
         </a>
       )}
     </div>
   );
 }
 
-/* A simple dark title band + text, for pages without a designed layout (privacy policy, 404).
-   A page with no text of its own shows the pages under it as a menu (Resources), or just its title. */
+/* A light title band + text, for pages without a designed layout (privacy policy, 404).
+   A page with no text of its own shows the pages under it as links (Resources), or just its title. */
 export function V2Plain({
   title,
   children,
@@ -53,14 +52,14 @@ export function V2Plain({
 }) {
   return (
     <main id="content">
-      <section className="v2-hero v2-hero-plain v2-dark">
-        <div className="mx-auto w-full max-w-[78rem] px-5 pb-14 pt-36 lg:px-8 lg:pb-16 lg:pt-44">
-          <h1 className="v2-h1 max-w-4xl">{title}</h1>
+      <section className="border-b border-line" data-hero="light">
+        <div className="container-x pb-12 pt-[calc(var(--header-h)+3rem)] md:pb-16 md:pt-[calc(var(--header-h)+5rem)]">
+          <h1 className="display-xl max-w-[16ch]">{title}</h1>
         </div>
       </section>
       {empty && links?.length ? (
-        <section className="v2-sec">
-          <div className="@container mx-auto w-full max-w-[78rem] px-5 lg:px-8">
+        <section className="py-section">
+          <div className="container-x">
             <div className="v2-pills v2-pills-lg">
               {links.map((l) => (
                 <a key={l.href} href={l.href} className="v2-pill">
@@ -72,8 +71,10 @@ export function V2Plain({
           </div>
         </section>
       ) : empty ? null : (
-        <section className="v2-sec">
-          <div className="v2-prose v2-article mx-auto max-w-3xl px-5 lg:px-8">{children}</div>
+        <section className="py-section">
+          <div className="container-x">
+            <div className="v2-prose v2-article max-w-[44rem]">{children}</div>
+          </div>
         </section>
       )}
     </main>
