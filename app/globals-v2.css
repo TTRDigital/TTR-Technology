@@ -983,7 +983,13 @@
     }
     .v2-jpan {
       flex: 1 1 0;
-      transition: flex-grow 1s cubic-bezier(0.65, 0.05, 0.36, 1);
+      transition: flex-grow 0.9s cubic-bezier(0.65, 0.05, 0.36, 1);
+    }
+    /* the picture keeps one size while its panel opens and closes: it is uncovered, not re-cropped */
+    .v2-jpan-bg {
+      inset: 0 auto 0 50%;
+      width: 78vw;
+      transform: translateX(-50%);
     }
     .v2-jpan.is-on {
       flex-grow: 7;
@@ -1037,17 +1043,22 @@
   }
   @media (min-width: 1024px) {
     .v2-jbody {
-      padding: 3.5rem;
+      padding: clamp(1.75rem, 5svh, 3.5rem) 3.5rem;
     }
-    /* as a page section: taller than the screen; its inside stays in view while the panels change */
+    .v2-jtitle {
+      font-size: clamp(2rem, min(1.4rem + 2.6vw, 9svh), 4.25rem);
+    }
+  }
+  /* as a page section: taller than the screen; its inside stays in view while the panels change
+     (each panel gets most of a screen of scrolling, so none is passed too quickly) */
+  @media (min-width: 1024px) and (min-height: 520px) {
     html.v2-js .v2-journey[data-sticky] {
-      height: calc(100svh + var(--n, 3) * 50svh);
+      height: calc(100svh + var(--n, 3) * max(75svh, 540px));
     }
     html.v2-js .v2-journey[data-sticky] .v2-journey-sticky {
       position: sticky;
       top: var(--header-h);
       height: calc(100svh - var(--header-h));
-      min-height: 560px;
       overflow: hidden;
     }
   }
@@ -1201,9 +1212,21 @@
       animation: v2-flow 5s linear infinite;
     }
   }
-  @media (min-width: 1024px) {
+  /* the slim bar (title, counter, progress) shows only while the section is pinned */
+  .v2-flow-head,
+  .v2-flow-barwrap {
+    display: none;
+  }
+  .v2-flow[data-live] .v2-flow-head {
+    display: flex;
+  }
+  .v2-flow[data-live] .v2-flow-barwrap {
+    display: block;
+  }
+  /* pinned on wide screens that are tall enough for a card; sizes follow the screen height */
+  @media (min-width: 1024px) and (min-height: 600px) {
     html.v2-js .v2-flow {
-      height: calc(100svh + var(--n, 6) * 30svh);
+      height: calc(100svh + var(--n, 6) * max(34svh, 300px));
     }
     html.v2-js .v2-flow-sticky {
       position: sticky;
@@ -1211,7 +1234,6 @@
       display: flex;
       flex-direction: column;
       height: calc(100svh - var(--header-h));
-      min-height: 640px;
       overflow: hidden;
     }
     html.v2-js .v2-flow-view {
@@ -1220,10 +1242,22 @@
       align-items: center;
       overflow: hidden;
       scroll-snap-type: none;
+      padding-block: 1.25rem 1rem;
     }
     html.v2-js .v2-flow-track {
       transition: transform 0.7s var(--ease-out-expo);
       will-change: transform;
+    }
+    html.v2-js .v2-fcard {
+      min-height: min(21.5rem, calc(100svh - var(--header-h) - 11rem));
+    }
+    html.v2-js .v2-fstat {
+      font-size: clamp(2.5rem, 8svh, 4.75rem);
+    }
+  }
+  @media (min-width: 1024px) and (max-height: 820px) {
+    html.v2-js .v2-fcard :is(.display-s, .v2-h3) {
+      margin-top: 1rem;
     }
   }
 

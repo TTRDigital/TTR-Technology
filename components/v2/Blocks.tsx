@@ -489,28 +489,22 @@ function Journey({ data, sticky, label, head, ctx }: { data: CardD[]; sticky?: b
   const used = new Set<string>();
   const n = data.length;
   const title = head?.find((x) => x._type === "heading" && !isPlaceholder(x.text));
-  const texts = head?.filter((x) => x._type === "textEditor") ?? [];
   return (
-    <div className="v2-journey dark-section" data-v2-journey data-sticky={sticky || undefined} style={{ "--n": n } as CSSProperties}>
+    <>
+      {/* as a page section: the title and intro scroll past first; a slim bar and the panels stay in view */}
+      {head?.length && ctx ? (
+        <div className="container-x pb-8 pt-[var(--section-y)] md:pb-10">
+          <SecHead nodes={head} ctx={ctx} label={label} />
+        </div>
+      ) : null}
+      <div className="v2-journey dark-section" data-v2-journey data-sticky={sticky || undefined} style={{ "--n": n } as CSSProperties}>
       <div className="v2-journey-sticky">
-        <div className={`flex shrink-0 flex-wrap items-end justify-between gap-x-10 gap-y-6 pb-5 md:pb-7 lg:flex-nowrap ${sticky ? "container-x pt-12 md:pt-16" : "px-6 pt-6"}`}>
-          <div className="lg:max-w-[58%] lg:shrink-0">
-            <p className="v2-eyebrow">{label ?? "Overview"}</p>
-            {title && ctx ? <Title node={title} ctx={ctx} cls="display-l mt-4" accent /> : null}
-          </div>
-          <div className="flex min-w-0 items-end justify-end gap-10 lg:flex-1">
-            {ctx
-              ? texts.map((x) => (
-                  <div key={x._key} className="v2-prose small min-w-0 max-w-[46ch]">
-                    <Rich value={x.body as RichT} />
-                  </div>
-                ))
-              : null}
-            <p className="tnum hidden shrink-0 font-display text-5xl leading-none text-accent-light md:block" aria-hidden="true">
-              <span data-v2-jcount>01</span>
-              <span className="text-2xl text-white/40"> / {pad(n)}</span>
-            </p>
-          </div>
+        <div className={`v2-journey-head flex shrink-0 items-end justify-between gap-6 pb-4 ${sticky ? "container-x pt-5" : "px-6 pt-6"}`}>
+          <p className="v2-eyebrow">{title ? plain(calm(s(title.text))) : (label ?? "Overview")}</p>
+          <p className="tnum hidden shrink-0 font-display text-4xl leading-none text-accent-light md:block" aria-hidden="true">
+            <span data-v2-jcount>01</span>
+            <span className="text-xl text-white/40"> / {pad(n)}</span>
+          </p>
         </div>
         <ol className="v2-jlist">
           {data.map((d, i) => (
@@ -538,7 +532,8 @@ function Journey({ data, sticky, label, head, ctx }: { data: CardD[]; sticky?: b
           ))}
         </ol>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -549,33 +544,31 @@ function Journey({ data, sticky, label, head, ctx }: { data: CardD[]; sticky?: b
 function Flow({ data, head, ctx, label }: { data: CardD[]; head: EbNode[]; ctx: RenderCtx; label?: string }) {
   const n = data.length;
   const title = head.find((x) => x._type === "heading" && !isPlaceholder(x.text));
-  const texts = head.filter((x) => x._type === "textEditor");
   return (
-    <div className="v2-flow" data-v2-flow style={{ "--n": n } as CSSProperties}>
-      <div className="v2-flow-sticky">
-        <div className="container-x flex shrink-0 flex-wrap items-end justify-between gap-x-12 gap-y-6 pb-6 pt-10 md:pt-12 lg:flex-nowrap">
-          <div className="lg:max-w-[46%] lg:shrink-0">
-            <p className="v2-eyebrow">{label ?? "Overview"}</p>
-            {title ? <Title node={title} ctx={ctx} cls={`${plain(title.text).length > 46 ? "display-m" : "display-l"} mt-4`} accent /> : null}
-          </div>
-          <div className="flex min-w-0 items-end justify-end gap-10 lg:flex-1">
-            {texts.map((x) => (
-              <div key={x._key} className="v2-prose small min-w-0 max-w-[62ch]">
-                <Rich value={x.body as RichT} />
-              </div>
-            ))}
-            <p className="tnum hidden shrink-0 font-display text-5xl leading-none text-accent-light lg:block" aria-hidden="true">
+    <>
+      {/* the title and intro scroll past first; only a slim bar and the cards stay in view */}
+      {head.length ? (
+        <div className="container-x pb-8 pt-[var(--section-y)] md:pb-10">
+          <SecHead nodes={head} ctx={ctx} label={label} />
+        </div>
+      ) : (
+        <div className="pt-12" />
+      )}
+      <div className="v2-flow" data-v2-flow style={{ "--n": n } as CSSProperties}>
+        <div className="v2-flow-sticky">
+          <div className="v2-flow-head container-x shrink-0 items-end justify-between gap-6 pb-4 pt-5" aria-hidden="true">
+            <p className="v2-eyebrow">{title ? plain(calm(s(title.text))) : (label ?? "Overview")}</p>
+            <p className="tnum shrink-0 font-display text-4xl leading-none text-accent-light">
               <span data-v2-fcount>01</span>
-              <span className="text-2xl text-white/40"> / {pad(n)}</span>
+              <span className="text-xl text-white/40"> / {pad(n)}</span>
             </p>
           </div>
-        </div>
-        <div className="container-x shrink-0" aria-hidden="true">
-          <div className="v2-flow-bar">
-            <span />
+          <div className="v2-flow-barwrap container-x shrink-0" aria-hidden="true">
+            <div className="v2-flow-bar">
+              <span />
+            </div>
           </div>
-        </div>
-        <div className="v2-flow-view" tabIndex={0} role="region" aria-label={title ? plain(title.text) : (label ?? "Overview")}>
+          <div className="v2-flow-view" tabIndex={0} role="region" aria-label={title ? plain(title.text) : (label ?? "Overview")}>
           <ol className="v2-flow-track">
             {data.map((d, i) => {
               const stat = statOf(d);
@@ -600,8 +593,9 @@ function Flow({ data, head, ctx, label }: { data: CardD[]; head: EbNode[]; ctx: 
             })}
           </ol>
         </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
