@@ -16,7 +16,7 @@ import { absoluteUrl } from "@/lib/site";
 import { ICON_FLAT, ICON_IMAGES, PHOTO_SWAP, PHOTOS, photoFor } from "@/lib/v2-visuals";
 import { PostsV2 } from "./Posts";
 import { Arrow, Phone, phoneParts } from "./ui";
-import { LineIcon, TitleIcon } from "./icons";
+import { LineIcon, TitleIcon, iconFor } from "./icons";
 
 /*
  * The redesign lays every page out from its structure. Each section of the page's element tree
@@ -364,6 +364,22 @@ function panelCards(nodes: EbNode[]): EbNode[] | null {
   return cards;
 }
 
+/** Five to ten short points (no pictures of their own): drawn as the flow. */
+function flowCards(nodes: EbNode[]): EbNode[] | null {
+  const cards = nodes.length ? cardsDeep(box(nodes, "f")) : null;
+  if (!cards || cards.length < 5 || cards.length > 10 || cards.some((c) => c._type === "counter" || c._type === "creativeButton")) return null;
+  const data = cards.map(cardData);
+  const avg = data.reduce((a, d) => a + d.chars, 0) / data.length;
+  if (avg > 260 || data.some((d) => ["photo", "cover"].includes(imgKind(d.image)))) return null;
+  if (data.every((d) => d.link?.href) && data.length <= 6) return null; // linked services: the photo grid
+  return cards;
+}
+/** The figure a point quotes ("68%", "$10.5 trillion"), shown large on its card. */
+function statOf(d: CardD): { num: string; unit?: string } | null {
+  const m = /(\$\s?\d[\d,.]*|\d[\d,.]*\s?%)(?:\s?(billion|trillion|million))?/i.exec(d.rich ? richText(d.rich) : plain(d.desc));
+  return m ? { num: m[1].replace(/\s/g, "").replace(/[.,]$/, ""), unit: m[2]?.toLowerCase() } : null;
+}
+
 function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
   if (cards.every((c) => c._type === "creativeButton")) return <Chips cards={cards} ctx={ctx} />;
   if (cards.every((c) => c._type === "counter"))
@@ -526,6 +542,69 @@ function Journey({ data, sticky, label, head, ctx }: { data: CardD[]; sticky?: b
   );
 }
 
+/** Short points as a flow: on wide screens the section stays in view while the page scrolls and
+ *  the cards glide sideways along a line (the one in front is lit); on phones, and without the
+ *  script, the row is swiped. Each card leads with the figure its text quotes, else an icon.
+ *  The runtime moves the row and .is-on. */
+function Flow({ data, head, ctx, label }: { data: CardD[]; head: EbNode[]; ctx: RenderCtx; label?: string }) {
+  const n = data.length;
+  const title = head.find((x) => x._type === "heading" && !isPlaceholder(x.text));
+  const texts = head.filter((x) => x._type === "textEditor");
+  return (
+    <div className="v2-flow" data-v2-flow style={{ "--n": n } as CSSProperties}>
+      <div className="v2-flow-sticky">
+        <div className="container-x flex shrink-0 flex-wrap items-end justify-between gap-x-12 gap-y-6 pb-6 pt-10 md:pt-12 lg:flex-nowrap">
+          <div className="lg:max-w-[46%] lg:shrink-0">
+            <p className="v2-eyebrow">{label ?? "Overview"}</p>
+            {title ? <Title node={title} ctx={ctx} cls={`${plain(title.text).length > 46 ? "display-m" : "display-l"} mt-4`} accent /> : null}
+          </div>
+          <div className="flex min-w-0 items-end justify-end gap-10 lg:flex-1">
+            {texts.map((x) => (
+              <div key={x._key} className="v2-prose small min-w-0 max-w-[62ch]">
+                <Rich value={x.body as RichT} />
+              </div>
+            ))}
+            <p className="tnum hidden shrink-0 font-display text-5xl leading-none text-accent-light lg:block" aria-hidden="true">
+              <span data-v2-fcount>01</span>
+              <span className="text-2xl text-white/40"> / {pad(n)}</span>
+            </p>
+          </div>
+        </div>
+        <div className="container-x shrink-0" aria-hidden="true">
+          <div className="v2-flow-bar">
+            <span />
+          </div>
+        </div>
+        <div className="v2-flow-view" tabIndex={0} role="region" aria-label={title ? plain(title.text) : (label ?? "Overview")}>
+          <ol className="v2-flow-track">
+            {data.map((d, i) => {
+              const stat = statOf(d);
+              return (
+                <li key={d.key} className={`v2-fcard ${i === 0 ? "is-on" : ""}`}>
+                  <span className="v2-fnum eyebrow tnum" aria-hidden="true">
+                    {pad(i + 1)}
+                  </span>
+                  {stat ? (
+                    <p className="v2-fstat !mt-0" aria-hidden="true">
+                      {stat.num}
+                      {stat.unit ? <small>{stat.unit}</small> : null}
+                    </p>
+                  ) : (
+                    <LineIcon name={iconFor(plain(d.title), "shieldCheck")} className="v2-ficon" />
+                  )}
+                  <CardTitle d={d} cls="display-s" />
+                  <CardBody d={d} />
+                  <CardMore d={d} />
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Long points as numbered steps; on wide screens a picture stays beside them and changes with
  *  the step being read (the runtime moves .is-on). */
 function Showcase({ data }: { data: CardD[] }) {
@@ -629,7 +708,7 @@ function V2Icon({ value, icons }: { value: IconValue; icons: Record<string, stri
 
 /* ------------------------------------------------------------------ page sections */
 
-type Kind = "stats" | "cta" | "quotes" | "logos" | "faq" | "split" | "prose" | "chips" | "journey" | "other";
+type Kind = "stats" | "cta" | "quotes" | "logos" | "faq" | "split" | "prose" | "chips" | "journey" | "flow" | "other";
 type Sec = { key: string; kind: Kind; head: EbNode[]; body: EbNode[]; rows?: EbNode[] };
 
 /** Page sections, with sections that only include a shared section (template) expanded. */
@@ -702,6 +781,7 @@ function describe(node: EbNode): Sec {
   else if (inner.length === 2 && splitPair(inner[0], inner[1])) kind = "split";
   else if (all.every((x) => is(x, "heading", "textEditor", "button", "divider")) && items.filter(isBox).length < 2 && !items.some((x) => isBox(x) && cardsOf(x))) kind = all.some((x) => x._type === "button") && textLen(all) <= 420 && all.length <= 6 ? "cta" : "prose";
   if (kind === "other" && panelCards(items)) kind = "journey";
+  else if (kind === "other" && flowCards(items)) kind = "flow";
   if (kind === "cta" || kind === "prose") return { key: node._key, kind, head: all, body: [] };
   return { key: node._key, kind, head, body: items };
 }
@@ -753,7 +833,7 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
   const first = heads.find((w) => w._key === h1);
   const label = pageCtx.path === "/" ? "TTR Technology" : first && plain(first.text).length <= 34 ? plain(calm(s(first.text))) : slugTitle((pageCtx.path ?? "").split("/").filter(Boolean).pop() ?? "");
   // backgrounds: the two light tones alternate; a dark band starts the rhythm again
-  const dark = (k: Kind) => k === "stats" || k === "cta" || k === "journey";
+  const dark = (k: Kind) => k === "stats" || k === "cta" || k === "journey" || k === "flow";
   const tones: ("white" | "mist" | "dark")[] = [];
   for (const sec of secs) {
     const prev = tones[tones.length - 1] ?? "dark";
@@ -773,6 +853,12 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
             </section>
           );
         }
+        if (sec.kind === "flow")
+          return (
+            <section key={sec.key} className="dark-section relative" data-section="flow">
+              <Flow data={flowCards(sec.body)!.map(cardData)} head={sec.head} ctx={ctx} label={label} />
+            </section>
+          );
         const tone = tones[i];
         const last = i === secs.length - 1;
         const ends = last && [...sec.head, ...sec.body].flatMap((n) => widgets(n)).some((w) => w._type === "button");

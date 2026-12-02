@@ -1052,6 +1052,181 @@
     }
   }
 
+  /* ------------------------------------------------------------ the flow: cards that glide sideways along a lit line as the page scrolls */
+  .v2-flow-bar {
+    height: 1px;
+    background: rgb(255 255 255 / 0.15);
+  }
+  .v2-flow-bar span {
+    display: block;
+    height: 100%;
+    background: var(--color-accent-light);
+    transform: scaleX(var(--p, 0));
+    transform-origin: left;
+  }
+  .v2-flow-view {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+    padding-block: 1.75rem 2.25rem;
+  }
+  .v2-flow-view::-webkit-scrollbar {
+    display: none;
+  }
+  .v2-flow-track {
+    position: relative;
+    display: flex;
+    gap: 1.25rem;
+    width: max-content;
+    padding-inline: var(--gutter);
+  }
+  /* the line through the cards, and the light that travels along it */
+  .v2-flow-track::before,
+  .v2-flow-track::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 2.75rem;
+    height: 1px;
+    pointer-events: none;
+  }
+  .v2-flow-track::before {
+    z-index: 1;
+    background: rgb(255 255 255 / 0.16);
+  }
+  .v2-flow-track::after {
+    z-index: 2;
+    top: calc(2.75rem - 1px);
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--color-accent-light), transparent) no-repeat;
+    background-size: 16rem 100%;
+    background-position: -16rem 0;
+  }
+  .v2-fcard {
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: min(23.5rem, 80vw);
+    min-height: 21.5rem;
+    scroll-snap-align: start;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 1.25rem;
+    background: var(--color-basalt-soft);
+    padding: 4.75rem 1.75rem 1.75rem;
+    transition:
+      opacity 0.7s var(--ease-out-expo),
+      transform 0.7s var(--ease-out-expo),
+      border-color 0.7s var(--ease-out-expo),
+      background-color 0.7s var(--ease-out-expo);
+  }
+  /* the card's point on the line */
+  .v2-fcard::before {
+    content: "";
+    position: absolute;
+    top: calc(2.75rem - 0.3125rem);
+    left: 1.75rem;
+    z-index: 3;
+    width: 0.6875rem;
+    height: 0.6875rem;
+    border: 1px solid rgb(255 255 255 / 0.55);
+    border-radius: 999px;
+    background: var(--color-basalt);
+    transition:
+      background-color 0.5s ease,
+      border-color 0.5s ease,
+      box-shadow 0.5s ease;
+  }
+  .v2-fnum {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.75rem;
+    color: rgb(255 255 255 / 0.55);
+  }
+  .v2-fstat {
+    font-family: var(--font-display);
+    font-size: clamp(3.25rem, 2.2rem + 3vw, 4.75rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+    color: #fff;
+    font-variant-numeric: lining-nums;
+  }
+  .v2-fstat small {
+    margin-left: 0.4rem;
+    font-family: var(--font-serif);
+    font-size: 0.44em;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--color-accent-light);
+  }
+  .v2-ficon {
+    width: 3.75rem;
+    height: 3.75rem;
+    color: var(--color-accent-light);
+    stroke-width: 1.1;
+  }
+  .v2-fcard :is(.display-s, .v2-h3) {
+    margin-top: 1.5rem;
+    color: #fff;
+  }
+  .v2-fcard p:not(.v2-fstat),
+  .v2-fcard .v2-prose {
+    margin-top: 0.6rem;
+    font-size: var(--text-body);
+    color: rgb(242 237 228 / 0.72);
+  }
+  .v2-fcard .v2-more {
+    margin-top: 1.25rem;
+    color: #fff;
+  }
+  /* while the section is in view (wide screens): the card in front is lit, the others wait */
+  .v2-flow[data-live] .v2-fcard:not(.is-on) {
+    opacity: 0.42;
+  }
+  .v2-flow[data-live] .v2-fcard.is-on {
+    border-color: color-mix(in srgb, var(--color-accent-light) 55%, transparent);
+    background: #2b2a27;
+    transform: translateY(-0.75rem);
+  }
+  .v2-flow[data-live] .v2-fcard.is-on::before {
+    border-color: var(--color-accent-light);
+    background: var(--color-accent-light);
+    box-shadow: 0 0 0 6px rgb(142 214 246 / 0.18);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .v2-flow-track::after {
+      animation: v2-flow 5s linear infinite;
+    }
+  }
+  @media (min-width: 1024px) {
+    html.v2-js .v2-flow {
+      height: calc(100svh + var(--n, 6) * 30svh);
+    }
+    html.v2-js .v2-flow-sticky {
+      position: sticky;
+      top: var(--header-h);
+      display: flex;
+      flex-direction: column;
+      height: calc(100svh - var(--header-h));
+      min-height: 640px;
+      overflow: hidden;
+    }
+    html.v2-js .v2-flow-view {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      overflow: hidden;
+      scroll-snap-type: none;
+    }
+    html.v2-js .v2-flow-track {
+      transition: transform 0.7s var(--ease-out-expo);
+      will-change: transform;
+    }
+  }
+
   /* ------------------------------------------------------------ numbered steps with a picture that follows */
   .v2-show {
     display: grid;
@@ -1850,6 +2025,11 @@
   from {
     opacity: 0;
     transform: scale(1.06);
+  }
+}
+@keyframes v2-flow {
+  to {
+    background-position: calc(100% + 16rem) 0;
   }
 }
 @keyframes v2-hint {
