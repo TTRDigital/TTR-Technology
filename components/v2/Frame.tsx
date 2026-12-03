@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { SiteSettings, Templates } from "@/lib/types";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
-import { Arrow } from "./ui";
+import { Arrow, Phone, phoneParts } from "./ui";
 import { navModel } from "./model";
 import { BRAND_LINE, TAGLINE } from "@/lib/data/site";
 
@@ -21,6 +21,7 @@ export function V2Frame({
   children: ReactNode;
 }) {
   const { cta } = navModel(templates);
+  const tel = phoneParts(settings.phone);
   return (
     <div className="v2 min-h-screen font-sans text-body antialiased">
       <a className="v2-skip" href="#content">
@@ -34,6 +35,18 @@ export function V2Frame({
           {cta.label}
         </a>
       )}
+      {/* phones: both ways to get in touch stay at the bottom of the screen (the number and the form) */}
+      <div className="v2-mbar" role="group" aria-label="Contact">
+        <a href={tel.href} className="v2-mbar-call">
+          <Phone />
+          {tel.label}
+        </a>
+        {path === cta.href ? null : (
+          <a href={cta.href} className="v2-mbar-form">
+            {cta.label}
+          </a>
+        )}
+      </div>
     </div>
   );
 }

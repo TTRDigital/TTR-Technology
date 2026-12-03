@@ -1351,13 +1351,6 @@
     width: 1rem;
     height: 1rem;
   }
-  .v2-flash-icon {
-    width: 3rem;
-    height: 3rem;
-    margin-bottom: 0.25rem;
-    color: var(--color-accent);
-    stroke-width: 1.2;
-  }
   .v2-flash-front .v2-fstat {
     font-size: clamp(2.75rem, 2rem + 2.2vw, 4rem);
     color: var(--color-charcoal);
@@ -1388,6 +1381,12 @@
   .v2-flash-back .v2-more {
     margin-top: 0.25rem;
     color: #fff;
+  }
+  .v2-flash-photo .v2-flash-front .v2-fstat {
+    color: #fff;
+  }
+  .v2-flash-photo .v2-flash-front .v2-fstat small {
+    color: var(--color-accent-light);
   }
   /* with a photo: the photo fills the front, the title sits on it */
   .v2-flash-photo .v2-flash-front {
@@ -2062,6 +2061,60 @@
   }
   html.v2-menu-open .v2-float {
     display: none;
+  }
+
+  /* phones: a bar at the bottom with both calls to action (the number and the form) */
+  .v2-mbar {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    .v2-float {
+      display: none;
+    }
+    .v2-mbar {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 40;
+      display: flex;
+      gap: 0.5rem;
+      border-top: 1px solid var(--color-travertine);
+      background: color-mix(in srgb, var(--color-bone) 96%, transparent);
+      padding: 0.6rem var(--gutter) calc(0.6rem + env(safe-area-inset-bottom));
+      backdrop-filter: blur(8px);
+    }
+    .v2-mbar a {
+      display: flex;
+      flex: 1 1 0;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-width: 0;
+      min-height: 2.875rem;
+      border-radius: 999px;
+      padding-inline: 0.75rem;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.15;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .v2-mbar-call {
+      border: 1px solid color-mix(in srgb, var(--color-charcoal) 40%, transparent);
+      color: var(--color-charcoal);
+      white-space: nowrap;
+    }
+    .v2-mbar-form {
+      background: var(--color-accent-ink);
+      color: #fff;
+    }
+    html.v2-menu-open .v2-mbar {
+      display: none;
+    }
+    /* room for the bar under the last line of the page */
+    .v2 > footer {
+      padding-bottom: 4.5rem;
+    }
   }
 
   /* ------------------------------------------------------------ entrance (runtime adds .is-in) */

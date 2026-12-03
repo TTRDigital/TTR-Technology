@@ -407,23 +407,27 @@ function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
   // a few linked services without pictures of their own: the photo grid, the first one large
   if (data.every((d) => d.link?.href) && kinds.every((k) => k !== "photo") && n >= 2 && n <= 6) return <Tiles data={data} />;
   // everything else: flash cards (the title on the front, the details on the back)
-  return <Flash data={data} />;
+  return <Flash data={data} ctx={ctx} />;
 }
 
 /** Flash cards: the front shows the card's number and title (over its photo when it has one,
  *  with the figure its text quotes when there is one); the card turns over to show the details.
  *  It turns on hover, on a tap (the runtime toggles .is-flipped) and on keyboard focus. Front and
  *  back share one grid cell, so a card is as tall as its longer side. */
-function Flash({ data }: { data: CardD[] }) {
+function Flash({ data, ctx }: { data: CardD[]; ctx: RenderCtx }) {
   const n = data.length;
+  // every card has a photo on its front: its own, else one by the words of its title (no photo
+  // twice on a page while there are others left)
+  const used = (ctx.usedPhotos ??= new Set<string>());
   const avg = data.reduce((a, d) => a + d.chars, 0) / Math.max(n, 1);
   const sp = spans(n, avg > 300 ? 3 : 4);
   return (
     <div className="@container w-full">
       <ul className="v2-bal v2-bal-gap gap-5">
         {data.map((d, i) => {
-          const photo = imgKind(d.image) === "photo" ? d.image : undefined;
-          const stat = photo ? null : statOf(d);
+          const thumb = imgKind(d.image) === "thumb";
+          const photo = thumb ? undefined : imgKind(d.image) === "photo" ? d.image : photoImg(photoFor(plain(d.title), i, used), 800);
+          const stat = statOf(d);
           const hasBack = d.chars > 0 || !!d.link?.href;
           return (
             <li key={d.key} className={`v2-flash ${photo ? "v2-flash-photo" : ""}`} style={span(sp[i])} tabIndex={hasBack ? 0 : undefined} data-v2-flash={hasBack || undefined} data-reveal>
@@ -443,13 +447,11 @@ function Flash({ data }: { data: CardD[] }) {
                       {stat.num}
                       {stat.unit ? <small>{stat.unit}</small> : null}
                     </p>
-                  ) : imgKind(d.image) === "thumb" ? (
+                  ) : thumb ? (
                     <span className="flex h-11 items-center [&_img]:h-11 [&_img]:w-auto">
                       <Img img={d.image} />
                     </span>
-                  ) : photo ? null : (
-                    <LineIcon name={iconFor(plain(d.title), "shieldCheck")} className="v2-flash-icon" />
-                  )}
+                  ) : null}
                   {d.title ? <h3 className="display-s" dangerouslySetInnerHTML={html(calm(d.title))} /> : null}
                   {hasBack ? (
                     <span className="v2-flash-hint" aria-hidden="true">
@@ -826,7 +828,13 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
   const all = [...widgets(hero), ...secs.flatMap((x) => [...x.head, ...x.body, ...(x.rows ?? [])].flatMap((n) => widgets(n)))];
   const heads = all.filter((w) => w._type === "heading" && !isPlaceholder(w.text));
   const h1 = all.some((w) => w._type === "postTitle") ? "" : (heads.find((w) => s(w.tag) === "h1") ?? heads[0])?._key;
-  const ctx: RenderCtx = { ...pageCtx, h1 };
+  // topic photos the page already shows (its first screen and its own pictures), so cards pick others
+  const usedPhotos = new Set<string>([heroPhoto(pageCtx)]);
+  JSON.stringify([hero, ...secs.flatMap((x) => [...x.head, ...x.body, ...(x.rows ?? [])])]).replace(/"src":"([^"]+)"/g, (m, src: string) => {
+    if (PHOTO_SWAP[src]) usedPhotos.add(PHOTO_SWAP[src]);
+    return m;
+  });
+  const ctx: RenderCtx = { ...pageCtx, h1, usedPhotos };
   // the label over section titles: the page's name
   const first = heads.find((w) => w._key === h1);
   const label = pageCtx.path === "/" ? "TTR Technology" : first && plain(first.text).length <= 34 ? plain(calm(s(first.text))) : slugTitle((pageCtx.path ?? "").split("/").filter(Boolean).pop() ?? "");
