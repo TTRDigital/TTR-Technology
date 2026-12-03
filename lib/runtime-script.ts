@@ -97,15 +97,10 @@ function v2(){
     el.setAttribute("data-live","");var p=Math.min(1,Math.max(0,(h.offsetHeight-el.getBoundingClientRect().top)/tot)),max=Math.max(0,tr.scrollWidth-v.clientWidth),f=(p>0&&p<1&&(pin=true),p*(n-1)),k=Math.round(f),a=Math.min(n-1,Math.floor(f)),b=Math.min(n-1,a+1),c=el.querySelector("[data-v2-fcount]");
     function mid(e){return e.offsetLeft+e.offsetWidth/2}var x=Math.min(max,Math.max(0,mid(cs[a])+(mid(cs[b])-mid(cs[a]))*(f-a)-v.clientWidth/2));
     tr.style.transform="translate3d("+(-x).toFixed(1)+"px,0,0)";el.style.setProperty("--p",p.toFixed(4));for(var i=0;i<n;i++)cs[i].classList.toggle("is-on",i===k);if(c)c.textContent=(k<9?"0":"")+(k+1)}}
-  /* header: light once scrolled; out of the way while scrolling down, back when scrolling up */
-  function sc(){var y=window.scrollY;h.classList.toggle("is-scrolled",y>40);h.classList.toggle("is-hidden",y>lastY&&y>innerHeight*.6&&!root.classList.contains("v2-menu-open"));lastY=y;pin=false;jupd();fupd();if(fl)fl.classList.toggle("is-on",y>innerHeight*.7&&!pin)}sc();window.addEventListener("scroll",sc,{passive:true});window.addEventListener("resize",function(){jupd();fupd()});
-  /* numbered steps: the step at the middle of the screen is the current one, and its picture shows */
-  var ss=document.querySelectorAll("[data-v2-show]");
-  if(ss.length){var two=function(n){return(n<10?"0":"")+n},tick=false,upd=function(){tick=false;for(var s=0;s<ss.length;s++){var st=ss[s].querySelectorAll("[data-v2-step]"),im=ss[s].querySelectorAll(".v2-show-img"),ct=ss[s].querySelector("[data-v2-count]"),cur=0;
-      for(var i=0;i<st.length;i++)if(st[i].getBoundingClientRect().top<=innerHeight*.5)cur=i;
-      for(var j=0;j<st.length;j++){st[j].classList.toggle("is-on",j===cur);if(im[j])im[j].classList.toggle("is-on",j===cur)}
-      if(ct)ct.textContent=two(cur+1)+" / "+two(st.length)}};
-    upd();window.addEventListener("scroll",function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true})}
+  /* header: stays at the top; light once scrolled */
+  function sc(){var y=window.scrollY;h.classList.toggle("is-scrolled",y>40);lastY=y;pin=false;jupd();fupd();if(fl)fl.classList.toggle("is-on",y>innerHeight*.7&&!pin)}sc();window.addEventListener("scroll",sc,{passive:true});window.addEventListener("resize",function(){jupd();fupd()});
+  /* flash cards: a tap turns the card over (on desktop it also turns on hover) */
+  document.addEventListener("click",function(e){var c=e.target&&e.target.closest&&e.target.closest("[data-v2-flash]");if(!c||e.target.closest("a"))return;c.classList.toggle("is-flipped")});
   /* testimonials: the arrows scroll the row by one screenful */
   var cs=document.querySelectorAll("[data-v2-carousel]");
   for(var c=0;c<cs.length;c++)(function(el){var tr=el.querySelector("[data-v2-track]");if(!tr)return;

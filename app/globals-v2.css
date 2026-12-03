@@ -1275,37 +1275,6 @@
     }
   }
 
-  /* ------------------------------------------------------------ numbered steps with a picture that follows */
-  .v2-show {
-    display: grid;
-    gap: 2.5rem 4.5rem;
-  }
-  .v2-show-media {
-    display: none;
-  }
-  .v2-step {
-    position: relative;
-    display: grid;
-    grid-template-columns: 2.75rem minmax(0, 1fr);
-    gap: 0.5rem 1rem;
-    padding: 1.75rem 1.5rem;
-    border-radius: 0.875rem;
-    border-bottom: 1px solid var(--color-travertine);
-    transition:
-      background-color 0.5s var(--ease-out-expo),
-      box-shadow 0.5s var(--ease-out-expo),
-      border-color 0.5s var(--ease-out-expo);
-  }
-  .v2-step > div {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    min-width: 0;
-  }
-  .v2-step .v2-prose,
-  .v2-step p {
-    color: var(--fg-muted);
-  }
   .v2-num {
     font-family: var(--font-display);
     font-size: 0.875rem;
@@ -1313,82 +1282,203 @@
     letter-spacing: 0.08em;
     font-variant-numeric: tabular-nums;
   }
-  .v2-step .v2-num {
-    padding-top: 0.5rem;
-    color: #9b9488;
-    transition: color 0.4s ease;
+
+  /* ------------------------------------------------------------ flash cards: the title on the front, the details on the back */
+  .v2-flash {
+    perspective: 1400px;
+    border-radius: 1.25rem;
+    outline-offset: 4px;
   }
-  .v2-step::after {
-    content: "";
-    position: absolute;
-    left: 1.5rem;
-    right: 1.5rem;
-    bottom: -1px;
-    height: 2px;
-    background: var(--color-accent);
-    transform: scaleX(0);
-    transform-origin: left;
+  .v2-flash[data-v2-flash] {
+    cursor: pointer;
+  }
+  .v2-flash-inner {
+    position: relative;
+    display: grid;
+    height: 100%;
+    min-height: 17.5rem;
+    transform-style: preserve-3d;
     transition: transform 0.8s var(--ease-out-expo);
   }
-  html.v2-js .v2-step.is-on {
-    border-color: transparent;
+  .v2-flash-front,
+  .v2-flash-back {
+    position: relative;
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    padding: 1.75rem;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .v2-flash-front {
+    justify-content: flex-end;
+    gap: 0.75rem;
+    border: 1px solid var(--color-travertine);
     background: #fff;
-    box-shadow: 0 24px 50px -30px rgb(28 27 25 / 0.35);
+    transition:
+      border-color 0.4s ease,
+      box-shadow 0.4s ease;
   }
-  html.v2-js .v2-step.is-on::after {
-    transform: none;
-  }
-  html.v2-js .v2-step.is-on .v2-num {
+  .v2-flash-num {
+    position: absolute;
+    top: 1.5rem;
+    left: 1.75rem;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     color: var(--color-accent-ink);
   }
-  @container (min-width: 60rem) {
-    html.v2-js .v2-show {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      align-items: start;
+  .v2-flash-hint {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--color-travertine-deep);
+    border-radius: 999px;
+    color: var(--color-charcoal-soft);
+    transition:
+      background-color 0.4s ease,
+      border-color 0.4s ease,
+      color 0.4s ease;
+  }
+  .v2-flash-hint svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .v2-flash-icon {
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 0.25rem;
+    color: var(--color-accent);
+    stroke-width: 1.2;
+  }
+  .v2-flash-front .v2-fstat {
+    font-size: clamp(2.75rem, 2rem + 2.2vw, 4rem);
+    color: var(--color-charcoal);
+  }
+  .v2-flash-front .v2-fstat small {
+    color: var(--color-accent-ink);
+  }
+  .v2-flash-back {
+    justify-content: center;
+    gap: 0.9rem;
+    background: var(--color-basalt);
+    color: #f2ede4;
+    transform: rotateY(180deg);
+  }
+  .v2-flash-label {
+    line-height: 1.4;
+    color: var(--color-accent-light);
+  }
+  .v2-flash-back p:not(.eyebrow),
+  .v2-flash-back .v2-prose {
+    font-size: var(--text-small);
+    line-height: 1.55;
+    color: rgb(242 237 228 / 0.86);
+  }
+  .v2-flash-back .v2-prose strong {
+    color: #fff;
+  }
+  .v2-flash-back .v2-more {
+    margin-top: 0.25rem;
+    color: #fff;
+  }
+  /* with a photo: the photo fills the front, the title sits on it */
+  .v2-flash-photo .v2-flash-front {
+    border: 0;
+    background: var(--color-travertine);
+    color: #fff;
+  }
+  .v2-flash-photo .v2-flash-inner {
+    min-height: 22rem;
+  }
+  .v2-flash-bg {
+    position: absolute;
+    inset: 0;
+  }
+  .v2-flash-bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .v2-flash-photo .v2-flash-front > :not(.v2-flash-bg) {
+    z-index: 1;
+  }
+  .v2-flash-photo .v2-flash-front :is(.display-s, .v2-flash-num) {
+    color: #fff;
+  }
+  .v2-flash-photo .v2-flash-hint {
+    border-color: rgb(255 255 255 / 0.6);
+    background: rgb(28 27 25 / 0.3);
+    color: #fff;
+    backdrop-filter: blur(4px);
+  }
+  /* turning: hover (where there is one), a tap (.is-flipped) and keyboard focus */
+  .v2-flash[data-v2-flash].is-flipped .v2-flash-inner,
+  .v2-flash[data-v2-flash]:focus-visible .v2-flash-inner,
+  .v2-flash[data-v2-flash]:has(a:focus-visible) .v2-flash-inner {
+    transform: rotateY(180deg);
+  }
+  @media (hover: hover) {
+    .v2-flash[data-v2-flash]:hover .v2-flash-inner {
+      transform: rotateY(180deg);
     }
-    html.v2-js .v2-show-media {
-      display: block;
-      position: sticky;
-      top: calc(var(--header-h) + 1.5rem);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .v2-flash-inner {
+      transition: none;
     }
-    .v2-show-frame {
-      position: relative;
-      aspect-ratio: 4 / 5;
-      max-height: calc(100vh - var(--header-h) - 3rem);
-      width: 100%;
-      overflow: hidden;
-      border-radius: 1.25rem;
-      background: var(--color-travertine);
-    }
-    .v2-show-img {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      transition: opacity 0.7s ease;
-    }
-    .v2-show-img.is-on {
-      opacity: 1;
-    }
-    .v2-show-img img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .v2-show-count {
-      position: absolute;
-      left: 0.75rem;
-      bottom: 0.75rem;
-      z-index: 1;
-      border-radius: 999px;
-      background: rgb(28 27 25 / 0.55);
-      padding: 0.4rem 0.75rem;
-      font-size: 0.625rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #fff;
-      backdrop-filter: blur(4px);
-    }
+  }
+
+  /* ------------------------------------------------------------ long text shown short, with "Read more" */
+  .v2-clamp-body {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--lines, 5);
+    overflow: hidden;
+  }
+  .v2-clamp-toggle:checked ~ .v2-clamp-body {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+  .v2-readmore {
+    margin-top: 1.5rem;
+  }
+  .v2-readmore > summary {
+    display: inline-flex;
+    cursor: pointer;
+    list-style: none;
+  }
+  .v2-readmore > summary::-webkit-details-marker {
+    display: none;
+  }
+  .v2-readmore[open] > summary .v2-clamp-more {
+    display: none;
+  }
+  .v2-readmore[open] > summary .v2-clamp-less {
+    display: inline;
+  }
+  .v2-clamp-label {
+    margin-top: 1.25rem;
+    cursor: pointer;
+  }
+  .v2-clamp-less,
+  .v2-clamp-toggle:checked ~ .v2-clamp-label .v2-clamp-more {
+    display: none;
+  }
+  .v2-clamp-toggle:checked ~ .v2-clamp-label .v2-clamp-less {
+    display: inline;
+  }
+  .v2-clamp-toggle:focus-visible ~ .v2-clamp-label {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
   }
 
   /* ------------------------------------------------------------ pills (areas, industries) */
@@ -1795,9 +1885,6 @@
   .v2-header.is-scrolled {
     box-shadow: 0 1px 0 var(--color-travertine);
   }
-  .v2-header.is-hidden {
-    transform: translateY(-100%);
-  }
   .v2-brand {
     position: relative;
     display: block;
@@ -1994,7 +2081,6 @@
     }
     [data-reveal],
     .v2-jpan,
-    .v2-show-img,
     .v2-header {
       transition: none;
     }

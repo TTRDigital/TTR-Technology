@@ -285,6 +285,8 @@ function cardData(node: EbNode): CardD {
   if (button?.href && !d.link?.href) d.link = button;
   if (button?.text) d.cta = /learn more/i.test(button.text) ? "Learn more" : button.text;
   if (!d.image?.src) d.image = undefined;
+  // a heading pasted inside a card title (one live card) would break out of the card's own heading
+  if (d.title) d.title = d.title.replace(/<\/?h[1-6][^>]*>/gi, "");
   d.chars = d.rich ? richText(d.rich).length : plain(d.desc).length;
   return d;
 }
@@ -345,16 +347,6 @@ function CardMore({ d }: { d: CardD }) {
     </span>
   ) : null;
 }
-function CardIcon({ d }: { d: CardD }) {
-  if (imgKind(d.image) === "thumb")
-    return (
-      <span className="flex h-11 items-center [&_img]:h-11 [&_img]:w-auto">
-        <Img img={d.image} />
-      </span>
-    );
-  return <TitleIcon title={plain(d.title)} />;
-}
-
 /** Three or four points with some text and no picture or link: drawn as the photo panels. */
 function panelCards(nodes: EbNode[]): EbNode[] | null {
   const cards = nodes.length ? cardsDeep(box(nodes, "p")) : null;
@@ -367,12 +359,14 @@ function panelCards(nodes: EbNode[]): EbNode[] | null {
 
 /** Five to ten short points (no pictures of their own): drawn as the flow. */
 function flowCards(nodes: EbNode[]): EbNode[] | null {
+  // (the flow is for points that quote figures: at least half of them must)
   const cards = nodes.length ? cardsDeep(box(nodes, "f")) : null;
   if (!cards || cards.length < 5 || cards.length > 10 || cards.some((c) => c._type === "counter" || c._type === "creativeButton")) return null;
   const data = cards.map(cardData);
   const avg = data.reduce((a, d) => a + d.chars, 0) / data.length;
   if (avg > 260 || data.some((d) => ["photo", "cover"].includes(imgKind(d.image)))) return null;
   if (data.every((d) => d.link?.href) && data.length <= 6) return null; // linked services: the photo grid
+  if (data.filter((d) => statOf(d)).length * 2 < data.length) return null;
   return cards;
 }
 /** The figure a point quotes ("68%", "$10.5 trillion"), shown large on its card. */
@@ -392,31 +386,8 @@ function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
   const data = cards.filter((c) => c._type !== "counter" && c._type !== "creativeButton").map(cardData);
   const n = data.length;
   const kinds = data.map((d) => imgKind(d.image));
-  const avg = data.reduce((a, d) => a + d.chars, 0) / Math.max(n, 1);
-  const linked = data.every((d) => d.link?.href);
-  const noPhoto = kinds.every((k) => k !== "photo" && k !== "cover");
-  const cols = n === 1 ? "max-w-[60rem]" : n === 2 ? "sm:grid-cols-2" : n % 4 === 0 || n > 6 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-3";
-
-  // their own photos: a tall picture, then title, text and link
-  if (kinds.every((k) => k === "photo"))
-    return (
-      <ul className={`grid w-full gap-x-6 gap-y-12 ${cols}`}>
-        {data.map((d) => (
-          <li key={d.key} className="v2-pcard group" data-reveal>
-            <figure className="v2-media">
-              <Img img={{ ...d.image!, dw: 640, dh: 427, sizes: "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 330px" }} />
-            </figure>
-            <div className="v2-pcard-body">
-              <CardTitle d={d} cls="display-s" />
-              <CardBody d={d} />
-              <CardMore d={d} />
-            </div>
-          </li>
-        ))}
-      </ul>
-    );
   // covers (datasheets, whitepapers)
-  if (kinds.every((k) => k === "cover"))
+  if (kinds.includes("cover") && kinds.every((k) => k === "cover" || k === "photo"))
     return (
       <ul className="grid w-full gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {data.map((d) => (
@@ -433,24 +404,84 @@ function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
         ))}
       </ul>
     );
-  // a few linked services: the photo grid, the first one large
-  if (linked && noPhoto && n >= 2 && n <= 6) return <Tiles data={data} />;
-  // three or four points: the photo panels (inside another layout they open on a click)
-  if (panelCards(cards)) return <Journey data={data} />;
-  // long descriptions: numbered steps, with a picture that follows the step being read
-  if (avg > 260 && n >= 3) return <Showcase data={data} />;
-  // short points: text items under a rule
+  // a few linked services without pictures of their own: the photo grid, the first one large
+  if (data.every((d) => d.link?.href) && kinds.every((k) => k !== "photo") && n >= 2 && n <= 6) return <Tiles data={data} />;
+  // everything else: flash cards (the title on the front, the details on the back)
+  return <Flash data={data} />;
+}
+
+/** Flash cards: the front shows the card's number and title (over its photo when it has one,
+ *  with the figure its text quotes when there is one); the card turns over to show the details.
+ *  It turns on hover, on a tap (the runtime toggles .is-flipped) and on keyboard focus. Front and
+ *  back share one grid cell, so a card is as tall as its longer side. */
+function Flash({ data }: { data: CardD[] }) {
+  const n = data.length;
+  const avg = data.reduce((a, d) => a + d.chars, 0) / Math.max(n, 1);
+  const sp = spans(n, avg > 300 ? 3 : 4);
   return (
-    <ul className={`grid w-full gap-x-6 gap-y-10 ${cols}`}>
-      {data.map((d) => (
-        <li key={d.key} className="v2-rule-item" data-reveal>
-          {imgKind(d.image) === "thumb" ? <CardIcon d={d} /> : null}
-          <CardTitle d={d} cls="display-s" />
-          <CardBody d={d} />
-          <CardMore d={d} />
-        </li>
-      ))}
-    </ul>
+    <div className="@container w-full">
+      <ul className="v2-bal v2-bal-gap gap-5">
+        {data.map((d, i) => {
+          const photo = imgKind(d.image) === "photo" ? d.image : undefined;
+          const stat = photo ? null : statOf(d);
+          const hasBack = d.chars > 0 || !!d.link?.href;
+          return (
+            <li key={d.key} className={`v2-flash ${photo ? "v2-flash-photo" : ""}`} style={span(sp[i])} tabIndex={hasBack ? 0 : undefined} data-v2-flash={hasBack || undefined} data-reveal>
+              <div className="v2-flash-inner">
+                <div className="v2-flash-front">
+                  {photo ? (
+                    <div className="v2-flash-bg" aria-hidden="true">
+                      <Img img={{ ...photo, dw: 640, dh: 427, sizes: "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 420px" }} />
+                      <div className="scrim-bottom absolute inset-0" />
+                    </div>
+                  ) : null}
+                  <span className="v2-flash-num tnum" aria-hidden="true">
+                    {pad(i + 1)}
+                  </span>
+                  {stat ? (
+                    <p className="v2-fstat" aria-hidden="true">
+                      {stat.num}
+                      {stat.unit ? <small>{stat.unit}</small> : null}
+                    </p>
+                  ) : imgKind(d.image) === "thumb" ? (
+                    <span className="flex h-11 items-center [&_img]:h-11 [&_img]:w-auto">
+                      <Img img={d.image} />
+                    </span>
+                  ) : photo ? null : (
+                    <LineIcon name={iconFor(plain(d.title), "shieldCheck")} className="v2-flash-icon" />
+                  )}
+                  {d.title ? <h3 className="display-s" dangerouslySetInnerHTML={html(calm(d.title))} /> : null}
+                  {hasBack ? (
+                    <span className="v2-flash-hint" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5" />
+                        <path d="M20 4v4.5h-4.5" />
+                        <path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5" />
+                        <path d="M4 20v-4.5h4.5" />
+                      </svg>
+                    </span>
+                  ) : null}
+                </div>
+                {hasBack ? (
+                  <div className="v2-flash-back">
+                    <p className="eyebrow v2-flash-label" aria-hidden="true">
+                      {pad(i + 1)} · {plain(calm(d.title))}
+                    </p>
+                    <CardBody d={d} />
+                    {d.link?.href ? (
+                      <a {...aProps(d.link)} className="v2-more">
+                        {d.cta || "Learn more"}
+                        <Arrow />
+                      </a>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -597,42 +628,6 @@ function Flow({ data, head, ctx, label }: { data: CardD[]; head: EbNode[]; ctx: 
         </div>
       </div>
     </>
-  );
-}
-
-/** Long points as numbered steps; on wide screens a picture stays beside them and changes with
- *  the step being read (the runtime moves .is-on). */
-function Showcase({ data }: { data: CardD[] }) {
-  const used = new Set<string>();
-  return (
-    <div className="@container">
-    <div className="v2-show" data-v2-show>
-      <div className="v2-show-media" aria-hidden="true">
-        <div className="v2-show-frame">
-          {data.map((d, i) => (
-            <div key={d.key} className={`v2-show-img ${i === 0 ? "is-on" : ""}`}>
-              <Img img={{ ...photoImg(photoFor(plain(d.title), i, used), 800), sizes: "520px" }} />
-            </div>
-          ))}
-          <span className="v2-show-count" data-v2-count>
-            01 / {pad(data.length)}
-          </span>
-        </div>
-      </div>
-      <ol className="v2-show-list" data-reveal>
-        {data.map((d, i) => (
-          <li key={d.key} className={`v2-step ${i === 0 ? "is-on" : ""}`} data-v2-step>
-            <span className="v2-num">{pad(i + 1)}</span>
-            <div>
-              <CardTitle d={d} cls="display-s" />
-              <CardBody d={d} />
-              <CardMore d={d} />
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-    </div>
   );
 }
 
@@ -810,6 +805,12 @@ function buildSections(children: EbNode[], ctx: RenderCtx): { hero: EbNode; part
     if (d.kind === "split" && last?.kind === "split" && !d.head.length) (last.rows ??= [box(last.body, `${last.key}-r`)]).push(box(d.body, `${d.key}-r`));
     else secs.push(d);
   }
+  // the pinned sections (photo panels, flow) are for the home page; on every other page the same
+  // cards are flash cards
+  if (ctx.path !== "/")
+    secs.forEach((sec) => {
+      if (sec.kind === "journey" || sec.kind === "flow") sec.kind = "other";
+    });
   // only the page's closing section is a call-to-action band; elsewhere it is text with buttons
   secs.forEach((sec, i) => {
     if (sec.kind === "cta" && (i === 0 || i < secs.length - 1)) sec.kind = "prose";
@@ -950,6 +951,33 @@ function Buttons({ nodes, phone }: { nodes: EbNode[]; phone?: string }) {
 
 /** A section's title block: heading on the left and its text on the right when there is enough
  *  text to fill a column, else stacked. */
+/** Rich text cut after the block that takes it past `limit` characters: [opening, rest]. */
+function splitRich(value: RichT, limit: number): [RichT, RichT] {
+  let n = 0;
+  for (let i = 0; i < value.length - 1; i++) {
+    n += richText([value[i]]).length;
+    if (n >= limit) return [value.slice(0, i + 1), value.slice(i + 1)];
+  }
+  return [value, []];
+}
+
+/** Long text shown short: the first lines, and a "Read more" that opens the rest (a checkbox and
+ *  its label, so it works without the script; all the text stays in the page). */
+function Clamp({ id, lines, children }: { id: string; lines: number; children: ReactNode }) {
+  return (
+    <div className="v2-clamp w-full">
+      <input type="checkbox" id={`more-${id}`} className="v2-clamp-toggle sr-only" aria-label="Show the full text" />
+      <div className="v2-clamp-body" style={{ "--lines": lines } as CSSProperties}>
+        {children}
+      </div>
+      <label htmlFor={`more-${id}`} className="v2-more v2-clamp-label">
+        <span className="v2-clamp-more">Read more</span>
+        <span className="v2-clamp-less">Show less</span>
+      </label>
+    </div>
+  );
+}
+
 /** A section's title block, as on the reference: a label with a short line, the headline with
  *  its accent word, and the intro text in a column on the right (under the headline when there
  *  is no intro). */
@@ -992,32 +1020,29 @@ function SecHead({ nodes, ctx, label }: { nodes: EbNode[]; ctx: RenderCtx; stick
       ) : null}
     </>
   );
-  if (texts.length && title && textLen(texts) > 420)
-    return (
-      <div className="flex flex-col items-start" data-reveal>
-        {heading}
-        <div className="@container mt-8 w-full">
-          {texts.map((t) => (
-            <div key={t._key} className="v2-prose v2-cols">
-              <Rich value={t.body as RichT} />
-            </div>
-          ))}
-        </div>
-        {rest.length || buttons.length ? (
-          <div className="mt-8 flex flex-col items-start gap-5">
-            {rest.map((r) => (
-              <Widget key={r._key} node={r} ctx={ctx} />
-            ))}
-            <Buttons nodes={buttons} />
-          </div>
-        ) : null}
-      </div>
-    );
   if (texts.length && title)
     return (
       <div className="grid grid-cols-12 gap-x-6" data-reveal>
         <div className="col-span-12 md:col-span-6">{heading}</div>
-        <div className="col-span-12 mt-6 flex flex-col items-start gap-5 md:col-span-5 md:col-start-8 md:mt-16">{body}</div>
+        <div className="col-span-12 mt-6 flex flex-col items-start gap-5 md:col-span-5 md:col-start-8 md:mt-16">
+          {textLen(texts) > 420 ? (
+            <>
+              <Clamp id={texts[0]._key} lines={6}>
+                <div className="v2-prose">
+                  {texts.map((x) => (
+                    <Rich key={x._key} value={x.body as RichT} />
+                  ))}
+                </div>
+              </Clamp>
+              {rest.map((r) => (
+                <Widget key={r._key} node={r} ctx={ctx} />
+              ))}
+              {buttons.length ? <Buttons nodes={buttons} /> : null}
+            </>
+          ) : (
+            body
+          )}
+        </div>
       </div>
     );
   return (
@@ -1171,11 +1196,21 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
   );
   const intro = texts.length ? (
     <div className="col-span-12 flex flex-col gap-4 lg:col-span-5 lg:col-start-8">
-      {texts.map((t) => (
-        <div key={t._key} className={`v2-prose max-w-[46ch] ${textLen(texts) <= 420 ? "lead" : ""}`}>
-          <Rich value={t.body as RichT} />
-        </div>
-      ))}
+      {textLen(texts) > 320 ? (
+        <Clamp id={texts[0]._key} lines={4}>
+          <div className="v2-prose lead max-w-[46ch]">
+            {texts.map((t) => (
+              <Rich key={t._key} value={t.body as RichT} />
+            ))}
+          </div>
+        </Clamp>
+      ) : (
+        texts.map((t) => (
+          <div key={t._key} className="v2-prose lead max-w-[46ch]">
+            <Rich value={t.body as RichT} />
+          </div>
+        ))
+      )}
     </div>
   ) : null;
   const actions = buttons.length ? (
@@ -1913,19 +1948,33 @@ function Widget({ node, ctx, hero }: { node: EbNode; ctx: RenderCtx; hero?: bool
   switch (node._type) {
     case "heading":
       return <HeadingW node={node} ctx={ctx} />;
-    case "textEditor":
-      // long text runs in two columns where there is room, so it never leaves half the width empty
+    case "textEditor": {
+      // long text runs in two columns where there is room, so it never leaves half the width empty;
+      // very long text shows its opening and keeps the rest behind "Read more"
+      const [open, more] = textLen([node]) > 700 ? splitRich(node.body as RichT, 450) : [node.body as RichT, [] as RichT];
       return textLen([node]) > 420 ? (
         <div className="@container w-full">
           <div className="v2-prose v2-cols">
-            <Rich value={node.body as RichT} />
+            <Rich value={open} />
           </div>
+          {more.length ? (
+            <details className="v2-readmore">
+              <summary className="v2-more">
+                <span className="v2-clamp-more">Read more</span>
+                <span className="v2-clamp-less">Show less</span>
+              </summary>
+              <div className="v2-prose v2-cols mt-6">
+                <Rich value={more} />
+              </div>
+            </details>
+          ) : null}
         </div>
       ) : (
         <div className="v2-prose max-w-[46rem]">
           <Rich value={node.body as RichT} />
         </div>
       );
+    }
     case "image":
       return <ImageW node={node} />;
     case "button":
