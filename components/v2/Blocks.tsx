@@ -1125,21 +1125,24 @@ function Crumbs({ ctx }: { ctx: RenderCtx }) {
   );
 }
 
-/** The first screen: the page's own headline on navy, a photo fading in from the right. */
 /* The banner backgrounds are TTR's own (client, Dec 4 2026: no stock photos; the agency: "use
-   TTR's own images"): the picture the current site shows behind that page's first screen, else
-   the banner most of its service pages use; the home page uses the still of its banner video. */
+   TTR's own images"), shown as the current site shows them: the picture behind that page's first
+   screen, else the banner most of its service pages use. A page with a banner video (the home
+   page) plays it over a frame of the same video. The pictures are dark on the left by design, so
+   the copy sits there and only a light shade is laid over them. */
 const BANNER = "/_img/images/2024/08/soc-bg-banner";
-const BANNER_HOME = "/_img/images/2024/08/TTR-Technology-Managed-IT-Solutions";
+/** a frame of the home page's banner video (made from the video; staging builds only) */
+const VIDEO_STILL = "/images/v2/home-banner.webp";
+/** banners that are light pictures: they get a stronger shade behind the copy */
+const BRIGHT_BANNER = /Managed-IT-Partnership|MDR-Solutions/;
 const HIDDEN_BASES = new Set([...HIDDEN_IMAGES].map((x) => `/_img${x.replace(/\.[a-z]+$/i, "")}`));
 function bannerOf(ctx: RenderCtx): string {
-  if (ctx.path === "/") return BANNER_HOME;
-  const own = ctx.heroBg && !/memphis/.test(ctx.heroBg) && !HIDDEN_BASES.has(ctx.heroBg) ? ctx.heroBg : undefined;
+  const own = ctx.heroBg && !/memphis|TTR-Technology-Cyber-security-expert/.test(ctx.heroBg) && !HIDDEN_BASES.has(ctx.heroBg) ? ctx.heroBg : undefined;
   return own ?? BANNER;
 }
 
 /** The first screen: a dark band over TTR's own banner picture, with the headline on the left,
- *  the intro on the right and the buttons under them. Pages that are only a title, articles, listings and pages
+ *  the intro and the buttons under it, the picture clear on the right. Pages that are only a title, articles, listings and pages
  *  with a figure of their own get the light title band instead. */
 function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderCtx }) {
   const home = ctx.path === "/";
@@ -1199,8 +1202,8 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
         ))}
     </>
   );
-  const intro = texts.length ? (
-    <div className="col-span-12 flex flex-col gap-4 lg:col-span-5 lg:col-start-8">
+  const introOf = (box: string, line: string) => texts.length ? (
+    <div className={box}>
       {textLen(texts) > 320 ? (
         <Clamp id={texts[0]._key} lines={4}>
           <div className="v2-prose lead max-w-[46ch]">
@@ -1219,8 +1222,9 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
     </div>
   ) : home && ctx.lead ? (
     // the home page has no intro of its own: the site's description (the footer's text)
-    <p className="lead col-span-12 max-w-[46ch] text-fg-muted lg:col-span-5 lg:col-start-8">{ctx.lead}</p>
+    <p className={`lead max-w-[46ch] ${line}`}>{ctx.lead}</p>
   ) : null;
+  const intro = introOf("col-span-12 flex flex-col gap-4 lg:col-span-5 lg:col-start-8", "col-span-12 text-fg-muted lg:col-span-5 lg:col-start-8");
   const actions = buttons.length ? (
     <div className="mt-10" data-reveal>
       <Buttons nodes={buttons} phone={ctx.phone} />
@@ -1258,25 +1262,36 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
   return (
     <>
       <section className="v2-hero-dark dark-section relative overflow-hidden" data-section="hero" data-hero="dark">
-        <div className="v2-hero-bg" aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element -- the resized copies the build already makes for this background */}
-          <img
-            src={`${bannerOf(ctx)}-1200.webp`}
-            srcSet={`${bannerOf(ctx)}-828.webp 828w, ${bannerOf(ctx)}-1200.webp 1200w, ${bannerOf(ctx)}-1920.webp 1920w`}
-            sizes="100vw"
-            alt=""
-            fetchPriority="high"
-            decoding="async"
-          />
+        <div className={`v2-hero-bg${!ctx.heroVideo && BRIGHT_BANNER.test(bannerOf(ctx)) ? " is-bright" : ""}`} aria-hidden="true">
+          {ctx.heroVideo ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element -- one small still under the video */}
+              <img src={VIDEO_STILL} alt="" fetchPriority="high" decoding="async" />
+              {/* the shared runtime starts it when it is on screen (not on phones, not with reduced motion) */}
+              <div className="v2-hero-video">
+                <video className="elementor-background-video-hosted" data-src={ctx.heroVideo} autoPlay muted playsInline loop preload="none" role="presentation" />
+              </div>
+            </>
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element -- the resized copies the build already makes for this background
+            <img
+              src={`${bannerOf(ctx)}-1200.webp`}
+              srcSet={`${bannerOf(ctx)}-828.webp 828w, ${bannerOf(ctx)}-1200.webp 1200w, ${bannerOf(ctx)}-1920.webp 1920w`}
+              sizes="100vw"
+              alt=""
+              fetchPriority="high"
+              decoding="async"
+            />
+          )}
         </div>
         <div
-          className={`container-x relative ${home ? "pb-20 pt-[calc(var(--header-h)+5rem)] md:pb-28 md:pt-[calc(var(--header-h)+8rem)]" : "pb-16 pt-[calc(var(--header-h)+4rem)] md:pb-20 md:pt-[calc(var(--header-h)+6rem)]"}`}
+          className={`v2-hero-in container-x relative ${home ? "pb-16 pt-[calc(var(--header-h)+3.5rem)] md:pb-24 md:pt-[calc(var(--header-h)+6rem)]" : "pb-14 pt-[calc(var(--header-h)+3rem)] md:pb-20 md:pt-[calc(var(--header-h)+5rem)]"}`}
         >
-          <div className="grid grid-cols-12 items-end gap-x-6 gap-y-8">
-            <div className="v2-hero-copy col-span-12 flex flex-col items-start lg:col-span-7">{copy(home ? "display-l max-w-[15ch]" : "display-l max-w-[18ch]")}</div>
-            {intro}
+          <div className="v2-hero-copy flex max-w-[44rem] flex-col items-start">
+            {copy(home ? "display-l max-w-[15ch]" : "display-l max-w-[18ch]")}
+            {introOf("mt-7 flex flex-col gap-4", "mt-7")}
+            {actions}
           </div>
-          {actions}
         </div>
       </section>
       {certs.length ? (

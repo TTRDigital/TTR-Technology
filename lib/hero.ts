@@ -82,3 +82,10 @@ export function heroBanner(doc: EbDoc, sections: EbNode[]): string | undefined {
     }
   return undefined;
 }
+
+/** The background video of the page's first screen, if it has one (the home page). */
+export function heroVideo(sections: EbNode[]): string | undefined {
+  for (const s of sections)
+    for (const n of [s, ...(s.children ?? [])]) if (typeof n.bgVideo === "string" && n.bgVideo.startsWith("/video/")) return n.bgVideo;
+  return undefined;
+}

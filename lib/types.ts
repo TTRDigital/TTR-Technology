@@ -150,6 +150,8 @@ export type RenderCtx = {
   lead?: string;
   /** Redesign: the live page's own banner background (base path of its resized copies). */
   heroBg?: string;
+  /** the first screen's own background video on the current site (the home page) */
+  heroVideo?: string;
   /** The page's own address (/blog/ for /blog/2/), to mark its menu item as current. */
   path?: string;
 };
