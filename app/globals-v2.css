@@ -1318,11 +1318,20 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgb(10 26 51 / 0.94) 0%, rgb(10 26 51 / 0.78) 45%, rgb(10 26 51 / 0.5) 100%);
+    background:
+      linear-gradient(90deg, rgb(10 26 51 / 0.86) 0%, rgb(10 26 51 / 0.62) 42%, rgb(10 26 51 / 0.42) 72%, rgb(10 26 51 / 0.24) 100%),
+      linear-gradient(0deg, rgb(10 26 51 / 0.85) 0%, rgb(10 26 51 / 0) 32%);
+  }
+  /* the picture shows clearly, so the text carries its own soft navy halo */
+  .v2-hero-dark .v2-hero-copy {
+    text-shadow: 0 1px 18px rgb(10 26 51 / 0.55);
+  }
+  .v2-hero-dark p {
+    text-shadow: 0 1px 14px rgb(10 26 51 / 0.9);
   }
   @media (max-width: 767px) {
     .v2-hero-bg::after {
-      background: rgb(10 26 51 / 0.8);
+      background: linear-gradient(180deg, rgb(10 26 51 / 0.6), rgb(10 26 51 / 0.82));
     }
   }
   .v2-crumbs {
