@@ -1126,8 +1126,20 @@ function Crumbs({ ctx }: { ctx: RenderCtx }) {
 }
 
 /** The first screen: the page's own headline on navy, a photo fading in from the right. */
-/** The first screen: a dark band with the headline on the left, the intro on the right and the
- *  buttons under them (no picture). Pages that are only a title, articles, listings and pages
+/* The banner backgrounds are TTR's own (client, Dec 4 2026: no stock photos; the agency: "use
+   TTR's own images"): the picture the current site shows behind that page's first screen, else
+   the banner most of its service pages use; the home page uses the still of its banner video. */
+const BANNER = "/_img/images/2024/08/soc-bg-banner";
+const BANNER_HOME = "/_img/images/2024/08/TTR-Technology-Managed-IT-Solutions";
+const HIDDEN_BASES = new Set([...HIDDEN_IMAGES].map((x) => `/_img${x.replace(/\.[a-z]+$/i, "")}`));
+function bannerOf(ctx: RenderCtx): string {
+  if (ctx.path === "/") return BANNER_HOME;
+  const own = ctx.heroBg && !/memphis/.test(ctx.heroBg) && !HIDDEN_BASES.has(ctx.heroBg) ? ctx.heroBg : undefined;
+  return own ?? BANNER;
+}
+
+/** The first screen: a dark band over TTR's own banner picture, with the headline on the left,
+ *  the intro on the right and the buttons under them. Pages that are only a title, articles, listings and pages
  *  with a figure of their own get the light title band instead. */
 function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderCtx }) {
   const home = ctx.path === "/";
@@ -1246,6 +1258,17 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
   return (
     <>
       <section className="v2-hero-dark dark-section relative overflow-hidden" data-section="hero" data-hero="dark">
+        <div className="v2-hero-bg" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element -- the resized copies the build already makes for this background */}
+          <img
+            src={`${bannerOf(ctx)}-1200.webp`}
+            srcSet={`${bannerOf(ctx)}-828.webp 828w, ${bannerOf(ctx)}-1200.webp 1200w, ${bannerOf(ctx)}-1920.webp 1920w`}
+            sizes="100vw"
+            alt=""
+            fetchPriority="high"
+            decoding="async"
+          />
+        </div>
         <div
           className={`container-x relative ${home ? "pb-20 pt-[calc(var(--header-h)+5rem)] md:pb-28 md:pt-[calc(var(--header-h)+8rem)]" : "pb-16 pt-[calc(var(--header-h)+4rem)] md:pb-20 md:pt-[calc(var(--header-h)+6rem)]"}`}
         >

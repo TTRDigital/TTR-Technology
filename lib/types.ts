@@ -148,6 +148,8 @@ export type RenderCtx = {
   phone?: string;
   /** Redesign: the site's own description, shown under the home page headline. */
   lead?: string;
+  /** Redesign: the live page's own banner background (base path of its resized copies). */
+  heroBg?: string;
   /** The page's own address (/blog/ for /blog/2/), to mark its menu item as current. */
   path?: string;
 };
