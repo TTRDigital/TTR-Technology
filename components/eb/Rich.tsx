@@ -2,6 +2,8 @@ import { Fragment, type ReactNode } from "react";
 import type { FaqBlock, ImageBlock, MarkDef, Rich as RichT, RichBlock, Span, TextBlock } from "@/lib/types";
 import { cssToStyle, isPlaceholder, safeInline } from "@/lib/text";
 import { Img } from "./Img";
+import { V2 } from "@/lib/design";
+import { HIDDEN_IMAGES } from "@/lib/v2-visuals";
 
 /*
  * Rich text (Portable Text) rendered with the same tags and classes the live
@@ -117,6 +119,8 @@ function renderList(l: ListNode, v: Variant, key: string): ReactNode {
 
 function imageBlock(b: ImageBlock): ReactNode {
   if (!b.image) return null;
+  // staging redesign: decorative pictures (cartoons, stock photos) are left out, with their caption
+  if (V2 && HIDDEN_IMAGES.has(b.image.src)) return null;
   const img = <Img img={b.image} />;
   const inner = b.href ? <a href={b.href}>{img}</a> : img;
   return (

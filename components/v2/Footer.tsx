@@ -37,7 +37,7 @@ export function Footer({
               />
             ) : null}
             {f.about ? (
-              <div className="v2-prose small mt-10 max-w-[36ch] !text-[#f2ede4]/80">
+              <div className="v2-prose small mt-10 max-w-[36ch] !text-[#f1f5fa]/80">
                 <Rich value={f.about as RichT} />
               </div>
             ) : null}
@@ -59,7 +59,7 @@ export function Footer({
               <ul className="flex flex-col gap-2">
                 {c.items.map((i) => (
                   <li key={i.text}>
-                    <a href={i.link?.href ?? "#"} className="small link-underline text-[#f2ede4]/85">
+                    <a href={i.link?.href ?? "#"} className="small link-underline text-[#f1f5fa]/85">
                       {i.text}
                     </a>
                   </li>
@@ -69,7 +69,7 @@ export function Footer({
           ))}
           <div className="col-span-12 md:col-span-4 lg:col-span-3">
             <h2 className="eyebrow mb-5 text-accent-light">{f.contact?.title || "Contact"}</h2>
-            <ul className="small flex flex-col gap-2 text-[#f2ede4]/85">
+            <ul className="small flex flex-col gap-2 text-[#f1f5fa]/85">
               {(f.contact?.items ?? []).map((i) => (
                 <li key={i.text}>
                   {i.link?.href ? (
@@ -87,7 +87,7 @@ export function Footer({
               <Arrow />
             </a>
             {f.hasReviews ? (
-              <p className="small mt-8 flex items-center gap-3 text-[#f2ede4]/80">
+              <p className="small mt-8 flex items-center gap-3 text-[#f1f5fa]/80">
                 <span className="stat !text-[1.75rem] text-white">5.0</span>
                 <span>
                   <span className="v2-stars block" aria-hidden="true">
@@ -100,9 +100,9 @@ export function Footer({
           </div>
         </div>
 
-        <div className="small mt-16 flex flex-col gap-4 border-t border-white/15 pt-8 text-[#f2ede4]/60 md:flex-row md:items-center md:justify-between">
-          <div className="v2-prose small !text-[#f2ede4]/60 [&_p]:!m-0">{f.copyright ? <Rich value={f.copyright as RichT} /> : null}</div>
-          <a href="/privacy-policy/" className="eyebrow link-underline self-start py-1 !text-[0.6875rem] text-[#f2ede4]/80">
+        <div className="small mt-16 flex flex-col gap-4 border-t border-white/15 pt-8 text-[#f1f5fa]/60 md:flex-row md:items-center md:justify-between">
+          <div className="v2-prose small !text-[#f1f5fa]/60 [&_p]:!m-0">{f.copyright ? <Rich value={f.copyright as RichT} /> : null}</div>
+          <a href="/privacy-policy/" className="eyebrow link-underline self-start py-1 !text-[0.6875rem] text-[#f1f5fa]/80">
             Privacy
           </a>
         </div>

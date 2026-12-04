@@ -46,7 +46,7 @@ export function Header({
               </button>
               {g.columns ? (
                 <div className="v2-nav-panel absolute left-1/2 top-full w-[46rem] -translate-x-1/2">
-                  <div className="grid grid-cols-[1fr_1fr_15rem] gap-8 border border-line bg-bone p-8 shadow-[0_40px_80px_-40px_rgba(28,27,25,0.55)]">
+                  <div className="grid grid-cols-[1fr_1fr_15rem] gap-8 border border-line bg-bone p-8 shadow-[0_40px_80px_-40px_rgba(10,26,51,0.55)]">
                     {g.columns.map((c) => (
                       <div key={c.title}>
                         <p className="eyebrow mb-4 text-accent-ink">{c.title}</p>
@@ -61,7 +61,7 @@ export function Header({
                         </ul>
                       </div>
                     ))}
-                    <div className="dark-section flex flex-col justify-between rounded-[1.25rem] p-6">
+                    <div className="dark-section flex flex-col justify-between rounded-xl p-6">
                       <div>
                         <p className="display-s">{cta.label}</p>
                         <p className="small mt-3 text-fg-muted">{TAGLINE}</p>
@@ -80,7 +80,7 @@ export function Header({
                 </div>
               ) : (
                 <div className="v2-nav-panel absolute left-0 top-full w-72">
-                  <ul className="border border-line bg-bone px-6 py-5 shadow-[0_40px_80px_-40px_rgba(28,27,25,0.55)]">
+                  <ul className="border border-line bg-bone px-6 py-5 shadow-[0_40px_80px_-40px_rgba(10,26,51,0.55)]">
                     {(g.links ?? []).map((l) => (
                       <li key={l.href + l.label}>
                         <a href={l.href} className="v2-menu-link" aria-current={active(l.href) ? "page" : undefined}>

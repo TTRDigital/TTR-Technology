@@ -48,7 +48,7 @@ for await (const file of walk(OUT)) {
   after += out.length;
   if (out !== html) await writeFile(file, out);
 }
-// The redesign's photos (public/images/v2) are only used by staging builds (lib/design.ts).
+// The redesign's own images (public/images/v2: its dark logo) are only used by staging builds (lib/design.ts).
 const V2 = process.env.DESIGN === "v2" || (process.env.DESIGN !== "v1" && (!!process.env.VERCEL || process.env.STAGING === "1"));
 if (!V2) for (const dir of ["images/v2", "_img/images/v2"]) await rm(path.join(OUT, dir), { recursive: true, force: true });
 console.log(`[static-html] ${pages} pages: ${Math.round(before / 1024)} KB -> ${Math.round(after / 1024)} KB of HTML; ${removedTxt} RSC payload files removed`);

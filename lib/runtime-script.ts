@@ -81,15 +81,7 @@ function v2(){
   var root=document.documentElement;root.classList.add("v2-js");
   if(b)b.addEventListener("click",function(){var open=root.classList.toggle("v2-menu-open");b.setAttribute("aria-expanded",open?"true":"false")});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&root.classList.contains("v2-menu-open")){root.classList.remove("v2-menu-open");if(b){b.setAttribute("aria-expanded","false");b.focus()}}});
-  var fl=document.querySelector(".v2-float"),lastY=window.scrollY,pin=false;
-  /* the journey: the open panel follows the scroll while the section stays in view; elsewhere (and on phones) a click opens it */
-  var js=document.querySelectorAll("[data-v2-journey]");
-  function jset(el,k,seg){var its=el.querySelectorAll("[data-v2-pan]"),c=el.querySelector("[data-v2-jcount]");for(var i=0;i<its.length;i++){var o=i===k;its[i].classList.toggle("is-on",o);its[i].style.setProperty("--seg",o?seg:(i<k?1:0));var tb=its[i].querySelector(".v2-jtab");if(tb)tb.setAttribute("aria-expanded",o?"true":"false")}if(c)c.textContent=(k<9?"0":"")+(k+1)}
-  function jtot(el){return el.hasAttribute("data-sticky")&&matchMedia("(min-width:1024px) and (min-height:520px)").matches?el.getBoundingClientRect().height-(innerHeight-h.offsetHeight):0}
-  function jupd(){for(var q=0;q<js.length;q++){var el=js[q],tot=jtot(el);if(tot<=0)continue;var n=el.querySelectorAll("[data-v2-pan]").length,p=Math.min(.9999,Math.max(0,(h.offsetHeight-el.getBoundingClientRect().top)/tot)),k=Math.floor(p*n);if(p>0&&p<.9999)pin=true;el._t=k;el._s=(p*n-k).toFixed(3);jgo(el)}}
-  /* the open panel moves one step at a time toward the one the scroll asks for, so a fast scroll never skips a panel */
-  function jgo(el){if(el._b)return;var c=el._c||0,g=el._t||0;if(c===g){jset(el,c,el._s);return}c+=g>c?1:-1;el._c=c;jset(el,c,c===g?el._s:(g>c?1:0));el._b=true;setTimeout(function(){el._b=false;jgo(el)},620)}
-  for(var q=0;q<js.length;q++)(function(el){var its=el.querySelectorAll("[data-v2-pan]");for(var i=0;i<its.length;i++)(function(k){its[k].addEventListener("click",function(){if(its[k].classList.contains("is-on"))return;var tot=jtot(el);if(tot>0)window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-h.offsetHeight+(k+.08)/its.length*tot,behavior:"smooth"});else{el._c=el._t=k;jset(el,k,1)}})})(i)})(js[q]);
+  var fl=document.querySelector(".v2-float"),pin=false;
   /* the flow: while its section stays in view the cards glide sideways with the scroll and the one in front is lit */
   var fls=document.querySelectorAll("[data-v2-flow]");
   function fupd(){for(var q=0;q<fls.length;q++){var el=fls[q],v=el.querySelector(".v2-flow-view"),tr=el.querySelector(".v2-flow-track");if(!v||!tr)continue;var cs=tr.children,n=cs.length,tot=matchMedia("(min-width:1024px) and (min-height:600px)").matches?el.getBoundingClientRect().height-(innerHeight-h.offsetHeight):0;
@@ -98,15 +90,9 @@ function v2(){
     function mid(e){return e.offsetLeft+e.offsetWidth/2}var x=Math.min(max,Math.max(0,mid(cs[a])+(mid(cs[b])-mid(cs[a]))*(f-a)-v.clientWidth/2));
     tr.style.transform="translate3d("+(-x).toFixed(1)+"px,0,0)";el.style.setProperty("--p",p.toFixed(4));for(var i=0;i<n;i++)cs[i].classList.toggle("is-on",i===k);if(c)c.textContent=(k<9?"0":"")+(k+1)}}
   /* header: stays at the top; light once scrolled */
-  function sc(){var y=window.scrollY;h.classList.toggle("is-scrolled",y>40);lastY=y;pin=false;jupd();fupd();if(fl)fl.classList.toggle("is-on",y>innerHeight*.7&&!pin)}sc();window.addEventListener("scroll",sc,{passive:true});window.addEventListener("resize",function(){jupd();fupd()});
+  function sc(){var y=window.scrollY;h.classList.toggle("is-scrolled",y>40);pin=false;fupd();if(fl)fl.classList.toggle("is-on",y>innerHeight*.7&&!pin)}sc();window.addEventListener("scroll",sc,{passive:true});window.addEventListener("resize",fupd);
   /* flash cards: a tap turns the card over (on desktop it also turns on hover) */
   document.addEventListener("click",function(e){var c=e.target&&e.target.closest&&e.target.closest("[data-v2-flash]");if(!c||e.target.closest("a"))return;c.classList.toggle("is-flipped")});
-  /* testimonials: the arrows scroll the row by one screenful */
-  var cs=document.querySelectorAll("[data-v2-carousel]");
-  for(var c=0;c<cs.length;c++)(function(el){var tr=el.querySelector("[data-v2-track]");if(!tr)return;
-    function go(d){tr.scrollBy({left:d*Math.max(280,tr.clientWidth*.85),behavior:"smooth"})}
-    var p=el.querySelector("[data-v2-prev]"),n=el.querySelector("[data-v2-next]");
-    if(p)p.addEventListener("click",function(){go(-1)});if(n)n.addEventListener("click",function(){go(1)})})(cs[c]);
   var els=document.querySelectorAll("[data-reveal]");
   if(!("IntersectionObserver" in window)){for(var i=0;i<els.length;i++)els[i].classList.add("is-in");return}
   var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++)if(es[i].isIntersecting){es[i].target.classList.add("is-in");io.unobserve(es[i].target)}},{rootMargin:"0px 0px -6% 0px"});

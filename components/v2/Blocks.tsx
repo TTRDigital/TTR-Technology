@@ -14,7 +14,7 @@ import { isPlaceholder, safeInline } from "@/lib/text";
 import pagesJson from "@/lib/data/pages.json";
 import { absoluteUrl } from "@/lib/site";
 import { BRAND_LINE, TAGLINE } from "@/lib/data/site";
-import { ICON_FLAT, ICON_IMAGES, PHOTO_SWAP, PHOTOS, photoFor } from "@/lib/v2-visuals";
+import { HIDDEN_IMAGES, ICON_FLAT, ICON_IMAGES } from "@/lib/v2-visuals";
 import { PostsV2 } from "./Posts";
 import { Arrow, Phone, phoneParts } from "./ui";
 import { LineIcon, TitleIcon, iconFor } from "./icons";
@@ -41,11 +41,14 @@ const plain = (v: unknown) =>
 
 const CARDS = new Set(["imageBox", "iconBox", "ekitIconBox", "flipBox", "eaelFlipBox", "counter", "creativeButton"]);
 const phoneOnly = (n: EbNode) => /\belementor-hidden-desktop\b/.test(n.cls ?? "");
-/** A local image file that is missing (it was already missing on the live site) is no content. */
+/** No content: an image whose file is missing (it was already missing on the live site), and the
+ *  decorative pictures the redesign leaves out (cartoon illustrations, stock photos). */
 const missing = (n: EbNode) => {
   const src = (n.image as ImgT | undefined)?.src;
-  return n._type === "image" && (!src || (src.startsWith("/images/") && !existsSync(path.join(process.cwd(), "public", src))));
+  return n._type === "image" && (!src || HIDDEN_IMAGES.has(src) || (src.startsWith("/images/") && !existsSync(path.join(process.cwd(), "public", src))));
 };
+/** Testimonials are left out of the redesign (client, Dec 4 2026). */
+const hasTestimonial = (n: EbNode): boolean => n._type === "ekitTestimonial" || n._type === "mediaCarousel" || (n.children ?? []).some(hasTestimonial);
 const hasContent = (n: EbNode): boolean => !missing(n) && !phoneOnly(n) && (n._type !== "container" || (n.children ?? []).some(hasContent));
 const kids = (n: EbNode) => (n.children ?? []).filter(hasContent);
 const isBox = (n: EbNode) => n._type === "container";
@@ -74,7 +77,7 @@ const box = (children: EbNode[], key: string, extra: Record<string, unknown> = {
 
 const imgOf = (n: EbNode) => n.image as ImgT | undefined;
 const imgWidth = (n: EbNode) => (imgOf(n)?.dw ?? imgOf(n)?.width ?? 0) as number;
-const smallImg = (x: EbNode) => x._type === "image" && imgWidth(x) > 0 && imgWidth(x) <= 240 && !PHOTO_SWAP[imgOf(x)?.src ?? ""];
+const smallImg = (x: EbNode) => x._type === "image" && imgWidth(x) > 0 && imgWidth(x) <= 240;
 const bigImg = (x: EbNode) => x._type === "image" && !smallImg(x);
 const levelOf = (n: EbNode) => {
   const m = /^h([1-6])$/.exec(s(n.tag) ?? "h2");
@@ -106,7 +109,7 @@ function textLen(nodes: EbNode[]): number {
   }
   return n;
 }
-const isPhotoSrc = (src?: string) => !!src && !ICON_FLAT.has(src) && !ICON_IMAGES.has(src) && (!!PHOTO_SWAP[src] || /\.jpe?g$/i.test(src));
+
 
 /* ------------------------------------------------------------------ text */
 
@@ -166,7 +169,7 @@ function accentWord(htmlText?: string): string | undefined {
   return `${m[1]}<em>${w}</em>${m[3]}`;
 }
 const pad = (n: number) => String(n).padStart(2, "0");
-const photoImg = (src: string, w = 900): ImgT => ({ src, alt: "", width: 1600, height: 1067, dw: w, dh: Math.round((w * 1067) / 1600) });
+
 
 /** "managed-it-services" -> "Managed IT Services", "new-york-ny" -> "New York, NY". */
 function slugTitle(slug: string): string {
@@ -284,7 +287,7 @@ function cardData(node: EbNode): CardD {
   if (cta && !button) button = { ...((cta.link as Link) ?? { href: "" }), text: s(cta.text) ?? "" };
   if (button?.href && !d.link?.href) d.link = button;
   if (button?.text) d.cta = /learn more/i.test(button.text) ? "Learn more" : button.text;
-  if (!d.image?.src) d.image = undefined;
+  if (!d.image?.src || HIDDEN_IMAGES.has(d.image.src)) d.image = undefined;
   // a heading pasted inside a card title (one live card) would break out of the card's own heading
   if (d.title) d.title = d.title.replace(/<\/?h[1-6][^>]*>/gi, "");
   d.chars = d.rich ? richText(d.rich).length : plain(d.desc).length;
@@ -293,14 +296,13 @@ function cardData(node: EbNode): CardD {
 
 /** Decorative shapes the live site used as card pictures (drawn as the card's own icon). */
 const DECOR = new Set(["/images/2024/04/down-arrow.svg", "/images/2024/04/3-nested-circle.svg", "/images/2024/04/eclipse-circle.svg"]);
-type ImgKind = "none" | "icon" | "photo" | "thumb" | "cover";
+type ImgKind = "none" | "icon" | "thumb" | "cover";
 function imgKind(img?: ImgT): ImgKind {
-  if (!img?.src) return "none";
-  if (PHOTO_SWAP[img.src]) return "photo";
+  if (!img?.src || HIDDEN_IMAGES.has(img.src)) return "none";
   if (DECOR.has(img.src) || ICON_IMAGES.has(img.src) || ICON_FLAT.has(img.src)) return "icon";
   const w = img.dw ?? img.width ?? 0;
   if (w > 0 && w <= 240) return "thumb";
-  return /\.jpe?g$/i.test(img.src) ? "photo" : "cover";
+  return "cover";
 }
 
 /** Items per row so that no row is left with a single card: 5 -> 3 + 2, 7 -> 4 + 3. */
@@ -347,16 +349,6 @@ function CardMore({ d }: { d: CardD }) {
     </span>
   ) : null;
 }
-/** Three or four points with some text and no picture or link: drawn as the photo panels. */
-function panelCards(nodes: EbNode[]): EbNode[] | null {
-  const cards = nodes.length ? cardsDeep(box(nodes, "p")) : null;
-  if (!cards || cards.length < 3 || cards.length > 4 || cards.some((c) => c._type === "counter" || c._type === "creativeButton")) return null;
-  const data = cards.map(cardData);
-  const avg = data.reduce((a, d) => a + d.chars, 0) / data.length;
-  if (avg <= 110 || avg > 470 || data.some((d) => d.link?.href || ["photo", "cover"].includes(imgKind(d.image)))) return null;
-  return cards;
-}
-
 /** Five to ten short points (no pictures of their own): drawn as the flow. */
 function flowCards(nodes: EbNode[]): EbNode[] | null {
   // (the flow is for points that quote figures: at least half of them must)
@@ -364,7 +356,7 @@ function flowCards(nodes: EbNode[]): EbNode[] | null {
   if (!cards || cards.length < 5 || cards.length > 10 || cards.some((c) => c._type === "counter" || c._type === "creativeButton")) return null;
   const data = cards.map(cardData);
   const avg = data.reduce((a, d) => a + d.chars, 0) / data.length;
-  if (avg > 260 || data.some((d) => ["photo", "cover"].includes(imgKind(d.image)))) return null;
+  if (avg > 260 || data.some((d) => imgKind(d.image) === "cover")) return null;
   if (data.every((d) => d.link?.href) && data.length <= 6) return null; // linked services: the photo grid
   if (data.filter((d) => statOf(d)).length * 2 < data.length) return null;
   return cards;
@@ -379,7 +371,7 @@ function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
   if (cards.every((c) => c._type === "creativeButton")) return <Chips cards={cards} ctx={ctx} />;
   if (cards.every((c) => c._type === "counter"))
     return (
-      <div className="dark-section rounded-[1.25rem] p-8 lg:p-12">
+      <div className="dark-section rounded-xl p-8 lg:p-12">
         <Stats cards={cards} />
       </div>
     );
@@ -387,7 +379,7 @@ function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
   const n = data.length;
   const kinds = data.map((d) => imgKind(d.image));
   // covers (datasheets, whitepapers)
-  if (kinds.includes("cover") && kinds.every((k) => k === "cover" || k === "photo"))
+  if (kinds.every((k) => k === "cover"))
     return (
       <ul className="grid w-full gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {data.map((d) => (
@@ -404,41 +396,51 @@ function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
         ))}
       </ul>
     );
-  // a few linked services without pictures of their own: the photo grid, the first one large
-  if (data.every((d) => d.link?.href) && kinds.every((k) => k !== "photo") && n >= 2 && n <= 6) return <Tiles data={data} />;
+  // linked services: service cards (icon, title, text, link)
+  if (n >= 2 && data.every((d) => d.link?.href)) return <Services data={data} />;
   // everything else: flash cards (the title on the front, the details on the back)
-  return <Flash data={data} ctx={ctx} />;
+  return <Flash data={data} />;
 }
 
-/** Flash cards: the front shows the card's number and title (over its photo when it has one,
- *  with the figure its text quotes when there is one); the card turns over to show the details.
- *  It turns on hover, on a tap (the runtime toggles .is-flipped) and on keyboard focus. Front and
- *  back share one grid cell, so a card is as tall as its longer side. */
-function Flash({ data, ctx }: { data: CardD[]; ctx: RenderCtx }) {
+/** Linked services as cards: an icon by the title, the title (the whole card is the link), the
+ *  text and "Learn more". */
+function Services({ data }: { data: CardD[] }) {
   const n = data.length;
-  // every card has a photo on its front: its own, else one by the words of its title (no photo
-  // twice on a page while there are others left)
-  const used = (ctx.usedPhotos ??= new Set<string>());
+  const sp = spans(n, n > 6 ? 4 : 3);
+  return (
+    <div className="@container w-full">
+      <ul className="v2-bal v2-bal-gap gap-5">
+        {data.map((d, i) => (
+          <li key={d.key} className="v2-svc group" style={span(sp[i])} data-reveal>
+            <LineIcon name={iconFor(plain(d.title), "shieldCheck")} className="v2-svc-icon" />
+            <CardTitle d={d} cls="display-s" />
+            <CardBody d={d} clamp />
+            <CardMore d={d} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Flash cards: the front shows the card's number, an icon (or the figure its text quotes) and
+ *  the title; the card turns over to show the details. It turns on hover, on a tap (the runtime
+ *  toggles .is-flipped) and on keyboard focus. Front and back share one grid cell, so a card is
+ *  as tall as its longer side. */
+function Flash({ data }: { data: CardD[] }) {
+  const n = data.length;
   const avg = data.reduce((a, d) => a + d.chars, 0) / Math.max(n, 1);
   const sp = spans(n, avg > 300 ? 3 : 4);
   return (
     <div className="@container w-full">
       <ul className="v2-bal v2-bal-gap gap-5">
         {data.map((d, i) => {
-          const thumb = imgKind(d.image) === "thumb";
-          const photo = thumb ? undefined : imgKind(d.image) === "photo" ? d.image : photoImg(photoFor(plain(d.title), i, used), 800);
           const stat = statOf(d);
           const hasBack = d.chars > 0 || !!d.link?.href;
           return (
-            <li key={d.key} className={`v2-flash ${photo ? "v2-flash-photo" : ""}`} style={span(sp[i])} tabIndex={hasBack ? 0 : undefined} data-v2-flash={hasBack || undefined} data-reveal>
+            <li key={d.key} className="v2-flash" style={span(sp[i])} tabIndex={hasBack ? 0 : undefined} data-v2-flash={hasBack || undefined} data-reveal>
               <div className="v2-flash-inner">
                 <div className="v2-flash-front">
-                  {photo ? (
-                    <div className="v2-flash-bg" aria-hidden="true">
-                      <Img img={{ ...photo, dw: 640, dh: 427, sizes: "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 420px" }} />
-                      <div className="scrim-bottom absolute inset-0" />
-                    </div>
-                  ) : null}
                   <span className="v2-flash-num tnum" aria-hidden="true">
                     {pad(i + 1)}
                   </span>
@@ -447,11 +449,13 @@ function Flash({ data, ctx }: { data: CardD[]; ctx: RenderCtx }) {
                       {stat.num}
                       {stat.unit ? <small>{stat.unit}</small> : null}
                     </p>
-                  ) : thumb ? (
+                  ) : imgKind(d.image) === "thumb" ? (
                     <span className="flex h-11 items-center [&_img]:h-11 [&_img]:w-auto">
                       <Img img={d.image} />
                     </span>
-                  ) : null}
+                  ) : (
+                    <LineIcon name={iconFor(plain(d.title), "shieldCheck")} className="v2-flash-icon" />
+                  )}
                   {d.title ? <h3 className="display-s" dangerouslySetInnerHTML={html(calm(d.title))} /> : null}
                   {hasBack ? (
                     <span className="v2-flash-hint" aria-hidden="true">
@@ -487,90 +491,6 @@ function Flash({ data, ctx }: { data: CardD[]; ctx: RenderCtx }) {
   );
 }
 
-/** Linked services as the photo grid (each gets a topic photo): the first is large, two stand
- *  beside it and the rest form a row. On phones the tiles scroll sideways. */
-function Tiles({ data }: { data: CardD[] }) {
-  const n = data.length;
-  const lead = n >= 3;
-  const rest = lead ? n - 3 : n;
-  const c = rest === 1 ? 12 : rest === 3 ? 4 : 6;
-  const shape = { "--c": c, "--r": c === 4 ? "4 / 5" : c === 12 ? "21 / 9" : "4 / 3" } as CSSProperties;
-  const used = new Set<string>();
-  return (
-    <ul className={`v2-tiles ${lead ? "v2-tiles-lead" : ""}`}>
-      {data.map((d, i) => (
-        <li key={d.key} className="v2-tile v2-ontile group" style={lead && i < 3 ? undefined : shape} data-reveal>
-          <div className="v2-tile-bg" aria-hidden="true">
-            <Img img={{ ...photoImg(photoFor(plain(d.title), i, used), i === 0 && lead ? 1200 : 800), sizes: "(max-width: 768px) 78vw, 58vw" }} />
-            <div className="scrim-bottom absolute inset-0" />
-          </div>
-          <div className="v2-tile-cap">
-            <span className="eyebrow tnum">{pad(i + 1)}</span>
-            <CardTitle d={d} cls="display-s" />
-            {d.desc ? <p dangerouslySetInnerHTML={html(d.desc)} /> : null}
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Three or four points as photo panels: one is open (picture, title and text), the others show
- *  their number and title. As a page section (`sticky`) the section stays in view while the
- *  page scrolls and the panels open one after the other; elsewhere they open on a click. The
- *  runtime moves .is-on. */
-function Journey({ data, sticky, label, head, ctx }: { data: CardD[]; sticky?: boolean; label?: string; head?: EbNode[]; ctx?: RenderCtx }) {
-  const used = new Set<string>();
-  const n = data.length;
-  const title = head?.find((x) => x._type === "heading" && !isPlaceholder(x.text));
-  return (
-    <>
-      {/* as a page section: the title and intro scroll past first; a slim bar and the panels stay in view */}
-      {head?.length && ctx ? (
-        <div className="container-x pb-8 pt-[var(--section-y)] md:pb-10">
-          <SecHead nodes={head} ctx={ctx} label={label} />
-        </div>
-      ) : null}
-      <div className="v2-journey dark-section" data-v2-journey data-sticky={sticky || undefined} style={{ "--n": n } as CSSProperties}>
-      <div className="v2-journey-sticky">
-        <div className={`v2-journey-head flex shrink-0 items-end justify-between gap-6 pb-4 ${sticky ? "container-x pt-5" : "px-6 pt-6"}`}>
-          <p className="v2-eyebrow">{title ? plain(calm(s(title.text))) : (label ?? "Overview")}</p>
-          <p className="tnum hidden shrink-0 font-display text-4xl leading-none text-accent-light md:block" aria-hidden="true">
-            <span data-v2-jcount>01</span>
-            <span className="text-xl text-white/40"> / {pad(n)}</span>
-          </p>
-        </div>
-        <ol className="v2-jlist">
-          {data.map((d, i) => (
-            <li key={d.key} className={`v2-jpan ${i === 0 ? "is-on" : ""}`} data-v2-pan>
-              <div className="v2-jpan-bg" aria-hidden="true">
-                <Img img={{ ...photoImg(photoFor(plain(d.title), i, used), 1400), sizes: "(max-width: 768px) 100vw, 78vw" }} />
-              </div>
-              <button type="button" className="v2-jtab" aria-expanded={i === 0}>
-                <span className="v2-jtab-num tnum">{pad(i + 1)}</span>
-                <span className="v2-jtab-title display-s" dangerouslySetInnerHTML={html(calm(d.title))} />
-              </button>
-              <div className="v2-jbody">
-                <p className="v2-jstep eyebrow">
-                  <b className="tnum">{pad(i + 1)}</b>
-                  Step {i + 1} of {n}
-                </p>
-                <h3 className="v2-jtitle" dangerouslySetInnerHTML={html(calm(d.title))} />
-                <CardBody d={d} />
-                <CardMore d={d} />
-              </div>
-              <span className="v2-jbar" aria-hidden="true">
-                <span />
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-      </div>
-    </>
-  );
-}
-
 /** Short points as a flow: on wide screens the section stays in view while the page scrolls and
  *  the cards glide sideways along a line (the one in front is lit); on phones, and without the
  *  script, the row is swiped. Each card leads with the figure its text quotes, else an icon.
@@ -594,7 +514,7 @@ function Flow({ data, head, ctx, label }: { data: CardD[]; head: EbNode[]; ctx: 
             <p className="v2-eyebrow">{title ? plain(calm(s(title.text))) : (label ?? "Overview")}</p>
             <p className="tnum shrink-0 font-display text-4xl leading-none text-accent-light">
               <span data-v2-fcount>01</span>
-              <span className="text-xl text-white/40"> / {pad(n)}</span>
+              <span className="text-xl text-white/70"> / {pad(n)}</span>
             </p>
           </div>
           <div className="v2-flow-barwrap container-x shrink-0" aria-hidden="true">
@@ -702,14 +622,14 @@ function V2Icon({ value, icons }: { value: IconValue; icons: Record<string, stri
 
 /* ------------------------------------------------------------------ page sections */
 
-type Kind = "stats" | "cta" | "quotes" | "logos" | "faq" | "split" | "prose" | "chips" | "journey" | "flow" | "other";
-type Sec = { key: string; kind: Kind; head: EbNode[]; body: EbNode[]; rows?: EbNode[] };
+type Kind = "stats" | "cta" | "logos" | "faq" | "split" | "prose" | "chips" | "flow" | "points" | "other";
+type Sec = { key: string; kind: Kind; head: EbNode[]; body: EbNode[]; rows?: EbNode[]; groups?: EbNode[][] };
 
 /** Page sections, with sections that only include a shared section (template) expanded. */
 function expand(children: EbNode[], ctx: RenderCtx): EbNode[] {
   const out: EbNode[] = [];
   for (const c of children) {
-    if (phoneOnly(c)) continue;
+    if (phoneOnly(c) || hasTestimonial(c)) continue;
     const u = unwrap(c);
     if (u._type === "template") {
       const t = ctx.templates[s(u.templateId) ?? ""];
@@ -726,6 +646,24 @@ function splitPair(a?: EbNode, b?: EbNode): boolean {
   if (!mediaOnly(m) || widgets(m).length !== 1) return false;
   const w = widgets(t);
   return w.length > 0 && w.every((x) => is(x, "heading", "textEditor", "button", "iconList", "divider", "nestedAccordion"));
+}
+
+/** A text section that is a run of short titled passages ("Who We Are": three headings, each
+ *  with its text): the passages as points, led by the section's own title when it has one. */
+function pointGroups(all: EbNode[]): { head: EbNode[]; groups: EbNode[][] } | null {
+  const gs: EbNode[][] = [];
+  for (const x of all) {
+    if (x._type === "divider") continue;
+    if (x._type === "heading" && !isPlaceholder(x.text)) gs.push([x]);
+    else if (gs.length) gs[gs.length - 1].push(x);
+    else return null; // text before the first heading
+  }
+  const hasText = (g: EbNode[]) => g.some((x) => is(x, "textEditor", "iconList"));
+  let head: EbNode[] = [];
+  if (gs.length >= 3 && (!hasText(gs[0]) || gs.slice(1).every((g) => levelOf(g[0]) > levelOf(gs[0][0])))) head = gs.shift()!;
+  if (gs.length < 2 || !gs.every((g) => hasText(g) && textLen(g) <= 900)) return null;
+  if (new Set(gs.map((g) => levelOf(g[0]))).size > 1) return null;
+  return { head, groups: gs };
 }
 
 /** The section's own title (leading headings and text) and the content under it. */
@@ -768,14 +706,16 @@ function describe(node: EbNode): Sec {
   const counters = w.filter((x) => x._type === "counter").length;
   const inner = items.length === 1 && isBox(items[0]) ? kids(descend(items[0])) : items;
   if (counters >= 2 && counters === w.length) kind = "stats";
-  else if (types.has("ekitTestimonial")) kind = "quotes";
   else if (!head.length && w.length && w.every((x) => x._type === "creativeButton")) kind = "chips";
   else if (w.length && w.every((x) => is(x, "nestedAccordion"))) kind = "faq";
   else if (types.has("imageCarousel") && w.length <= 2) kind = "logos";
   else if (inner.length === 2 && splitPair(inner[0], inner[1])) kind = "split";
   else if (all.every((x) => is(x, "heading", "textEditor", "button", "divider")) && items.filter(isBox).length < 2 && !items.some((x) => isBox(x) && cardsOf(x))) kind = all.some((x) => x._type === "button") && textLen(all) <= 420 && all.length <= 6 ? "cta" : "prose";
-  if (kind === "other" && panelCards(items)) kind = "journey";
-  else if (kind === "other" && flowCards(items)) kind = "flow";
+  if (kind === "other" && flowCards(items)) kind = "flow";
+  if (kind === "prose") {
+    const pg = pointGroups(all);
+    if (pg) return { key: node._key, kind: "points", head: pg.head, body: [], groups: pg.groups };
+  }
   if (kind === "cta" || kind === "prose") return { key: node._key, kind, head: all, body: [] };
   return { key: node._key, kind, head, body: items };
 }
@@ -794,7 +734,7 @@ function buildSections(children: EbNode[], ctx: RenderCtx): { hero: EbNode; part
     const bd = b ? describe(b) : undefined;
     const bk = bd?.kind;
     const own = !!bd?.head.some((h) => h._type === "heading") && bk !== "split";
-    if (b && !own && texty(a) && widgets(a).length <= 4 && (!texty(b) || bk === "other") && bk !== "stats" && bk !== "quotes" && bk !== "cta" && bk !== "prose") {
+    if (b && !own && texty(a) && widgets(a).length <= 4 && (!texty(b) || bk === "other") && bk !== "stats" && bk !== "cta" && bk !== "prose") {
       merged.push(box([a, b], `${a._key}-${b._key}`, { _merged: true }));
       i++;
     } else merged.push(a);
@@ -807,17 +747,39 @@ function buildSections(children: EbNode[], ctx: RenderCtx): { hero: EbNode; part
     if (d.kind === "split" && last?.kind === "split" && !d.head.length) (last.rows ??= [box(last.body, `${last.key}-r`)]).push(box(d.body, `${d.key}-r`));
     else secs.push(d);
   }
-  // the pinned sections (photo panels, flow) are for the home page; on every other page the same
-  // cards are flash cards
+  // the pinned flow is for the home page; on every other page the same cards are flash cards
   if (ctx.path !== "/")
     secs.forEach((sec) => {
-      if (sec.kind === "journey" || sec.kind === "flow") sec.kind = "other";
+      if (sec.kind === "flow") sec.kind = "other";
     });
   // only the page's closing section is a call-to-action band; elsewhere it is text with buttons
   secs.forEach((sec, i) => {
     if (sec.kind === "cta" && (i === 0 || i < secs.length - 1)) sec.kind = "prose";
   });
-  return { hero, parts, secs };
+  // short text sections with a small heading that follow each other are one section of points
+  // (side by side under a rule), led by the short titled section before them when there is one
+  const title = (sec: Sec) => sec.head.filter((x) => x._type === "heading" && !isPlaceholder(x.text));
+  const point = (sec: Sec) => sec.kind === "prose" && title(sec).length === 1 && levelOf(title(sec)[0]) >= 3 && textLen(sec.head) <= 900;
+  const intro = (sec?: Sec) => !!sec && sec.kind === "prose" && title(sec).length >= 1 && levelOf(title(sec)[0]) <= 2 && textLen(sec.head) <= 520 && !sec.head.some((x) => x._type === "button");
+  const grouped: Sec[] = [];
+  for (const sec of secs) {
+    const last = grouped[grouped.length - 1];
+    if (!point(sec)) grouped.push(sec);
+    else if (last?.kind === "points") last.groups!.push(sec.head);
+    else if (intro(last)) {
+      last.kind = "points";
+      last.groups = [sec.head];
+    } else grouped.push({ key: sec.key, kind: "points", head: [], body: [], groups: [sec.head] });
+  }
+  for (const sec of grouped)
+    if (sec.kind === "points" && sec.groups!.length === 1) {
+      // one point alone: plain text sections again
+      if (sec.head.length) grouped.splice(grouped.indexOf(sec) + 1, 0, { key: `${sec.key}-p`, kind: "prose", head: sec.groups![0], body: [] });
+      else sec.head = sec.groups![0];
+      sec.kind = "prose";
+      sec.groups = undefined;
+    }
+  return { hero, parts, secs: grouped };
 }
 
 export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) {
@@ -825,21 +787,15 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
   if (!built) return null;
   const { hero, parts, secs } = built;
   // exactly one h1 per page: the page's first h1, else its first heading (a post's title is its h1)
-  const all = [...widgets(hero), ...secs.flatMap((x) => [...x.head, ...x.body, ...(x.rows ?? [])].flatMap((n) => widgets(n)))];
+  const all = [...widgets(hero), ...secs.flatMap((x) => [...x.head, ...x.body, ...(x.rows ?? []), ...(x.groups ?? []).flat()].flatMap((n) => widgets(n)))];
   const heads = all.filter((w) => w._type === "heading" && !isPlaceholder(w.text));
   const h1 = all.some((w) => w._type === "postTitle") ? "" : (heads.find((w) => s(w.tag) === "h1") ?? heads[0])?._key;
-  // topic photos the page already shows (its first screen and its own pictures), so cards pick others
-  const usedPhotos = new Set<string>([heroPhoto(pageCtx)]);
-  JSON.stringify([hero, ...secs.flatMap((x) => [...x.head, ...x.body, ...(x.rows ?? [])])]).replace(/"src":"([^"]+)"/g, (m, src: string) => {
-    if (PHOTO_SWAP[src]) usedPhotos.add(PHOTO_SWAP[src]);
-    return m;
-  });
-  const ctx: RenderCtx = { ...pageCtx, h1, usedPhotos };
+  const ctx: RenderCtx = { ...pageCtx, h1 };
   // the label over section titles: the page's name
   const first = heads.find((w) => w._key === h1);
   const label = pageCtx.path === "/" ? "TTR Technology" : first && plain(first.text).length <= 34 ? plain(calm(s(first.text))) : slugTitle((pageCtx.path ?? "").split("/").filter(Boolean).pop() ?? "");
   // backgrounds: the two light tones alternate; a dark band starts the rhythm again
-  const dark = (k: Kind) => k === "stats" || k === "cta" || k === "journey" || k === "flow";
+  const dark = (k: Kind) => k === "stats" || k === "cta" || k === "flow";
   const tones: ("white" | "mist" | "dark")[] = [];
   for (const sec of secs) {
     const prev = tones[tones.length - 1] ?? "dark";
@@ -852,13 +808,6 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
       {secs.map((sec, i) => {
         if (sec.kind === "stats") return <StatsBand key={sec.key} sec={sec} ctx={ctx} label={label} />;
         if (sec.kind === "cta") return <CtaBand key={sec.key} sec={sec} ctx={ctx} />;
-        if (sec.kind === "journey") {
-          return (
-            <section key={sec.key} className="dark-section relative" data-section="journey">
-              <Journey data={panelCards(sec.body)!.map(cardData)} sticky label={label} head={sec.head} ctx={ctx} />
-            </section>
-          );
-        }
         if (sec.kind === "flow")
           return (
             <section key={sec.key} className="dark-section relative" data-section="flow">
@@ -867,7 +816,7 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
           );
         const tone = tones[i];
         const last = i === secs.length - 1;
-        const ends = last && [...sec.head, ...sec.body].flatMap((n) => widgets(n)).some((w) => w._type === "button");
+        const ends = last && [...sec.head, ...sec.body, ...(sec.groups ?? []).flat()].flatMap((n) => widgets(n)).some((w) => w._type === "button");
         return (
           <section
             key={sec.key}
@@ -876,12 +825,12 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
             data-tone={tone}
           >
             <div className={WRAP}>
-              {sec.kind === "quotes" ? (
-                <Quotes sec={sec} ctx={ctx} />
-              ) : sec.kind === "faq" ? (
+              {sec.kind === "faq" ? (
                 <Faq sec={sec} ctx={ctx} label={label} />
               ) : sec.kind === "split" ? (
                 <ZigZag sec={sec} ctx={ctx} />
+              ) : sec.kind === "points" ? (
+                <Points sec={sec} ctx={ctx} label={label} />
               ) : sec.kind === "prose" ? (
                 <ProseSection sec={sec} ctx={ctx} label={label} />
               ) : (
@@ -989,9 +938,9 @@ function Clamp({ id, lines, children }: { id: string; lines: number; children: R
 /** A section's title block, as on the reference: a label with a short line, the headline with
  *  its accent word, and the intro text in a column on the right (under the headline when there
  *  is no intro). */
-function SecHead({ nodes, ctx, label }: { nodes: EbNode[]; ctx: RenderCtx; sticky?: boolean; label?: string }) {
+function SecHead({ nodes, ctx, label, stack }: { nodes: EbNode[]; ctx: RenderCtx; label?: string; stack?: boolean }) {
   const { eyebrow, title, subs, texts, buttons, rest } = splitTitle(nodes);
-  const big = !!title && (levelOf(title) <= 2 || texts.length > 0);
+  const big = !!title && levelOf(title) <= 2;
   const lead = textLen(texts) <= 340;
   const eb = eyebrow ? <Title node={eyebrow} ctx={ctx} cls="v2-eyebrow" /> : label && big ? <p className="v2-eyebrow">{label}</p> : null;
   const heading = (
@@ -1028,7 +977,7 @@ function SecHead({ nodes, ctx, label }: { nodes: EbNode[]; ctx: RenderCtx; stick
       ) : null}
     </>
   );
-  if (texts.length && title)
+  if (texts.length && title && !stack)
     return (
       <div className="grid grid-cols-12 gap-x-6" data-reveal>
         <div className="col-span-12 md:col-span-6">{heading}</div>
@@ -1057,6 +1006,53 @@ function SecHead({ nodes, ctx, label }: { nodes: EbNode[]; ctx: RenderCtx; stick
     <div className="flex flex-col items-start" data-reveal>
       {heading}
       {texts.length || rest.length || buttons.length ? <div className="mt-6 flex w-full flex-col items-start gap-5">{body}</div> : null}
+    </div>
+  );
+}
+
+/** Several short titled texts as points side by side, each under a rule. */
+function Points({ sec, ctx, label }: { sec: Sec; ctx: RenderCtx; label?: string }) {
+  const groups = sec.groups ?? [];
+  const n = groups.length;
+  return (
+    <div className="flex flex-col gap-10 md:gap-12">
+      {sec.head.length ? <SecHead nodes={sec.head} ctx={ctx} label={label} /> : null}
+      <ul className={`grid w-full gap-x-10 gap-y-12 md:grid-cols-2 ${n === 2 || n === 4 ? "" : "lg:grid-cols-3"}`}>
+        {groups.map((g, i) => {
+          const head = g.find((x) => x._type === "heading" && !isPlaceholder(x.text));
+          const texts = g.filter((x) => x._type === "textEditor");
+          const buttons = g.filter((x) => x._type === "button");
+          const rest = g.filter((x) => x !== head && !is(x, "heading", "textEditor", "button", "divider"));
+          return (
+            <li key={head?._key ?? i} className="v2-rule-item" data-reveal>
+              {head ? <Title node={head} ctx={ctx} cls="display-s" /> : null}
+              {textLen(texts) > 420 ? (
+                <Clamp id={texts[0]._key} lines={7}>
+                  <div className="v2-prose">
+                    {texts.map((x) => (
+                      <Rich key={x._key} value={x.body as RichT} />
+                    ))}
+                  </div>
+                </Clamp>
+              ) : (
+                texts.map((x) => (
+                  <div key={x._key} className="v2-prose">
+                    <Rich value={x.body as RichT} />
+                  </div>
+                ))
+              )}
+              {rest.map((r) => (
+                <Widget key={r._key} node={r} ctx={ctx} />
+              ))}
+              {buttons.length ? (
+                <div className="mt-auto pt-4">
+                  <Buttons nodes={buttons} />
+                </div>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -1099,19 +1095,6 @@ function heroParts(node: EbNode): HeroParts {
   return { lead: split < 0 ? items : items.slice(0, split), rest: split < 0 ? [] : items.slice(split), media, generic: false };
 }
 
-/** A photo for the first screen of pages that have no picture of their own, by topic. */
-function heroPhoto(ctx: RenderCtx): string {
-  const p = ctx.path ?? "/";
-  if (p === "/") return PHOTOS.dcwoman;
-  if (/locations|managed-it-services\/[a-z-]+-[a-z]{2}\/|schaumburg/.test(p)) return PHOTOS.city;
-  if (/helpdesk|help-desk|contact|onsite/.test(p)) return PHOTOS.support;
-  if (/backup|recovery|noc|network-operations|cloud|infrastructure/.test(p)) return PHOTOS.dc;
-  if (/cyber|security|soc|mdr|xdr|edr|firewall|penetration|vulnerab|dark-web|phish|forensic|siem|sase|mfa|trust|compliance|filter/.test(p)) return PHOTOS.soc;
-  if (/consult|about|partner|industr|case-stud|career/.test(p)) return PHOTOS.board;
-  if (/blog|resources|whitepaper|datasheet|guide/.test(p)) return PHOTOS.analytics;
-  return PHOTOS.dcwoman;
-}
-
 const KNOWN = new Set<string>([...(pagesJson as unknown as { path: string }[]).map((p) => p.path), "/blog/", "/resources/"]);
 function crumbsOf(ctx: RenderCtx): { label: string; href?: string }[] {
   const p = ctx.path ?? "/";
@@ -1143,9 +1126,9 @@ function Crumbs({ ctx }: { ctx: RenderCtx }) {
 }
 
 /** The first screen: the page's own headline on navy, a photo fading in from the right. */
-/** The first screen, as on the reference: a full photo with the headline at the bottom left
- *  (the intro text at the bottom right) and white pill buttons; full height on the home page.
- *  Pages that are only a title, articles and listings get the light title band instead. */
+/** The first screen: a dark band with the headline on the left, the intro on the right and the
+ *  buttons under them (no picture). Pages that are only a title, articles, listings and pages
+ *  with a figure of their own get the light title band instead. */
 function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderCtx }) {
   const home = ctx.path === "/";
   if (parts.generic)
@@ -1181,14 +1164,16 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
   const isCrumbList = (x: EbNode) => x._type === "iconList" && /layout-inline/.test(x.cls ?? "");
   const short = !texts.length && !buttons.length && !certs.length && !others.some((x) => !is(x, "iconList", "postTitle"));
   const own = parts.media ? widgets(parts.media).find((w) => w._type === "image") : undefined;
-  const ownPhoto = own && isPhotoSrc(imgOf(own)?.src) ? imgOf(own) : undefined;
-  const ownArt = own && !ownPhoto ? own : undefined;
-  const photo: ImgT | undefined = ctx.postKind || (short && !home) || ownArt ? undefined : (ownPhoto ?? { src: heroPhoto(ctx), alt: "", width: 1600, height: 1067 });
-  const crumbs = others.some(isCrumbList) ? others.filter(isCrumbList).map((o) => <Widget key={o._key} node={o} ctx={ctx} hero />) : <Crumbs ctx={ctx} />;
+  const ownArt = own;
+  // pages that open with text: a dark band; a title alone, an article or a page with its own figure: a light one
+  const dark = !ctx.postKind && !(short && !home) && !ownArt;
+  const trail = crumbsOf(ctx);
+  const repeats = !!eyebrow && trail.length === 2 && plain(eyebrow.text).toLowerCase() === trail[1].label.toLowerCase();
+  const crumbs = others.some(isCrumbList) ? others.filter(isCrumbList).map((o) => <Widget key={o._key} node={o} ctx={ctx} hero />) : repeats ? null : <Crumbs ctx={ctx} />;
   const copy = (titleCls: string) => (
     <>
       {crumbs}
-      {eyebrow ? <Title node={eyebrow} ctx={ctx} cls="v2-eyebrow mt-6" /> : null}
+      {eyebrow ? <Title node={eyebrow} ctx={ctx} cls={`v2-eyebrow ${repeats ? "" : "mt-6"}`} /> : null}
       {title ? <Title node={title} ctx={ctx} cls={`${titleCls} mt-6`} strip accent /> : null}
       {subs.map((h) => (
         <Title key={h._key} node={h} ctx={ctx} cls="display-s mt-5 !font-medium" />
@@ -1220,13 +1205,16 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
         ))
       )}
     </div>
+  ) : home && ctx.lead ? (
+    // the home page has no intro of its own: the site's description (the footer's text)
+    <p className="lead col-span-12 max-w-[46ch] text-fg-muted lg:col-span-5 lg:col-start-8">{ctx.lead}</p>
   ) : null;
   const actions = buttons.length ? (
     <div className="mt-10" data-reveal>
       <Buttons nodes={buttons} phone={ctx.phone} />
     </div>
   ) : null;
-  if (!photo)
+  if (!dark)
     return (
       <section className="border-b border-line" data-section="hero" data-hero="light">
         <div className="container-x pb-12 pt-[calc(var(--header-h)+3rem)] md:pb-16 md:pt-[calc(var(--header-h)+5rem)]">
@@ -1257,28 +1245,16 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
     );
   return (
     <>
-      <section className={`dark-section relative flex flex-col justify-end overflow-hidden ${home ? "min-h-dvh" : "min-h-[80svh]"}`} data-section="hero" data-hero="photo">
-        <div className="v2-hero-img" aria-hidden="true">
-          <Img img={{ ...photo, alt: "", dw: 1600, dh: 1067, sizes: "100vw" }} swapKey={own?._key} priority />
-          <div className={`absolute inset-0 ${intro ? "bg-basalt/40" : "bg-basalt/15"}`} />
-        </div>
-        <div className="scrim-bottom absolute inset-0" aria-hidden="true" />
-        <div className="scrim-top absolute inset-x-0 top-0 h-48" aria-hidden="true" />
-        <div className="container-x relative pb-20 pt-[calc(var(--header-h)+4rem)] md:pb-28">
+      <section className="v2-hero-dark dark-section relative overflow-hidden" data-section="hero" data-hero="dark">
+        <div
+          className={`container-x relative ${home ? "pb-20 pt-[calc(var(--header-h)+5rem)] md:pb-28 md:pt-[calc(var(--header-h)+8rem)]" : "pb-16 pt-[calc(var(--header-h)+4rem)] md:pb-20 md:pt-[calc(var(--header-h)+6rem)]"}`}
+        >
           <div className="grid grid-cols-12 items-end gap-x-6 gap-y-8">
             <div className="v2-hero-copy col-span-12 flex flex-col items-start lg:col-span-7">{copy(home ? "display-l max-w-[15ch]" : "display-l max-w-[18ch]")}</div>
             {intro}
           </div>
           {actions}
         </div>
-        {home ? (
-          <a href="#v2-next" className="absolute bottom-[calc(2.5rem+var(--gutter))] right-[var(--gutter)] hidden items-center gap-3 text-white/70 md:flex">
-            <span className="eyebrow">Scroll</span>
-            <span className="v2-scrollhint" aria-hidden="true">
-              <span />
-            </span>
-          </a>
-        ) : null}
       </section>
       {certs.length ? (
         <section className="dark-section border-t border-white/10" data-section="certs">
@@ -1327,13 +1303,8 @@ function CtaBand({ sec, ctx }: { sec: Sec; ctx: RenderCtx }) {
   const buttons = sec.head.filter((x) => x._type === "button");
   const telNote = notes.find((h) => /^tel:/.test((h.link as Link | undefined)?.href ?? ""));
   const tel = telNote ? { href: (telNote.link as Link).href, label: plain(telNote.text) } : ctx.phone ? phoneParts(ctx.phone) : undefined;
-  const photo = heroPhoto(ctx) === PHOTOS.city ? PHOTOS.space : PHOTOS.city;
   return (
-    <section className="dark-section relative isolate overflow-hidden py-section" data-section="cta">
-      <div className="absolute inset-0 -z-20 [&_img]:h-full [&_img]:w-full [&_img]:object-cover" aria-hidden="true">
-        <Img img={{ ...photoImg(photo, 1600), sizes: "100vw" }} />
-      </div>
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-basalt/95 via-basalt/80 to-basalt/55" aria-hidden="true" />
+    <section className="v2-hero-dark dark-section relative overflow-hidden py-section" data-section="cta">
       <div className="container-x relative grid grid-cols-12 items-center gap-x-6 gap-y-12">
         <div className="col-span-12 lg:col-span-6" data-reveal>
           {label ? <Title node={label} ctx={ctx} cls="v2-eyebrow" /> : <p className="v2-eyebrow">Get in touch</p>}
@@ -1350,7 +1321,7 @@ function CtaBand({ sec, ctx }: { sec: Sec; ctx: RenderCtx }) {
           ))}
         </div>
         <div
-          className="col-span-12 rounded-[1.75rem] border border-white/15 bg-basalt/70 p-6 shadow-[0_40px_80px_-40px_rgba(0,0,0,.8)] backdrop-blur-md md:p-10 lg:col-span-5 lg:col-start-8"
+          className="col-span-12 rounded-xl border border-white/15 bg-white/[0.04] p-6 md:p-10 lg:col-span-5 lg:col-start-8"
           data-reveal
         >
           <p className="eyebrow text-accent-light">Talk to our team</p>
@@ -1387,17 +1358,11 @@ function CtaBand({ sec, ctx }: { sec: Sec; ctx: RenderCtx }) {
 
 /* ------------------------------------------------------------------ picture + text */
 
-function Media({ node, ratio = "4 / 3" }: { node: EbNode; ratio?: string }) {
+function Media({ node }: { node: EbNode }) {
   const img = imgOf(node);
   if (!img?.src) return null;
   const link = node.link as Link | undefined;
   const wrap = (el: ReactNode) => (link?.href ? <a {...aProps(link)}>{el}</a> : el);
-  if (isPhotoSrc(img.src))
-    return wrap(
-      <div className="v2-media v2-photo" style={{ aspectRatio: ratio }}>
-        <Img img={{ ...img, dw: 800, dh: 600, sizes: "(max-width: 1024px) 100vw, 600px" }} swapKey={node._key} />
-      </div>,
-    );
   return (
     <figure className={`v2-figure m-0 ${(img.width ?? 0) > 1.8 * (img.height ?? 1) ? "v2-figure-wide" : ""}`}>
       {wrap(<Img img={{ ...img, sizes: "(max-width: 1280px) 100vw, 1180px" }} />)}
@@ -1473,71 +1438,16 @@ function Accordion({ nodes, ctx }: { nodes: EbNode[]; ctx: RenderCtx }) {
 function Faq({ sec, ctx, label }: { sec: Sec; ctx: RenderCtx; label?: string }) {
   const accs = sec.body.flatMap((n) => widgets(n));
   return (
-    <div className="flex flex-col gap-10 md:gap-12">
-      {sec.head.length ? <SecHead nodes={sec.head} ctx={ctx} label={label} /> : null}
-      <div className="w-full max-w-[52rem]" data-reveal>
-        <Accordion nodes={accs} ctx={ctx} />
-      </div>
-    </div>
-  );
-}
-
-type Testimonial = { _key: string; image?: ImgT; name: string; designation: string; quote: string; stars: number };
-
-function Quotes({ sec, ctx }: { sec: Sec; ctx: RenderCtx }) {
-  const w = [...sec.head, ...sec.body].flatMap((n) => widgets(n));
-  const items = w.filter((x) => x._type === "ekitTestimonial").flatMap((x) => ((x.items as Testimonial[]) ?? []).filter((t) => !isPlaceholder(t.quote)));
-  const heads = w.filter((x) => x._type === "heading" && !isPlaceholder(x.text));
-  const avg = items.length ? items.reduce((a, t) => a + (t.stars || 5), 0) / items.length : 0;
-  return (
-    <div data-v2-carousel>
-      <div className="flex flex-wrap items-end justify-between gap-6" data-reveal>
-        <div>
-          <p className="v2-eyebrow">Client reviews</p>
-          {heads.map((h) => (
-            <Title key={h._key} node={h} ctx={ctx} cls="display-l mt-6" accent />
-          ))}
-          {items.length ? (
-            <p className="small mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-fg-muted">
-              <span className="font-display text-xl font-semibold text-charcoal">{avg.toFixed(1)}</span>
-              <span className="v2-stars" aria-hidden="true">
-                ★★★★★
-              </span>
-              <span>average from {items.length} client reviews</span>
-            </p>
-          ) : null}
-        </div>
-        {items.length > 1 ? (
-          <div className="flex gap-2">
-            <button type="button" className="v2-nav-btn" aria-label="Previous reviews" data-v2-prev>
-              <Arrow className="rotate-180" />
-            </button>
-            <button type="button" className="v2-nav-btn" aria-label="Next reviews" data-v2-next>
-              <Arrow />
-            </button>
+    <div className="grid grid-cols-12 gap-x-6 gap-y-10">
+      {sec.head.length ? (
+        <div className="col-span-12 lg:col-span-5">
+          <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+            <SecHead nodes={sec.head} ctx={ctx} label={label} stack />
           </div>
-        ) : null}
-      </div>
-      <div className="v2-scroller mt-12" tabIndex={0} role="region" aria-label="Client reviews" data-v2-track data-reveal>
-        {items.map((t) => (
-          <figure key={t._key} className="v2-quote">
-            <div className="v2-stars" role="img" aria-label={`${t.stars || 5} out of 5 stars`}>
-              {"★".repeat(t.stars || 5)}
-            </div>
-            <blockquote>“{t.quote}”</blockquote>
-            <figcaption className="mt-auto flex items-center gap-3">
-              {t.image?.src ? (
-                <span className="h-11 w-11 flex-none overflow-hidden rounded-full [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
-                  <Img img={{ ...t.image, sizes: "44px" }} />
-                </span>
-              ) : null}
-              <span className="min-w-0">
-                <span className="eyebrow block leading-snug">{t.name}</span>
-                <span className="small mt-1 block text-fg-muted">{t.designation}</span>
-              </span>
-            </figcaption>
-          </figure>
-        ))}
+        </div>
+      ) : null}
+      <div className={`col-span-12 ${sec.head.length ? "lg:col-span-7" : "lg:col-span-8 lg:col-start-3"}`} data-reveal>
+        <Accordion nodes={accs} ctx={ctx} />
       </div>
     </div>
   );
@@ -1818,7 +1728,7 @@ function Columns({ nodes, ctx }: { nodes: EbNode[]; ctx: RenderCtx }) {
   return (
     <div className={`grid gap-x-12 gap-y-10 ${cols} ${n === 2 ? "xl:gap-x-20" : ""}`}>
       {nodes.map((c) => (
-        <div key={c._key} className="v2-sub v2-flow flex min-w-0 flex-col gap-5" data-reveal>
+        <div key={c._key} className={`v2-sub v2-flow flex min-w-0 flex-col gap-5 ${n >= 3 ? "v2-sub-s v2-rule-top" : ""}`} data-reveal>
           <Stack nodes={kids(c)} ctx={ctx} />
         </div>
       ))}
@@ -1947,7 +1857,7 @@ function ImageW({ node }: { node: EbNode }) {
   }
   return (
     <div className="w-full" data-reveal>
-      <Media node={node} ratio="21 / 9" />
+      <Media node={node} />
     </div>
   );
 }
@@ -2011,7 +1921,7 @@ function Widget({ node, ctx, hero }: { node: EbNode; ctx: RenderCtx; hero?: bool
       return <CardGrid cards={[node]} ctx={ctx} />;
     case "counter":
       return (
-        <div className="dark-section rounded-[1.25rem] p-8">
+        <div className="dark-section rounded-xl p-8">
           <Stats cards={[node]} />
         </div>
       );
@@ -2026,7 +1936,7 @@ function Widget({ node, ctx, hero }: { node: EbNode; ctx: RenderCtx; hero?: bool
     case "mediaCarousel":
       return null; // phone-only duplicate of the testimonials on the live site
     case "ekitTestimonial":
-      return <Quotes sec={{ key: node._key, kind: "quotes", head: [], body: [node] }} ctx={ctx} />;
+      return null; // testimonials are left out of the redesign
     case "template": {
       const t = ctx.templates[s(node.templateId) ?? ""];
       return t ? <Stack nodes={t.children} ctx={ctx} roomy /> : null;

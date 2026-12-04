@@ -148,8 +148,6 @@ export type RenderCtx = {
   phone?: string;
   /** Redesign: the site's own description, shown under the home page headline. */
   lead?: string;
-  /** Redesign: the topic photos already used on this page (so cards don't repeat one). */
-  usedPhotos?: Set<string>;
   /** The page's own address (/blog/ for /blog/2/), to mark its menu item as current. */
   path?: string;
 };
