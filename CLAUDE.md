@@ -8,3 +8,4 @@ Static Next.js 16 export + Sanity (`/cms`) rebuild of https://ttrtechnology.com 
 - Before every push: `npm run lint`, `npm run typecheck`, `npm run build`.
 - Local builds: this container's environment may set `NEXT_PUBLIC_SANITY_PROJECT_ID` to a project that holds another website's content. Build with `NEXT_PUBLIC_SANITY_PROJECT_ID=` (empty) unless it is the TTR Technology project.
 - Old URLs and headers: `public/.htaccess` (copied into `out/` by the build).
+- Staging (Vercel) shows two versions of the redesign: `/` and the cleaner one under `/clean/` (`scripts/build-staging.mjs`, `CLEAN` in `lib/design.ts`). Check both after changing `components/v2/`.

@@ -4,6 +4,7 @@ import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { Arrow, Phone, phoneParts } from "./ui";
 import { navModel } from "./model";
+import { CLEAN } from "@/lib/design";
 import { BRAND_LINE, TAGLINE } from "@/lib/data/site";
 
 /* The redesign's page frame: skip link, glass header, page, footer. */
@@ -23,14 +24,14 @@ export function V2Frame({
   const { cta } = navModel(templates);
   const tel = phoneParts(settings.phone);
   return (
-    <div className="v2 min-h-screen font-sans text-body antialiased">
+    <div className={`v2 min-h-screen font-sans text-body antialiased${CLEAN ? " v2-clean" : ""}`}>
       <a className="v2-skip" href="#content">
         Skip to content
       </a>
       <Header templates={templates} phone={settings.phone} path={path} />
       {children}
       <Footer templates={templates} settings={settings} icons={icons} path={path} />
-      {path === cta.href ? null : (
+      {path === cta.href || CLEAN ? null : (
         <a href={cta.href} className="v2-btn v2-btn-accent v2-btn-sm v2-float">
           {cta.label}
         </a>

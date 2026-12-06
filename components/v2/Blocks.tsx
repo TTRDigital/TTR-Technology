@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
-import type { EbDoc, EbNode, Img as ImgT, Link, RenderCtx, Rich as RichT } from "@/lib/types";
+import type { EbDoc, EbNode, Img as ImgT, Link, RenderCtx, Rich as RichT, TextBlock } from "@/lib/types";
 import { Img } from "@/components/eb/Img";
 import { Icon, type IconValue } from "@/components/eb/Icon";
 import { Rich, richText } from "@/components/eb/Rich";
@@ -15,6 +15,7 @@ import pagesJson from "@/lib/data/pages.json";
 import { absoluteUrl } from "@/lib/site";
 import { BRAND_LINE, TAGLINE } from "@/lib/data/site";
 import { HIDDEN_IMAGES, ICON_FLAT, ICON_IMAGES } from "@/lib/v2-visuals";
+import { CLEAN } from "@/lib/design";
 import { PostsV2 } from "./Posts";
 import { Arrow, Phone, phoneParts } from "./ui";
 import { LineIcon, TitleIcon, iconFor } from "./icons";
@@ -369,6 +370,8 @@ function statOf(d: CardD): { num: string; unit?: string } | null {
 
 function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
   if (cards.every((c) => c._type === "creativeButton")) return <Chips cards={cards} ctx={ctx} />;
+  // the cleaner version shows no figures
+  if (CLEAN && cards.every((c) => c._type === "counter")) return null;
   if (cards.every((c) => c._type === "counter"))
     return (
       <div className="dark-section rounded-xl p-8 lg:p-12">
@@ -398,6 +401,8 @@ function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
     );
   // linked services: service cards (icon, title, text, link)
   if (n >= 2 && data.every((d) => d.link?.href)) return <Services data={data} />;
+  // the cleaner version: a folded list (the titles show, each opens to its text)
+  if (CLEAN) return <CardFold data={data} open={n <= 5} />;
   // everything else: flash cards (the title on the front, the details on the back)
   return <Flash data={data} />;
 }
@@ -414,7 +419,13 @@ function Services({ data }: { data: CardD[] }) {
           <li key={d.key} className="v2-svc group" style={span(sp[i])} data-reveal>
             <LineIcon name={iconFor(plain(d.title), "shieldCheck")} className="v2-svc-icon" />
             <CardTitle d={d} cls="display-s" />
-            <CardBody d={d} clamp />
+            {CLEAN && d.rich?.length ? (
+              <div className="v2-prose v2-prose-sm">
+                <Rich value={briefRich(d.rich, 130)[0].slice(0, 1)} />
+              </div>
+            ) : (
+              <CardBody d={d} clamp />
+            )}
             <CardMore d={d} />
           </li>
         ))}
@@ -795,7 +806,7 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
   const first = heads.find((w) => w._key === h1);
   const label = pageCtx.path === "/" ? "TTR Technology" : first && plain(first.text).length <= 34 ? plain(calm(s(first.text))) : slugTitle((pageCtx.path ?? "").split("/").filter(Boolean).pop() ?? "");
   // backgrounds: the two light tones alternate; a dark band starts the rhythm again
-  const dark = (k: Kind) => k === "stats" || k === "cta" || k === "flow";
+  const dark = (k: Kind) => (CLEAN ? k === "cta" : k === "stats" || k === "cta" || k === "flow");
   const tones: ("white" | "mist" | "dark")[] = [];
   for (const sec of secs) {
     const prev = tones[tones.length - 1] ?? "dark";
@@ -806,6 +817,17 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
       <Hero sec={hero} parts={parts} ctx={ctx} />
       <span id="v2-next" />
       {secs.map((sec, i) => {
+        // the cleaner version: no figures strip; the points that quote figures become a folded list
+        if (CLEAN && sec.kind === "stats") return null;
+        if (CLEAN && sec.kind === "flow")
+          return (
+            <section key={sec.key} className={`py-section ${tones[i] === "mist" ? "bg-bone-deep" : ""}`} data-section="points" data-tone={tones[i]}>
+              <div className={`${WRAP} flex flex-col gap-10 md:gap-12`}>
+                {sec.head.length ? <SecHead nodes={sec.head} ctx={ctx} label={label} /> : null}
+                <CardFold data={flowCards(sec.body)!.map(cardData)} />
+              </div>
+            </section>
+          );
         if (sec.kind === "stats") return <StatsBand key={sec.key} sec={sec} ctx={ctx} label={label} />;
         if (sec.kind === "cta") return <CtaBand key={sec.key} sec={sec} ctx={ctx} />;
         if (sec.kind === "flow")
@@ -833,6 +855,18 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
                 <Points sec={sec} ctx={ctx} label={label} />
               ) : sec.kind === "prose" ? (
                 <ProseSection sec={sec} ctx={ctx} label={label} />
+              ) : CLEAN && sideBody(sec) ? (
+                // the cleaner version: the title on the left, its folded list or checklist on the right
+                <div className="grid grid-cols-12 gap-x-6 gap-y-10">
+                  <div className="col-span-12 lg:col-span-5">
+                    <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+                      <SecHead nodes={sec.head} ctx={ctx} label={label} stack />
+                    </div>
+                  </div>
+                  <div className="col-span-12 lg:col-span-7">
+                    <Stack nodes={sec.body} ctx={{ ...ctx, narrow: true }} roomy />
+                  </div>
+                </div>
               ) : (
                 <div className="flex flex-col gap-10 md:gap-12">
                   {sec.head.length ? <SecHead nodes={sec.head} ctx={ctx} label={label} /> : null}
@@ -935,6 +969,144 @@ function Clamp({ id, lines, children }: { id: string; lines: number; children: R
   );
 }
 
+/* ---------- the cleaner version (lib/design.ts, CLEAN): short text and folded lists ---------- */
+
+/** Rich text as a short summary and the rest: the opening sentences of the first paragraph (up to
+ *  about `max` characters, cut only where a sentence ends) and everything after them. Nothing is
+ *  rewritten: the words are the page's own. */
+function briefRich(value: RichT, max = 230): [RichT, RichT] {
+  const total = richText(value).length;
+  if (total <= max + 110) return [value, []];
+  const first = value[0] as TextBlock | undefined;
+  if (!first || first._type !== "block" || first.listItem || !/^(normal|p)?$/.test(first.style ?? "")) return splitRich(value, max);
+  const text = (first.children ?? []).map((c) => c.text ?? "").join("");
+  const ends: number[] = [];
+  for (const m of text.matchAll(/[.!?]["”’)]?(?=\s+["“(]?[A-Z0-9]|\s*$)/g)) {
+    // not after an abbreviation or an initial ("U.S.", "e.g.", "Inc.")
+    if (/(?:\b[A-Za-z]|\b(?:e\.g|i\.e|vs|etc|Inc|Ltd|Co|Dr|Mr|Ms|No))$/.test(text.slice(0, m.index))) continue;
+    ends.push(m.index + m[0].length);
+  }
+  const cut = [...ends].reverse().find((e) => e <= max) ?? ends[0];
+  if (!cut || cut >= text.trimEnd().length) return value.length > 1 ? [[first], value.slice(1)] : [value, []];
+  const head: TextBlock["children"] = [];
+  const tail: TextBlock["children"] = [];
+  let at = 0;
+  for (const c of first.children ?? []) {
+    const t = c.text ?? "";
+    if (at + t.length <= cut) head.push(c);
+    else if (at >= cut) tail.push(c);
+    else {
+      head.push({ ...c, _key: `${c._key}a`, text: t.slice(0, cut - at) });
+      tail.push({ ...c, _key: `${c._key}b`, text: t.slice(cut - at) });
+    }
+    at += t.length;
+  }
+  if (tail.length) tail[0] = { ...tail[0], text: tail[0].text.replace(/^\s+/, "") };
+  return [[{ ...first, _key: `${first._key}-a`, children: head }], [{ ...first, _key: `${first._key}-b`, children: tail }, ...value.slice(1)]];
+}
+
+/** Text shown as its summary, with "Read more" opening the rest (a checkbox and its label, so it
+ *  works without the script; all the text stays in the page). */
+function Brief({ id, value, cls = "v2-prose", max }: { id: string; value: RichT; cls?: string; max?: number }) {
+  const [head, tail] = briefRich(value, max);
+  if (!tail.length)
+    return (
+      <div className={cls}>
+        <Rich value={value} />
+      </div>
+    );
+  return (
+    <div className="v2-brief w-full">
+      <input type="checkbox" id={`brief-${id}`} className="v2-brief-toggle sr-only" aria-label="Show the full text" />
+      <div className={cls}>
+        <Rich value={head} />
+      </div>
+      <div className={`v2-brief-rest ${cls.replace(/\blead\b/, "")}`}>
+        <Rich value={tail} />
+      </div>
+      <label htmlFor={`brief-${id}`} className="v2-more v2-brief-label">
+        <span className="v2-brief-more">Read more</span>
+        <span className="v2-brief-less">Show less</span>
+      </label>
+    </div>
+  );
+}
+const bodies = (texts: EbNode[]): RichT => texts.flatMap((t) => (t.body as RichT) ?? []);
+
+const PlusIcon = () => (
+  <span className="v2-plus" aria-hidden="true">
+    <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none">
+      <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  </span>
+);
+type FoldItem = { key: string; title: ReactNode; body?: ReactNode };
+/** Titled points as a folded list: the titles show, each opens to its text. More than five run in
+ *  two columns (two separate lists, so opening one never moves the other). */
+function FoldList({ items, open }: { items: FoldItem[]; open?: boolean }) {
+  const two = items.length > 5;
+  const half = Math.ceil(items.length / 2);
+  const cols = two ? [items.slice(0, half), items.slice(half)] : [items];
+  return (
+    <div className={`v2-fold w-full ${two ? "grid gap-x-14 md:grid-cols-2" : ""}`} data-reveal>
+      {cols.map((col, c) => (
+        <div key={c}>
+          {col.map((it, i) =>
+            it.body ? (
+              <details key={it.key} className="v2-acc" open={open && c === 0 && i === 0}>
+                <summary>
+                  <span className="flex-1">{it.title}</span>
+                  <PlusIcon />
+                </summary>
+                <div className="v2-acc-body flex flex-col items-start gap-4">{it.body}</div>
+              </details>
+            ) : (
+              <div key={it.key} className="v2-acc v2-acc-static">
+                <p>{it.title}</p>
+              </div>
+            ),
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+function CardFold({ data, open }: { data: CardD[]; open?: boolean }) {
+  return (
+    <FoldList
+      open={open}
+      items={data.map((d) => ({
+        key: d.key,
+        title: <span dangerouslySetInnerHTML={html(calm(d.title))} />,
+        body:
+          d.chars > 0 || d.link?.href ? (
+            <>
+              <CardBody d={d} />
+              {d.link?.href ? (
+                <a {...aProps(d.link)} className="v2-more">
+                  {d.cta || "Learn more"}
+                  <Arrow />
+                </a>
+              ) : null}
+            </>
+          ) : undefined,
+      }))}
+    />
+  );
+}
+
+/** A section whose body reads well in a narrow column beside its title: up to five points that
+ *  fold, or checklists. */
+function sideBody(sec: Sec): boolean {
+  if (!sec.head.some((x) => x._type === "heading" && !isPlaceholder(x.text)) || !sec.body.length) return false;
+  const w = sec.body.flatMap((n) => widgets(n));
+  if (w.length && w.every((x) => x._type === "iconList" && !/layout-inline/.test(x.cls ?? "") && !((x.items as ListItem[]) ?? []).every((it) => it.link?.href))) return true;
+  const cards = cardsOf(box(sec.body, `${sec.key}-side`));
+  if (!cards || cards.length > 5 || cards.some((c) => c._type === "counter" || c._type === "creativeButton")) return false;
+  const data = cards.map(cardData);
+  return !data.some((d) => imgKind(d.image) === "cover") && !(data.length >= 2 && data.every((d) => d.link?.href));
+}
+
 /** A section's title block, as on the reference: a label with a short line, the headline with
  *  its accent word, and the intro text in a column on the right (under the headline when there
  *  is no intro). */
@@ -942,6 +1114,35 @@ function SecHead({ nodes, ctx, label, stack }: { nodes: EbNode[]; ctx: RenderCtx
   const { eyebrow, title, subs, texts, buttons, rest } = splitTitle(nodes);
   const big = !!title && levelOf(title) <= 2;
   const lead = textLen(texts) <= 340;
+  // the cleaner version: the title with a short rule, then the summary of its text
+  if (CLEAN)
+    return (
+      <div className="v2-chead flex w-full flex-col items-start" data-reveal>
+        {eyebrow ? <Title node={eyebrow} ctx={ctx} cls="v2-eyebrow" /> : null}
+        {title ? <Title node={title} ctx={ctx} cls={`${big ? "display-m max-w-[24ch]" : "display-s"} ${eyebrow ? "mt-5" : ""}`} accent={big} /> : null}
+        {title && big ? <span className="v2-title-rule" aria-hidden="true" /> : null}
+        {subs.map((h) => (
+          <Title key={h._key} node={h} ctx={ctx} cls="display-s mt-4 !font-medium text-fg-muted" />
+        ))}
+        {texts.length ? (
+          <div className={`w-full max-w-[64ch] ${title ? "mt-6" : ""}`}>
+            <Brief id={texts[0]._key} value={bodies(texts)} cls="v2-prose" />
+          </div>
+        ) : null}
+        {rest.length ? (
+          <div className="mt-6 flex w-full flex-col items-start gap-5">
+            {rest.map((r) => (
+              <Widget key={r._key} node={r} ctx={ctx} />
+            ))}
+          </div>
+        ) : null}
+        {buttons.length ? (
+          <div className="mt-7">
+            <Buttons nodes={buttons} />
+          </div>
+        ) : null}
+      </div>
+    );
   const eb = eyebrow ? <Title node={eyebrow} ctx={ctx} cls="v2-eyebrow" /> : label && big ? <p className="v2-eyebrow">{label}</p> : null;
   const heading = (
     <>
@@ -1014,6 +1215,32 @@ function SecHead({ nodes, ctx, label, stack }: { nodes: EbNode[]; ctx: RenderCtx
 function Points({ sec, ctx, label }: { sec: Sec; ctx: RenderCtx; label?: string }) {
   const groups = sec.groups ?? [];
   const n = groups.length;
+  // the cleaner version: the titles as a folded list beside the section's title
+  if (CLEAN) {
+    const items: FoldItem[] = groups.map((g, i) => {
+      const head = g.find((x) => x._type === "heading" && !isPlaceholder(x.text));
+      const more = g.filter((x) => x !== head && x._type !== "divider");
+      return {
+        key: head?._key ?? String(i),
+        title: head ? <span dangerouslySetInnerHTML={html(calm(s(head.text)))} /> : null,
+        body: more.length ? <Stack nodes={more} ctx={ctx} /> : undefined,
+      };
+    });
+    return (
+      <div className="grid grid-cols-12 gap-x-6 gap-y-10">
+        {sec.head.length ? (
+          <div className="col-span-12 lg:col-span-5">
+            <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+              <SecHead nodes={sec.head} ctx={ctx} label={label} stack />
+            </div>
+          </div>
+        ) : null}
+        <div className={`col-span-12 ${sec.head.length ? "lg:col-span-7" : ""}`}>
+          <FoldList items={items} open />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-10 md:gap-12">
       {sec.head.length ? <SecHead nodes={sec.head} ctx={ctx} label={label} /> : null}
@@ -1230,6 +1457,104 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
       <Buttons nodes={buttons} phone={ctx.phone} />
     </div>
   ) : null;
+  // the cleaner version (as the two sites named on Dec 6): the banner alone with the headline, and
+  // the page's opening text as a short summary under it
+  if (CLEAN && dark) {
+    const media = ctx.heroVideo ? (
+      <>
+        {/* eslint-disable-next-line @next/next/no-img-element -- one small still under the video */}
+        <img src={VIDEO_STILL} alt="" fetchPriority="high" decoding="async" />
+        <div className="v2-hero-video">
+          <video className="elementor-background-video-hosted" data-src={ctx.heroVideo} autoPlay muted playsInline loop preload="none" role="presentation" />
+        </div>
+      </>
+    ) : (
+      // eslint-disable-next-line @next/next/no-img-element -- the resized copies the build already makes for this background
+      <img
+        src={`${bannerOf(ctx)}-1200.webp`}
+        srcSet={`${bannerOf(ctx)}-828.webp 828w, ${bannerOf(ctx)}-1200.webp 1200w, ${bannerOf(ctx)}-1920.webp 1920w`}
+        sizes="(max-width: 1440px) 100vw, 1360px"
+        alt=""
+        fetchPriority="high"
+        decoding="async"
+      />
+    );
+    const summary = texts.length ? (
+      <Brief id={texts[0]._key} value={bodies(texts)} cls="v2-prose lead" max={210} />
+    ) : home && ctx.lead ? (
+      <p className="lead">{ctx.lead}</p>
+    ) : null;
+    const cta = buttons.length ? (
+      <div className="mt-8">
+        <Buttons nodes={buttons} />
+      </div>
+    ) : null;
+    const extras = others.filter((o) => !isCrumbList(o));
+    if (home)
+      return (
+        <>
+          <section className="v2-chero dark-section relative overflow-hidden" data-section="hero" data-hero="light">
+            <div className="v2-hero-bg v2-hero-bg-clean" aria-hidden="true">
+              {media}
+            </div>
+            <div className="v2-chero-in container-x relative flex flex-col justify-end">
+              <div className="v2-hero-copy flex flex-col items-start">
+                {title ? <Title node={title} ctx={ctx} cls="v2-chero-title" strip accent /> : null}
+                <span className="v2-title-rule" aria-hidden="true" />
+              </div>
+            </div>
+          </section>
+          <section className="border-b border-line py-section" data-section="intro">
+            <div className="container-x flex flex-col items-center text-center" data-reveal>
+              <p className="v2-eyebrow v2-eyebrow-center">{eyebrow ? plain(calm(s(eyebrow.text))) : "TTR Technology"}</p>
+              {summary ? <div className="mt-8 max-w-[58ch] text-fg [&_.v2-brief-label]:mx-auto">{summary}</div> : null}
+              {cta}
+              {certs.length ? (
+                <div className="v2-certs mt-14 justify-center">
+                  {certs.flatMap((c) => widgets(c)).map((w) => (
+                    <Img key={w._key} img={imgOf(w)} />
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </section>
+        </>
+      );
+    return (
+      <section className="border-b border-line" data-section="hero" data-hero="light">
+        <div className="container-x grid grid-cols-12 items-center gap-x-6 gap-y-10 pb-12 pt-[calc(var(--header-h)+2.5rem)] md:pb-20 md:pt-[calc(var(--header-h)+4rem)]">
+          <div className="v2-hero-copy col-span-12 flex flex-col items-start lg:col-span-6">
+            {crumbs}
+            {eyebrow ? <Title node={eyebrow} ctx={ctx} cls={`v2-eyebrow ${repeats ? "" : "mt-6"}`} /> : null}
+            {title ? <Title node={title} ctx={ctx} cls="display-l mt-6 max-w-[20ch]" strip accent /> : null}
+            <span className="v2-title-rule" aria-hidden="true" />
+            {subs.map((h) => (
+              <Title key={h._key} node={h} ctx={ctx} cls="display-s mt-5 !font-medium" />
+            ))}
+            {summary ? <div className="mt-7 w-full max-w-[56ch] text-fg-muted">{summary}</div> : null}
+            {extras.map((o) => (
+              <div key={o._key} className="mt-6 w-full">
+                <Widget node={o} ctx={ctx} hero />
+              </div>
+            ))}
+            {cta}
+            {certs.length ? (
+              <div className="v2-certs mt-10">
+                {certs.flatMap((c) => widgets(c)).map((w) => (
+                  <Img key={w._key} img={imgOf(w)} />
+                ))}
+              </div>
+            ) : null}
+          </div>
+          <div className="col-span-12 lg:col-span-6 lg:pl-6">
+            <figure className="v2-banner-card" aria-hidden="true">
+              {media}
+            </figure>
+          </div>
+        </div>
+      </section>
+    );
+  }
   if (!dark)
     return (
       <section className="border-b border-line" data-section="hero" data-hero="light">
@@ -1341,6 +1666,38 @@ function CtaBand({ sec, ctx }: { sec: Sec; ctx: RenderCtx }) {
   const buttons = sec.head.filter((x) => x._type === "button");
   const telNote = notes.find((h) => /^tel:/.test((h.link as Link | undefined)?.href ?? ""));
   const tel = telNote ? { href: (telNote.link as Link).href, label: plain(telNote.text) } : ctx.phone ? phoneParts(ctx.phone) : undefined;
+  // the cleaner version: one dark rounded panel with the headline, a line of text and the buttons
+  if (CLEAN)
+    return (
+      <section className="py-section" data-section="cta">
+        <div className="container-x">
+          <div className="v2-cpanel v2-hero-dark dark-section grid grid-cols-12 items-end gap-x-6 gap-y-10" data-reveal>
+            <div className="col-span-12 lg:col-span-7">
+              {title ? <Title node={title} ctx={ctx} cls="display-m max-w-[20ch]" accent /> : null}
+              {texts.length ? (
+                <div className="mt-5 max-w-[48ch]">
+                  <Brief id={texts[0]._key} value={bodies(texts)} cls="v2-prose" max={170} />
+                </div>
+              ) : null}
+            </div>
+            <div className="col-span-12 flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end">
+              {buttons.map((b) => (
+                <a key={b._key} {...aProps(b.link as Link | undefined)} className="v2-btn v2-btn-primary">
+                  {s(b.text)}
+                  <Arrow />
+                </a>
+              ))}
+              {tel ? (
+                <a href={tel.href} className="v2-btn v2-btn-ghost">
+                  <Phone />
+                  {tel.label}
+                </a>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
   return (
     <section className="v2-hero-dark dark-section relative overflow-hidden py-section" data-section="cta">
       <div className="container-x relative grid grid-cols-12 items-center gap-x-6 gap-y-12">
@@ -1734,6 +2091,22 @@ function Columns({ nodes, ctx }: { nodes: EbNode[]; ctx: RenderCtx }) {
         </div>
       );
   }
+  // the cleaner version: titled lists and titled texts fold (the titles show, each opens)
+  if (CLEAN && !ctx.postKind && ws.every((x) => x.filter((y) => y._type === "heading" && !isPlaceholder(y.text)).length === 1 && x.length > 1 && x.every((y) => is(y, "heading", "iconList", "textEditor", "divider", "button")))) {
+    return (
+      <FoldList
+        open
+        items={nodes.map((c, i) => {
+          const head = ws[i].find((y) => y._type === "heading" && !isPlaceholder(y.text))!;
+          return {
+            key: c._key,
+            title: <span dangerouslySetInnerHTML={html(calm(s(head.text)))} />,
+            body: <Stack nodes={ws[i].filter((y) => y !== head && y._type !== "divider")} ctx={{ ...ctx, narrow: true }} />,
+          };
+        })}
+      />
+    );
+  }
   // titled lists side by side: panels
   if (n <= 3 && ws.every((x) => x.some((y) => y._type === "iconList") && x.every((y) => is(y, "heading", "iconList", "textEditor", "divider"))))
     return (
@@ -1861,10 +2234,8 @@ function ListW({ items, ctx, cols, inline }: { items: ListItem[]; ctx: RenderCtx
     );
   const short = !items.some((it) => plain(it.text).length > 110);
   const tight = items.length >= 6 && !items.some((it) => plain(it.text).length > 44);
-  const auto = cols ?? (items.length >= 6 && short ? 2 : 1);
-  return (
-    <ul className={`v2-list w-full ${auto >= 3 ? "v2-list-2 v2-list-3" : auto === 2 ? "v2-list-2" : ""} ${tight ? "v2-list-tight" : ""}`}>
-      {items.map((it) => (
+  const auto = ctx.narrow ? 1 : (cols ?? (items.length >= 6 && short ? 2 : 1));
+  const row = (it: ListItem) => (
         <li key={it._key}>
           <svg viewBox="0 0 20 20" className="v2-check" aria-hidden="true">
             <path d="m5 10.5 3.2 3.2L15 6.5" />
@@ -1877,9 +2248,24 @@ function ListW({ items, ctx, cols, inline }: { items: ListItem[]; ctx: RenderCtx
             label(it)
           )}
         </li>
-      ))}
-    </ul>
   );
+  const listCls = `v2-list w-full ${auto >= 3 ? "v2-list-2 v2-list-3" : auto === 2 ? "v2-list-2" : ""} ${tight ? "v2-list-tight" : ""}`;
+  // the cleaner version: a long checklist shows its first lines, "Show all" opens the rest
+  const keep = auto >= 2 ? 6 : 5;
+  if (CLEAN && !ctx.postKind && items.length > keep + 2)
+    return (
+      <div className="w-full">
+        <ul className={listCls}>{items.slice(0, keep).map(row)}</ul>
+        <details className="v2-showall">
+          <summary className="v2-more">
+            <span className="v2-clamp-more">Show all {items.length}</span>
+            <span className="v2-clamp-less">Show less</span>
+          </summary>
+          <ul className={`${listCls} mt-3`}>{items.slice(keep).map(row)}</ul>
+        </details>
+      </div>
+    );
+  return <ul className={listCls}>{items.map(row)}</ul>;
 }
 
 type Slide = { _key: string; image: ImgT; link?: Link };
@@ -1907,6 +2293,13 @@ function Widget({ node, ctx, hero }: { node: EbNode; ctx: RenderCtx; hero?: bool
     case "textEditor": {
       // long text runs in two columns where there is room, so it never leaves half the width empty;
       // very long text shows its opening and keeps the rest behind "Read more"
+      // the cleaner version: the summary, the rest behind "Read more" (articles keep their text)
+      if (CLEAN && !ctx.postKind && textLen([node]) > 420)
+        return (
+          <div className="w-full max-w-[46rem]">
+            <Brief id={node._key} value={node.body as RichT} max={300} />
+          </div>
+        );
       const [open, more] = textLen([node]) > 700 ? splitRich(node.body as RichT, 450) : [node.body as RichT, [] as RichT];
       return textLen([node]) > 420 ? (
         <div className="@container w-full">

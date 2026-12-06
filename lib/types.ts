@@ -149,6 +149,8 @@ export type RenderCtx = {
   /** Redesign: the site's own description, shown under the home page headline. */
   lead?: string;
   /** Redesign: the live page's own banner background (base path of its resized copies). */
+  /** (cleaner version) the content sits in a narrow column: lists run in one column */
+  narrow?: boolean;
   heroBg?: string;
   /** the first screen's own background video on the current site (the home page) */
   heroVideo?: string;

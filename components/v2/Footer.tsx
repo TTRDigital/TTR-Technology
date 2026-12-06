@@ -1,4 +1,5 @@
 import { Img } from "@/components/eb/Img";
+import { CLEAN } from "@/lib/design";
 import { Rich } from "@/components/eb/Rich";
 import type {
   Img as ImgT,
@@ -86,7 +87,7 @@ export function Footer({
               {cta.label}
               <Arrow />
             </a>
-            {f.hasReviews ? (
+            {f.hasReviews && !CLEAN ? (
               <p className="small mt-8 flex items-center gap-3 text-[#f1f5fa]/80">
                 <span className="stat !text-[1.75rem] text-white">5.0</span>
                 <span>

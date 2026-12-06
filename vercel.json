@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "npm run build",
+  "buildCommand": "node scripts/build-staging.mjs",
   "outputDirectory": "out",
   "trailingSlash": true,
   "headers": [

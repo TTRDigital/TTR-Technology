@@ -2109,3 +2109,226 @@
   padding: 0.7rem 1.7rem !important;
   color: #fff !important;
 }
+
+/* ==================================================================================
+   The cleaner version (.v2-clean; lib/design.ts CLEAN; staging: /clean/). Client, Dec 6 2026:
+   "much cleaner ... a lot of information, a lot of numbers ... easier to read, make the content
+   shorter". It follows the two sites named that day: the banner alone with the headline, a short
+   intro, titles with a short rule, lists folded so only their titles show, pill buttons, soft
+   rounded panels, more room. The first version's rules above still apply; these adjust them.
+   ================================================================================== */
+@layer components {
+  .v2-clean {
+    --section-y: clamp(4.5rem, 3rem + 6.5vw, 9rem);
+  }
+  .v2-clean .v2-btn,
+  .v2-clean .v2-btn-box,
+  .v2-clean .v2-mbar a {
+    border-radius: 999px;
+  }
+  .v2-clean :is(.display-xl, .display-l, .display-m, .display-s, .v2-h1, .v2-h2, .v2-h3, .v2-h4) {
+    font-weight: 500;
+  }
+  .v2-clean .v2-prose {
+    line-height: 1.75;
+  }
+  .v2-title-rule {
+    display: block;
+    flex: none;
+    width: 3.5rem;
+    height: 1px;
+    margin-top: 1.5rem;
+    background: var(--color-accent);
+  }
+  .v2-eyebrow-center {
+    justify-content: center;
+  }
+  .v2-eyebrow-center::after {
+    content: "";
+    flex: none;
+    width: 2rem;
+    height: 1px;
+    background: currentColor;
+  }
+
+  /* the summary and "Read more" */
+  .v2-brief-rest {
+    display: none;
+    margin-top: 1em;
+  }
+  .v2-brief-toggle:checked ~ .v2-brief-rest {
+    display: block;
+  }
+  .v2-brief-label {
+    display: inline-flex;
+    margin-top: 1rem;
+    cursor: pointer;
+  }
+  .v2-brief-less,
+  .v2-brief-toggle:checked ~ .v2-brief-label .v2-brief-more {
+    display: none;
+  }
+  .v2-brief-toggle:checked ~ .v2-brief-label .v2-brief-less {
+    display: inline;
+  }
+  .v2-brief-toggle:focus-visible ~ .v2-brief-label {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* folded lists and FAQs: rows under a hairline, no boxes */
+  .v2-clean .v2-acc {
+    border: 0;
+    border-bottom: 1px solid var(--color-travertine);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .v2-clean .v2-acc + .v2-acc {
+    margin-top: 0;
+  }
+  .v2-clean .v2-acc:first-child {
+    border-top: 1px solid var(--color-travertine);
+  }
+  .v2-clean .v2-acc summary,
+  .v2-clean .v2-acc-static p {
+    padding: 1.4rem 0;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+    color: var(--color-charcoal);
+  }
+  .v2-clean .v2-acc-body {
+    padding: 0 3rem 1.75rem 0;
+  }
+  .v2-clean .v2-plus {
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--color-travertine-deep);
+    border-radius: 999px;
+    color: var(--color-charcoal);
+    transition:
+      transform 0.5s var(--ease-out-expo),
+      background-color 0.3s ease,
+      color 0.3s ease;
+  }
+  .v2-clean .v2-acc[open] .v2-plus {
+    border-color: var(--color-basalt);
+    background: var(--color-basalt);
+    color: #fff;
+  }
+  @media (max-width: 767px) {
+    .v2-fold > div + div > .v2-acc:first-child {
+      border-top: 0;
+    }
+  }
+
+  /* first screen: the banner alone with the headline (home), a rounded banner panel (other pages) */
+  .v2-chero {
+    margin-top: var(--header-h);
+  }
+  .v2-chero-in {
+    min-height: calc(100svh - var(--header-h));
+    padding-top: 5rem;
+    padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .v2-hero-bg.v2-hero-bg-clean::after {
+    background: linear-gradient(0deg, rgb(10 26 51 / 0.82) 0%, rgb(10 26 51 / 0.3) 42%, rgb(10 26 51 / 0) 70%);
+  }
+  .v2-chero .v2-title-rule {
+    background: rgb(255 255 255 / 0.65);
+  }
+  .v2-chero .v2-hero-copy {
+    text-shadow: 0 1px 24px rgb(10 26 51 / 0.55);
+  }
+  .v2-banner-card {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 3 / 1;
+    border-radius: 1.25rem;
+    background: var(--color-basalt);
+    box-shadow: 0 34px 60px -44px rgb(10 26 51 / 0.6);
+  }
+  .v2-banner-card img,
+  .v2-banner-card video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+  }
+  @media (max-width: 767px) {
+    .v2-banner-card {
+      aspect-ratio: 16 / 10;
+      border-radius: 1rem;
+    }
+    .v2-banner-card img {
+      object-position: 74% center;
+    }
+    .v2-chero-in {
+      min-height: calc(86svh - var(--header-h));
+    }
+  }
+
+  .v2-chero-title {
+    max-width: 18ch;
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 1.4rem + 4.2vw, 5.25rem);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .v2-chero-title em {
+    font-style: normal;
+    color: var(--color-accent-light);
+  }
+  @media (min-width: 1024px) {
+    .v2-banner-card {
+      aspect-ratio: 5 / 4;
+    }
+  }
+  .v2-showall {
+    margin-top: 1rem;
+  }
+  .v2-showall > summary {
+    display: inline-flex;
+    cursor: pointer;
+    list-style: none;
+  }
+  .v2-showall > summary::-webkit-details-marker {
+    display: none;
+  }
+  .v2-showall[open] {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-top: 0;
+  }
+  .v2-showall[open] > summary .v2-clamp-more {
+    display: none;
+  }
+  .v2-showall[open] > summary .v2-clamp-less {
+    display: inline;
+  }
+
+  /* the closing panel */
+  .v2-cpanel {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    padding: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  /* softer cards and figures; a service card shows two lines of text */
+  .v2-clean :is(.v2-svc, .v2-card, .v2-figure, .v2-panel) {
+    border-radius: 1.25rem;
+  }
+  .v2-clean .v2-svc .line-clamp-4 {
+    -webkit-line-clamp: 2;
+  }
+}

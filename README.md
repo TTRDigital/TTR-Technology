@@ -32,6 +32,16 @@ Services (V1.1, existing pages only): **Managed IT**: Managed IT Services → `/
 
 Vercel builds a preview of this branch: https://ttr-technology.vercel.app/ (`vercel.json`: the same `npm run build` and `out/` folder as the live site, served as plain files). Any build on Vercel (or with `STAGING=1`) is a preview: every page says noindex (and `vercel.json` sends `X-Robots-Tag: noindex`), robots.txt closes the site and the Google tags are off. `.htaccess` does not apply there (`vercel.json` repeats its page redirects, keep the two in step; unknown URLs show the "Page not found" page), and the forms are real (submissions reach the CRMs and GHL). The live site is built for SiteGround by GitHub Actions.
 
+**Two versions on staging.** `vercel.json` builds with `node scripts/build-staging.mjs`: the site is built twice and merged, the first version of the redesign at `/` and the cleaner second version under `/clean/` (same pages, same content source; page links inside `/clean/` stay inside it). The second version is `CLEAN` in `lib/design.ts` (`DESIGN_VARIANT=clean`), rendered by the same `components/v2/` with these differences (client, Dec 6 2026: "much cleaner ... a lot of information, a lot of numbers ... easier to read, make the content shorter"; it follows the two sites named that day):
+
+- First screen: the home page shows the banner video alone with the headline, then one short centred intro with the button and the certifications; other pages show the title, a summary and the button beside TTR's banner in a rounded panel.
+- Shorter text: a section's text shows its opening sentences (`briefRich`/`Brief` in `Blocks.tsx`: cut only where a sentence ends, nothing rewritten) with "Read more" for the rest; all the text stays in the page.
+- Folded lists (`FoldList`): groups of titled points (the first version's flash cards, points, titled panels and the "flow") show their titles only, each opens to its text; a list of up to five sits beside its section title. Checklists longer than about seven lines show the first ones and "Show all".
+- No figures: the counters strip and counter cards are not shown.
+- Look: titles with a short rule, pill buttons, softer rounded cards, more room between sections, a closing rounded navy panel instead of the full band; no floating button, no review score in the footer.
+
+To build one version locally: `DESIGN=v2 npm run build` (first) or `DESIGN=v2 DESIGN_VARIANT=clean npm run build` (cleaner); both: `DESIGN=v2 node scripts/build-staging.mjs`.
+
 **New design (staging only).** Staging builds show the redesign: `app/globals-v2.css` (Tailwind v4 and the design system) and `components/v2/` (header with Services dropdowns and the full-screen menu, footer, `icons.tsx`, and `Blocks.tsx`, which lays out every page from the same CMS content). The switch is `lib/design.ts`: on for Vercel / `STAGING=1` / `DESIGN=v2`, off for the live build (`DESIGN=v1` forces it off). The live site keeps the current design until the redesign is approved.
 
 Client direction so far: Nov 30 2026 "the current site looks like a cartoon"; Dec 3 flash cards, navigation fixed at the top, cleaner content, both calls to action on phones; Dec 4 "remove stock photos and testimonials ... more of an enterprise look ... simple and clear". Dec 4 (agency): the first screen keeps a banner picture, TTR's own.
