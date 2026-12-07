@@ -151,6 +151,10 @@ export type RenderCtx = {
   /** Redesign: the live page's own banner background (base path of its resized copies). */
   /** (cleaner version) the content sits in a narrow column: lists run in one column */
   narrow?: boolean;
+  /** (cleaner version) how this section's titled points are drawn (`pickLook` in Blocks.tsx) */
+  look?: "tiles" | "cards" | "rows" | "tabs" | "fold";
+  /** (cleaner version) how this section's checklist is drawn: tiles, or light on the navy panel */
+  list?: "tiles" | "panel";
   /** the first screen's own background video on the current site (the home page) */
   heroVideo?: string;
   /** The page's own address (/blog/ for /blog/2/), to mark its menu item as current. */

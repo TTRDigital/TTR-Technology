@@ -2464,7 +2464,288 @@
     }
   }
 
-  /* the closing panel */
+  /* ---- titled points without drop-downs (client, Dec 8 2026: "a lot of drop-down ... a little bit
+     too plain"): icon cards, numbered rows and a tab panel (Items, pickLook in Blocks.tsx) */
+  .v2-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.7rem;
+    height: 100%;
+    border: 1px solid var(--color-travertine);
+    border-radius: 1.25rem;
+    background: #fff;
+    padding: 1.75rem;
+    transition:
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  .v2-tile:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+    box-shadow: 0 22px 40px -32px rgb(10 26 51 / 0.45);
+  }
+  .v2-tile-wide {
+    padding: clamp(1.75rem, 3vw, 2.25rem);
+  }
+  .v2-tile-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 0.5rem;
+    border-radius: 0.9rem;
+    background: color-mix(in srgb, var(--color-accent) 11%, #fff);
+    color: var(--color-accent-ink);
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .v2-tile-mark svg {
+    width: 1.45rem;
+    height: 1.45rem;
+    stroke-width: 1.5;
+  }
+  .v2-tile-title,
+  .v2-row-title {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--color-charcoal);
+  }
+  .v2-tile :is(p, .v2-prose),
+  .v2-row :is(p, .v2-prose) {
+    font-size: var(--text-small);
+    line-height: 1.65;
+    color: var(--fg-muted);
+  }
+  .v2-tile .v2-more,
+  .v2-row .v2-more {
+    margin-top: 0.25rem;
+  }
+  .v2-tile .v2-clamp-label {
+    margin-top: 0.75rem;
+  }
+
+  .v2-row {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    gap: 1.25rem;
+    border-bottom: 1px solid var(--color-travertine);
+    padding: 1.6rem 0;
+  }
+  .v2-row:first-child {
+    border-top: 1px solid var(--color-travertine);
+  }
+  .v2-row-num {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--color-accent);
+  }
+
+  /* the tab panel: radio buttons and their labels, so it works without the script */
+  .v2-tabs {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .v2-tabs-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .v2-tab {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    border: 1px solid var(--color-travertine-deep);
+    border-radius: 999px;
+    background: #fff;
+    padding: 0.6rem 1.05rem;
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--color-charcoal);
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      color 0.25s ease;
+  }
+  .v2-tab > svg {
+    display: none;
+    flex: none;
+  }
+  .v2-tab-num {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--color-accent-ink);
+  }
+  .v2-tabs-panels {
+    display: grid;
+    border-radius: 1.5rem;
+    background: var(--color-bone-deep);
+    padding: clamp(1.75rem, 4vw, 3rem);
+  }
+  [data-tone="mist"] .v2-tabs-panels {
+    border: 1px solid var(--color-travertine);
+    background: #fff;
+  }
+  /* (the panels share one cell, so the panel is as tall as its longest text and nothing jumps) */
+  .v2-tab-panel {
+    display: flex;
+    grid-area: 1 / 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .v2-tab-radio:nth-of-type(1):checked ~ .v2-tabs-panels > :nth-child(1),
+  .v2-tab-radio:nth-of-type(2):checked ~ .v2-tabs-panels > :nth-child(2),
+  .v2-tab-radio:nth-of-type(3):checked ~ .v2-tabs-panels > :nth-child(3),
+  .v2-tab-radio:nth-of-type(4):checked ~ .v2-tabs-panels > :nth-child(4),
+  .v2-tab-radio:nth-of-type(5):checked ~ .v2-tabs-panels > :nth-child(5),
+  .v2-tab-radio:nth-of-type(6):checked ~ .v2-tabs-panels > :nth-child(6),
+  .v2-tab-radio:nth-of-type(7):checked ~ .v2-tabs-panels > :nth-child(7) {
+    visibility: visible;
+    opacity: 1;
+  }
+  .v2-tab-radio:nth-of-type(1):checked ~ .v2-tabs-nav > :nth-child(1),
+  .v2-tab-radio:nth-of-type(2):checked ~ .v2-tabs-nav > :nth-child(2),
+  .v2-tab-radio:nth-of-type(3):checked ~ .v2-tabs-nav > :nth-child(3),
+  .v2-tab-radio:nth-of-type(4):checked ~ .v2-tabs-nav > :nth-child(4),
+  .v2-tab-radio:nth-of-type(5):checked ~ .v2-tabs-nav > :nth-child(5),
+  .v2-tab-radio:nth-of-type(6):checked ~ .v2-tabs-nav > :nth-child(6),
+  .v2-tab-radio:nth-of-type(7):checked ~ .v2-tabs-nav > :nth-child(7) {
+    border-color: var(--color-basalt);
+    background: var(--color-basalt);
+    color: #fff;
+  }
+  .v2-tab-radio:nth-of-type(1):checked ~ .v2-tabs-nav > :nth-child(1) .v2-tab-num,
+  .v2-tab-radio:nth-of-type(2):checked ~ .v2-tabs-nav > :nth-child(2) .v2-tab-num,
+  .v2-tab-radio:nth-of-type(3):checked ~ .v2-tabs-nav > :nth-child(3) .v2-tab-num,
+  .v2-tab-radio:nth-of-type(4):checked ~ .v2-tabs-nav > :nth-child(4) .v2-tab-num,
+  .v2-tab-radio:nth-of-type(5):checked ~ .v2-tabs-nav > :nth-child(5) .v2-tab-num,
+  .v2-tab-radio:nth-of-type(6):checked ~ .v2-tabs-nav > :nth-child(6) .v2-tab-num,
+  .v2-tab-radio:nth-of-type(7):checked ~ .v2-tabs-nav > :nth-child(7) .v2-tab-num {
+    color: var(--color-accent-light);
+  }
+  .v2-tab-radio:nth-of-type(1):focus-visible ~ .v2-tabs-nav > :nth-child(1),
+  .v2-tab-radio:nth-of-type(2):focus-visible ~ .v2-tabs-nav > :nth-child(2),
+  .v2-tab-radio:nth-of-type(3):focus-visible ~ .v2-tabs-nav > :nth-child(3),
+  .v2-tab-radio:nth-of-type(4):focus-visible ~ .v2-tabs-nav > :nth-child(4),
+  .v2-tab-radio:nth-of-type(5):focus-visible ~ .v2-tabs-nav > :nth-child(5),
+  .v2-tab-radio:nth-of-type(6):focus-visible ~ .v2-tabs-nav > :nth-child(6),
+  .v2-tab-radio:nth-of-type(7):focus-visible ~ .v2-tabs-nav > :nth-child(7) {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 2px;
+  }
+  @media (min-width: 1024px) {
+    .v2-tabs {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      align-items: start;
+      gap: 2.5rem;
+    }
+    .v2-tabs-nav {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 0.375rem;
+    }
+    .v2-tab {
+      border-color: transparent;
+      border-radius: 0.9rem;
+      background: transparent;
+      padding: 1rem 1.15rem;
+      font-size: 1.0625rem;
+    }
+    .v2-tab:hover {
+      background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+    }
+    .v2-tab-radio:nth-of-type(1):checked ~ .v2-tabs-nav > :nth-child(1) > svg,
+  .v2-tab-radio:nth-of-type(2):checked ~ .v2-tabs-nav > :nth-child(2) > svg,
+  .v2-tab-radio:nth-of-type(3):checked ~ .v2-tabs-nav > :nth-child(3) > svg,
+  .v2-tab-radio:nth-of-type(4):checked ~ .v2-tabs-nav > :nth-child(4) > svg,
+  .v2-tab-radio:nth-of-type(5):checked ~ .v2-tabs-nav > :nth-child(5) > svg,
+  .v2-tab-radio:nth-of-type(6):checked ~ .v2-tabs-nav > :nth-child(6) > svg,
+  .v2-tab-radio:nth-of-type(7):checked ~ .v2-tabs-nav > :nth-child(7) > svg {
+      display: block;
+    }
+  }
+
+  /* (the same tiles for the bullets of a text) */
+  .v2-prose.v2-prose-ticks > ul {
+    display: grid;
+    gap: 0.625rem;
+  }
+  @media (min-width: 640px) {
+    .v2-prose.v2-prose-ticks-2 > ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .v2-prose.v2-prose-ticks > ul > li {
+    margin-top: 0;
+    border: 1px solid var(--color-travertine);
+    border-radius: 0.9rem;
+    background: #fff;
+    padding: 0.9rem 1rem 0.9rem 3.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .v2-prose.v2-prose-ticks > ul > li::before {
+    top: 0.85rem;
+    left: 1rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--color-accent) 13%, #fff);
+    background-size: 0.95rem;
+  }
+
+  /* titled lists side by side: a quiet title in each panel */
+  .v2-clean .v2-panel :is(.v2-h1, .v2-h2, .v2-h3) {
+    font-size: 1.375rem !important;
+    line-height: 1.25 !important;
+    letter-spacing: -0.02em !important;
+  }
+
+  /* a checklist as tiles */
+  .v2-ticks {
+    display: grid;
+    gap: 0.625rem;
+  }
+  .v2-ticks li {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+    border: 1px solid var(--color-travertine);
+    border-radius: 0.9rem;
+    background: #fff;
+    padding: 0.9rem 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--fg);
+  }
+  .v2-ticks .v2-check {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: -0.05rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-accent) 13%, #fff);
+    padding: 0.28rem;
+  }
+
+  /* the closing panel (also a checklist on navy) */
   .v2-cpanel {
     position: relative;
     overflow: hidden;
