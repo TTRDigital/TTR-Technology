@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "node scripts/build-staging.mjs",
+  "buildCommand": "DESIGN_VARIANT=clean npm run build || DESIGN_VARIANT=clean npm run build",
   "outputDirectory": "out",
   "trailingSlash": true,
   "headers": [
