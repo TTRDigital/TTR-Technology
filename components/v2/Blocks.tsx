@@ -401,8 +401,11 @@ function CardGrid({ cards, ctx }: { cards: EbNode[]; ctx: RenderCtx }) {
     );
   // linked services: service cards (icon, title, text, link)
   if (n >= 2 && data.every((d) => d.link?.href)) return <Services data={data} />;
-  // the cleaner version: a folded list (the titles show, each opens to its text)
-  if (CLEAN) return <CardFold data={data} open={n <= 5} />;
+  // the cleaner version: icon cards, numbered rows or a tab panel (see pickLook)
+  if (CLEAN) {
+    const items = cardItems(data);
+    return <Items items={items} look={ctx.look ?? pickLook(items)} narrow={ctx.narrow} />;
+  }
   // everything else: flash cards (the title on the front, the details on the back)
   return <Flash data={data} />;
 }
@@ -812,6 +815,21 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
     const prev = tones[tones.length - 1] ?? "dark";
     tones.push(dark(sec.kind) ? "dark" : sec.kind === "chips" && prev !== "dark" ? prev : prev === "white" ? "mist" : "white");
   }
+  // the cleaner version: how each section's points and checklists are drawn, varied down the page
+  const looks: (Look | undefined)[] = [];
+  const lists: RenderCtx["list"][] = [];
+  if (CLEAN) {
+    let prev: Look | undefined;
+    let nth = 0;
+    secs.forEach((sec, i) => {
+      const stats = sec.kind === "points" ? (sec.groups ?? []).map((g) => ({ chars: textLen(g.slice(1)) })) : sec.kind === "flow" ? flowCards(sec.body)!.map(cardData) : sec.kind === "faq" ? accPoints(sec)?.map((it) => ({ chars: textLen(it.content ?? []) })) : sec.kind === "other" && !listGroups(sec) ? sectionCards(sec) : null;
+      if (stats?.length) looks[i] = prev = pickLook(stats, prev);
+      else if ((sec.kind === "other" && checklistSec(sec)) || (sec.kind === "prose" && bulletGroups(sec)?.length === 1)) {
+        const k = nth++ % 3;
+        lists[i] = k === 0 ? "tiles" : k === 1 && secs[i + 1] && secs[i + 1].kind !== "cta" ? "panel" : undefined;
+      }
+    });
+  }
   return (
     <>
       <Hero sec={hero} parts={parts} ctx={ctx} />
@@ -822,9 +840,8 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
         if (CLEAN && sec.kind === "flow")
           return (
             <section key={sec.key} className={`py-section ${tones[i] === "mist" ? "bg-bone-deep" : ""}`} data-section="points" data-tone={tones[i]}>
-              <div className={`${WRAP} flex flex-col gap-10 md:gap-12`}>
-                {sec.head.length ? <SecHead nodes={sec.head} ctx={ctx} label={label} /> : null}
-                <CardFold data={flowCards(sec.body)!.map(cardData)} />
+              <div className={WRAP}>
+                <ItemSection head={sec.head} items={cardItems(flowCards(sec.body)!.map(cardData))} look={looks[i]!} ctx={ctx} label={label} />
               </div>
             </section>
           );
@@ -847,24 +864,40 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
             data-tone={tone}
           >
             <div className={WRAP}>
-              {sec.kind === "faq" ? (
+              {sec.kind === "faq" && CLEAN && looks[i] ? (
+                <ItemSection head={sec.head} items={accItems(accPoints(sec)!, ctx)} look={looks[i]!} ctx={ctx} label={label} />
+              ) : sec.kind === "faq" ? (
                 <Faq sec={sec} ctx={ctx} label={label} />
               ) : sec.kind === "split" ? (
                 <ZigZag sec={sec} ctx={ctx} />
               ) : sec.kind === "points" ? (
-                <Points sec={sec} ctx={ctx} label={label} />
+                <Points sec={sec} ctx={{ ...ctx, look: looks[i] }} label={label} />
+              ) : CLEAN && (sec.kind === "other" || sec.kind === "prose") && listGroups(sec) ? (
+                // the cleaner version: titled checklists side by side, each in its panel
+                <div className={`grid gap-6 ${listGroups(sec)!.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}>
+                  {listGroups(sec)!.map((g) => (
+                    <div key={g.head._key} className="v2-panel flex flex-col gap-6" data-reveal>
+                      <Title node={g.head} ctx={ctx} cls="v2-h3" />
+                      <Stack nodes={g.rest} ctx={{ ...ctx, narrow: true }} />
+                    </div>
+                  ))}
+                </div>
               ) : sec.kind === "prose" ? (
-                <ProseSection sec={sec} ctx={ctx} label={label} />
-              ) : CLEAN && sideBody(sec) ? (
-                // the cleaner version: the title on the left, its folded list or checklist on the right
-                <div className="grid grid-cols-12 gap-x-6 gap-y-10">
+                <ProseSection sec={sec} ctx={{ ...ctx, list: lists[i] }} label={label} />
+              ) : CLEAN && looks[i] ? (
+                // the cleaner version: the section's cards as icon cards, numbered rows or a tab panel
+                <ItemSection head={sec.head} items={cardItems(sectionCards(sec)!)} look={looks[i]!} ctx={ctx} label={label} />
+              ) : CLEAN && checklistSec(sec) ? (
+                // the cleaner version: the title on the left, its checklist on the right (plain, as
+                // tiles, or light on a navy panel)
+                <div className={`grid grid-cols-12 gap-x-6 gap-y-10 ${lists[i] === "panel" ? "v2-cpanel v2-hero-dark dark-section" : ""}`} data-reveal={lists[i] === "panel" ? "" : undefined}>
                   <div className="col-span-12 lg:col-span-5">
-                    <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+                    <div className={lists[i] === "panel" ? "" : "lg:sticky lg:top-[calc(var(--header-h)+2rem)]"}>
                       <SecHead nodes={sec.head} ctx={ctx} label={label} stack />
                     </div>
                   </div>
                   <div className="col-span-12 lg:col-span-7">
-                    <Stack nodes={sec.body} ctx={{ ...ctx, narrow: true }} roomy />
+                    <Stack nodes={sec.body} ctx={{ ...ctx, narrow: true, list: lists[i] }} roomy />
                   </div>
                 </div>
               ) : (
@@ -1071,28 +1104,181 @@ function FoldList({ items, open }: { items: FoldItem[]; open?: boolean }) {
     </div>
   );
 }
-function CardFold({ data, open }: { data: CardD[]; open?: boolean }) {
+type Look = NonNullable<RenderCtx["look"]>;
+type Item = { key: string; title?: string; body?: ReactNode; more?: ReactNode; chars: number };
+const FAMILY: Record<Look, string> = { tiles: "grid", cards: "grid", rows: "rows", tabs: "tabs", fold: "fold" };
+/** How a group of titled points is drawn in the cleaner version. Short points: icon cards or
+ *  numbered rows. Longer ones: a tab panel (the titles on the left, one text at a time) or cards
+ *  that show their first lines. Only a very long group folds. A section never repeats the kind
+ *  of layout of the group before it (`prev`), so a page does not read as one list of drop-downs
+ *  (client, Dec 8 2026). */
+function pickLook(items: { chars: number }[], prev?: Look): Look {
+  const n = items.length;
+  const max = Math.max(0, ...items.map((i) => i.chars));
+  const options: Look[] = max <= 280 ? (n > 8 ? ["tiles"] : ["tiles", "rows"]) : n >= 2 && n <= 7 ? ["tabs", "cards"] : n > 12 ? ["fold"] : ["cards"];
+  return options.find((o) => !prev || FAMILY[o] !== FAMILY[prev]) ?? options[0];
+}
+const cardItems = (data: CardD[]): Item[] =>
+  data.map((d) => ({
+    key: d.key,
+    title: d.title,
+    chars: d.chars,
+    body: d.chars > 0 ? <CardBody d={d} /> : undefined,
+    more: d.link?.href ? (
+      <a {...aProps(d.link)} className="v2-more">
+        {d.cta || "Learn more"}
+        <Arrow />
+      </a>
+    ) : undefined,
+  }));
+
+function Items({ items, look, narrow }: { items: Item[]; look: Look; narrow?: boolean }) {
+  const n = items.length;
+  const title = (it: Item) => <span dangerouslySetInnerHTML={html(calm(it.title))} />;
+  // every point's own icon when each title names one, else the points are numbered
+  const names = items.map((it) => iconFor(plain(it.title), "check"));
+  const icons = names.every((x) => x !== "check") && new Set(names).size > 1;
+  const mark = (i: number) => <span className="v2-tile-mark">{icons ? <LineIcon name={names[i]} /> : pad(i + 1)}</span>;
+  if (look === "tabs" && narrow) look = "cards";
+  if (look === "fold")
+    return <FoldList items={items.map((it) => ({ key: it.key, title: title(it), body: it.body || it.more ? <>{it.body}{it.more}</> : undefined }))} />;
+  if (look === "tabs") {
+    const group = `tabs-${items[0].key}`;
+    return (
+      <div className="v2-tabs w-full" data-reveal>
+        {items.map((it, i) => (
+          <input key={it.key} type="radio" name={group} id={`tab-${it.key}`} className="v2-tab-radio sr-only" defaultChecked={i === 0} aria-label={plain(it.title)} />
+        ))}
+        <div className="v2-tabs-nav">
+          {items.map((it, i) => (
+            <label key={it.key} htmlFor={`tab-${it.key}`} className="v2-tab">
+              <span className="v2-tab-num">{pad(i + 1)}</span>
+              <span className="flex-1">{title(it)}</span>
+              <Arrow />
+            </label>
+          ))}
+        </div>
+        <div className="v2-tabs-panels">
+          {items.map((it, i) => (
+            <div key={it.key} className="v2-tab-panel">
+              {mark(i)}
+              <h3 className="display-s">{title(it)}</h3>
+              {it.body}
+              {it.more}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  if (look === "rows")
+    return (
+      <ol className="v2-rows w-full">
+        {items.map((it, i) => (
+          <li key={it.key} className="v2-row" data-reveal>
+            <span className="v2-row-num">{pad(i + 1)}</span>
+            <div className="flex min-w-0 flex-col items-start gap-3">
+              <h3 className="v2-row-title">{title(it)}</h3>
+              {it.body}
+              {it.more}
+            </div>
+          </li>
+        ))}
+      </ol>
+    );
+  const wide = look === "cards";
+  const max = Math.max(0, ...items.map((it) => it.chars));
+  const cols = narrow ? (n > 1 && max <= 200 ? "sm:grid-cols-2" : "") : n === 3 ? "md:grid-cols-3" : wide || n === 2 || (n === 4 && max > 120) ? "md:grid-cols-2" : n === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-3";
   return (
-    <FoldList
-      open={open}
-      items={data.map((d) => ({
-        key: d.key,
-        title: <span dangerouslySetInnerHTML={html(calm(d.title))} />,
-        body:
-          d.chars > 0 || d.link?.href ? (
-            <>
-              <CardBody d={d} />
-              {d.link?.href ? (
-                <a {...aProps(d.link)} className="v2-more">
-                  {d.cta || "Learn more"}
-                  <Arrow />
-                </a>
-              ) : null}
-            </>
-          ) : undefined,
-      }))}
-    />
+    <ul className={`v2-tiles grid w-full gap-5 ${cols}`}>
+      {items.map((it, i) => (
+        <li key={it.key} className={`v2-tile ${wide ? "v2-tile-wide" : ""}`} data-reveal>
+          {mark(i)}
+          <h3 className="v2-tile-title">{title(it)}</h3>
+          {it.body ? (
+            wide && it.chars > 240 ? (
+              <Clamp id={it.key} lines={4}>
+                {it.body}
+              </Clamp>
+            ) : (
+              it.body
+            )
+          ) : null}
+          {it.more}
+        </li>
+      ))}
+    </ul>
   );
+}
+/** A section of titled points: numbered rows sit beside the section's title, the other layouts
+ *  under it. */
+function ItemSection({ head, items, look, ctx, label }: { head: EbNode[]; items: Item[]; look: Look; ctx: RenderCtx; label?: string }) {
+  if (look === "rows" && head.length)
+    return (
+      <div className="grid grid-cols-12 gap-x-6 gap-y-10">
+        <div className="col-span-12 lg:col-span-5">
+          <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+            <SecHead nodes={head} ctx={ctx} label={label} stack />
+          </div>
+        </div>
+        <div className="col-span-12 lg:col-span-7">
+          <Items items={items} look={look} narrow />
+        </div>
+      </div>
+    );
+  return (
+    <div className="flex flex-col gap-10 md:gap-14">
+      {head.length ? <SecHead nodes={head} ctx={ctx} label={label} /> : null}
+      <Items items={items} look={look} />
+    </div>
+  );
+}
+/** The cards a section's body is made of, when the cleaner version draws them as titled points. */
+function sectionCards(sec: Sec): CardD[] | null {
+  if (!sec.body.length) return null;
+  const cards = cardsOf(box(sec.body, `${sec.key}-side`));
+  if (!cards || cards.some((c) => c._type === "counter" || c._type === "creativeButton")) return null;
+  const data = cards.map(cardData);
+  return data.some((d) => imgKind(d.image) === "cover") || (data.length >= 2 && data.every((d) => d.link?.href)) ? null : data;
+}
+const groupItems = (groups: EbNode[][], ctx: RenderCtx): Item[] =>
+  groups.map((g, i) => {
+    const head = g.find((x) => x._type === "heading" && !isPlaceholder(x.text));
+    const more = g.filter((x) => x !== head && x._type !== "divider");
+    return { key: head?._key ?? String(i), title: s(head?.text), chars: textLen(more), body: more.length ? <Stack nodes={more} ctx={{ ...ctx, narrow: true }} /> : undefined };
+  });
+/** A section that is a title and checklists. */
+function checklistSec(sec: Sec): boolean {
+  if (!sec.head.some((x) => x._type === "heading" && !isPlaceholder(x.text)) || !sec.body.length) return false;
+  const w = sec.body.flatMap((n) => widgets(n));
+  return w.length > 0 && w.every((x) => x._type === "iconList" && !/layout-inline/.test(x.cls ?? "") && !((x.items as ListItem[]) ?? []).every((it) => it.link?.href));
+}
+
+/** Folded items that are not questions (a list of benefits, of services): the cleaner version
+ *  draws them as titled points, and keeps the fold for real questions and answers. */
+function accPoints(sec: Sec): AccItem[] | null {
+  const items = sec.body.flatMap((n) => widgets(n)).flatMap((n) => (n.items as AccItem[]) ?? []);
+  const asks = items.filter((it) => /\?\s*$/.test(plain(it.title))).length;
+  const faqTitle = sec.head.some((h) => /\bfaqs?\b|frequently|questions/i.test(plain(h.text)));
+  return items.length >= 2 && !faqTitle && asks * 2 < items.length ? items : null;
+}
+const accItems = (items: AccItem[], ctx: RenderCtx): Item[] =>
+  items.map((it) => ({ key: it._key, title: it.title, chars: textLen(it.content ?? []), body: (it.content ?? []).length ? <Stack nodes={it.content} ctx={{ ...ctx, narrow: true }} /> : undefined }));
+/** A section that is two or three titled lists one under the other (checklists or bulleted
+ *  texts, each under its own title): the cleaner version draws them side by side. */
+function listGroups(sec: Sec): { head: EbNode; rest: EbNode[] }[] | null {
+  const w = [...sec.head, ...sec.body].flatMap((n) => widgets(n)).filter((x) => x._type !== "divider");
+  const gs: { head: EbNode; rest: EbNode[] }[] = [];
+  for (const x of w) {
+    if (x._type === "heading" && !isPlaceholder(x.text)) gs.push({ head: x, rest: [] });
+    else if (gs.length && is(x, "iconList", "textEditor")) gs[gs.length - 1].rest.push(x);
+    else return null;
+  }
+  const listed = (x: EbNode) =>
+    x._type === "iconList"
+      ? !/layout-inline/.test(x.cls ?? "") && !((x.items as ListItem[]) ?? []).every((it) => it.link?.href)
+      : ((x.body as RichT | undefined) ?? []).some((b) => b._type === "block" && !!(b as TextBlock).listItem);
+  return gs.length >= 2 && gs.length <= 3 && gs.every((g) => g.rest.some(listed) && g.rest.every((x) => x._type !== "iconList" || listed(x))) ? gs : null;
 }
 
 /** The line icon that stands for a page: from its address first (the service's name), then its title. */
@@ -1102,18 +1288,6 @@ function pageIcon(pagePath: string | undefined, title: string): IconName {
   const tidy = (t: string) => t.replace(/24\s?[x/]\s?7|technolog\w*|solutions?|services?/gi, " ");
   const bySlug = iconFor(tidy(slug), "check");
   return bySlug !== "check" ? bySlug : iconFor(tidy(title), "shieldCheck");
-}
-
-/** A section whose body reads well in a narrow column beside its title: up to five points that
- *  fold, or checklists. */
-function sideBody(sec: Sec): boolean {
-  if (!sec.head.some((x) => x._type === "heading" && !isPlaceholder(x.text)) || !sec.body.length) return false;
-  const w = sec.body.flatMap((n) => widgets(n));
-  if (w.length && w.every((x) => x._type === "iconList" && !/layout-inline/.test(x.cls ?? "") && !((x.items as ListItem[]) ?? []).every((it) => it.link?.href))) return true;
-  const cards = cardsOf(box(sec.body, `${sec.key}-side`));
-  if (!cards || cards.length > 5 || cards.some((c) => c._type === "counter" || c._type === "creativeButton")) return false;
-  const data = cards.map(cardData);
-  return !data.some((d) => imgKind(d.image) === "cover") && !(data.length >= 2 && data.every((d) => d.link?.href));
 }
 
 /** A section's title block, as on the reference: a label with a short line, the headline with
@@ -1224,31 +1398,10 @@ function SecHead({ nodes, ctx, label, stack }: { nodes: EbNode[]; ctx: RenderCtx
 function Points({ sec, ctx, label }: { sec: Sec; ctx: RenderCtx; label?: string }) {
   const groups = sec.groups ?? [];
   const n = groups.length;
-  // the cleaner version: the titles as a folded list beside the section's title
+  // the cleaner version: icon cards, numbered rows or a tab panel
   if (CLEAN) {
-    const items: FoldItem[] = groups.map((g, i) => {
-      const head = g.find((x) => x._type === "heading" && !isPlaceholder(x.text));
-      const more = g.filter((x) => x !== head && x._type !== "divider");
-      return {
-        key: head?._key ?? String(i),
-        title: head ? <span dangerouslySetInnerHTML={html(calm(s(head.text)))} /> : null,
-        body: more.length ? <Stack nodes={more} ctx={ctx} /> : undefined,
-      };
-    });
-    return (
-      <div className="grid grid-cols-12 gap-x-6 gap-y-10">
-        {sec.head.length ? (
-          <div className="col-span-12 lg:col-span-5">
-            <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
-              <SecHead nodes={sec.head} ctx={ctx} label={label} stack />
-            </div>
-          </div>
-        ) : null}
-        <div className={`col-span-12 ${sec.head.length ? "lg:col-span-7" : ""}`}>
-          <FoldList items={items} open />
-        </div>
-      </div>
-    );
+    const items = groupItems(groups, ctx);
+    return <ItemSection head={sec.head} items={items} look={ctx.look ?? pickLook(items)} ctx={ctx} label={label} />;
   }
   return (
     <div className="flex flex-col gap-10 md:gap-12">
@@ -1294,8 +1447,42 @@ function Points({ sec, ctx, label }: { sec: Sec; ctx: RenderCtx; label?: string 
 }
 
 /** A section of only text. */
+/** A text section that is only titles, each with a bulleted text under it. */
+function bulletGroups(sec: Sec): { head: EbNode; lists: EbNode[] }[] | null {
+  if (sec.body.length) return null;
+  const gs: { head: EbNode; lists: EbNode[] }[] = [];
+  for (const x of sec.head) {
+    if (x._type === "divider") continue;
+    const body = (x.body as RichT | undefined) ?? [];
+    if (x._type === "heading" && !isPlaceholder(x.text)) gs.push({ head: x, lists: [] });
+    else if (gs.length && x._type === "textEditor" && body.length && body.every((b) => b._type === "block" && !!(b as TextBlock).listItem)) gs[gs.length - 1].lists.push(x);
+    else return null;
+  }
+  return gs.length >= 1 && gs.length <= 3 && gs.every((g) => g.lists.length) ? gs : null;
+}
+
 function ProseSection({ sec, ctx, label }: { sec: Sec; ctx: RenderCtx; label?: string }) {
   const heads = sec.head.filter((x) => x._type === "heading" && !isPlaceholder(x.text));
+  // the cleaner version: a title and its bullets sit side by side (the bullets as tiles, or light
+  // on a navy panel)
+  const bullets = CLEAN ? bulletGroups(sec) : null;
+  if (bullets?.length === 1) {
+    const value = bodies(bullets[0].lists);
+    const short = !value.some((b) => richText([b]).length > 110);
+    const panel = ctx.list === "panel";
+    return (
+      <div className={`grid grid-cols-12 gap-x-6 gap-y-10 ${panel ? "v2-cpanel v2-hero-dark dark-section" : ""}`} data-reveal={panel ? "" : undefined}>
+        <div className="col-span-12 lg:col-span-5">
+          <SecHead nodes={[bullets[0].head]} ctx={ctx} label={label} stack />
+        </div>
+        <div className="col-span-12 lg:col-span-7">
+          <div className={`v2-prose ${ctx.list === "tiles" ? `v2-prose-ticks ${short ? "v2-prose-ticks-2" : ""}` : ""}`} data-reveal={panel ? undefined : ""}>
+            <Rich value={value} />
+          </div>
+        </div>
+      </div>
+    );
+  }
   // several headed passages: a plain reading column
   if (heads.length > 2)
     return (
@@ -2091,30 +2278,26 @@ function Columns({ nodes, ctx }: { nodes: EbNode[]; ctx: RenderCtx }) {
         </div>
       );
   }
-  // the cleaner version: titled lists and titled texts fold (the titles show, each opens)
-  if (CLEAN && !ctx.postKind && ws.every((x) => x.filter((y) => y._type === "heading" && !isPlaceholder(y.text)).length === 1 && x.length > 1 && x.every((y) => is(y, "heading", "iconList", "textEditor", "divider", "button")))) {
-    return (
-      <FoldList
-        open
-        items={nodes.map((c, i) => {
-          const head = ws[i].find((y) => y._type === "heading" && !isPlaceholder(y.text))!;
-          return {
-            key: c._key,
-            title: <span dangerouslySetInnerHTML={html(calm(s(head.text)))} />,
-            body: <Stack nodes={ws[i].filter((y) => y !== head && y._type !== "divider")} ctx={{ ...ctx, narrow: true }} />,
-          };
-        })}
-      />
-    );
+  // the cleaner version: up to three titled lists stand side by side as panels (below); more, and
+  // titled texts, become a tab panel
+  const titled = ws.every((x) => x.filter((y) => y._type === "heading" && !isPlaceholder(y.text)).length === 1 && x.length > 1 && x.every((y) => is(y, "heading", "iconList", "textEditor", "divider", "button")));
+  const panels = n <= 3 && ws.every((x) => x.some((y) => y._type === "iconList") && x.every((y) => is(y, "heading", "iconList", "textEditor", "divider")));
+  if (CLEAN && !ctx.postKind && titled && !panels) {
+    const items: Item[] = nodes.map((c, i) => {
+      const head = ws[i].find((y) => y._type === "heading" && !isPlaceholder(y.text))!;
+      const more = ws[i].filter((y) => y !== head && y._type !== "divider");
+      return { key: c._key, title: s(head.text), chars: textLen(more) + more.filter((y) => y._type === "iconList").length * 300, body: <Stack nodes={more} ctx={{ ...ctx, narrow: true }} /> };
+    });
+    return <Items items={items} look={ctx.look ?? pickLook(items)} narrow={ctx.narrow} />;
   }
   // titled lists side by side: panels
-  if (n <= 3 && ws.every((x) => x.some((y) => y._type === "iconList") && x.every((y) => is(y, "heading", "iconList", "textEditor", "divider"))))
+  if (panels)
     return (
       <div className={`grid gap-6 ${n === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}>
         {nodes.map((c) => (
           <div key={c._key} className="v2-sub min-w-0" data-reveal>
             <div className="v2-panel flex flex-col gap-6">
-              <Stack nodes={kids(c)} ctx={ctx} />
+              <Stack nodes={kids(c)} ctx={CLEAN ? { ...ctx, narrow: true } : ctx} />
             </div>
           </div>
         ))}
@@ -2249,9 +2432,13 @@ function ListW({ items, ctx, cols, inline }: { items: ListItem[]; ctx: RenderCtx
           )}
         </li>
   );
-  const listCls = `v2-list w-full ${auto >= 3 ? "v2-list-2 v2-list-3" : auto === 2 ? "v2-list-2" : ""} ${tight ? "v2-list-tight" : ""}`;
+  // the cleaner version can draw a section's checklist as tiles (two across when the lines are short)
+  const tiles = CLEAN && ctx.list === "tiles";
+  const listCls = tiles
+    ? `v2-ticks w-full ${short ? "sm:grid-cols-2" : ""}`
+    : `v2-list w-full ${auto >= 3 ? "v2-list-2 v2-list-3" : auto === 2 ? "v2-list-2" : ""} ${tight ? "v2-list-tight" : ""}`;
   // the cleaner version: a long checklist shows its first lines, "Show all" opens the rest
-  const keep = auto >= 2 ? 6 : 5;
+  const keep = auto >= 2 || tiles ? 6 : 5;
   if (CLEAN && !ctx.postKind && items.length > keep + 2)
     return (
       <div className="w-full">
