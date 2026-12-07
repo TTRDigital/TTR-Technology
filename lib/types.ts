@@ -151,7 +151,6 @@ export type RenderCtx = {
   /** Redesign: the live page's own banner background (base path of its resized copies). */
   /** (cleaner version) the content sits in a narrow column: lists run in one column */
   narrow?: boolean;
-  heroBg?: string;
   /** the first screen's own background video on the current site (the home page) */
   heroVideo?: string;
   /** The page's own address (/blog/ for /blog/2/), to mark its menu item as current. */

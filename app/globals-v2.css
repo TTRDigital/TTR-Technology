@@ -1303,8 +1303,8 @@
       radial-gradient(70rem 36rem at 92% -20%, rgb(27 142 201 / 0.2), transparent 62%),
       var(--color-basalt);
   }
-  /* TTR's own banner picture (or video) behind the first screen, as the current site shows it.
-     The pictures are dark on the left by design: the copy sits there, under a light shade. */
+  /* TTR's banner video (home page) behind the first screen, over a frame of the same video.
+     It is dark on the left: the copy sits there, under a light shade. */
   .v2-hero-bg {
     position: absolute;
     inset: 0;
@@ -1372,6 +1372,55 @@
     }
     .v2-hero-dark .v2-hero-copy > [data-reveal] {
       margin-top: 1.75rem;
+    }
+  }
+  /* the drawn figure behind a first screen without a video (no photos): a soft glow, a field of
+     fine dots, slow rings and the page's icon, on the right of the navy band */
+  .v2-hero-art {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(46% 70% at 78% 40%, rgb(27 142 201 / 0.34), transparent 72%),
+      radial-gradient(40% 60% at 100% 100%, rgb(11 92 171 / 0.3), transparent 70%);
+  }
+  .v2-hero-art::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgb(255 255 255 / 0.15) 1px, transparent 1.5px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(52% 85% at 76% 50%, #000 15%, transparent 100%);
+  }
+  .v2-hero-art .v2-art-rings {
+    inset: auto;
+    top: 50%;
+    left: 76%;
+    width: min(46rem, 62vw);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+  }
+  .v2-hero-art .v2-art-tile {
+    position: absolute;
+    top: 50%;
+    left: 76%;
+    width: clamp(5.5rem, 8vw, 8rem);
+    min-width: 0;
+    translate: -50% -50%;
+  }
+  @media (max-width: 1023px) {
+    /* the copy spans the band: the figure stays as a quiet texture in the corner, without the icon */
+    .v2-hero-art .v2-art-rings {
+      top: 22%;
+      left: 88%;
+      width: 34rem;
+      opacity: 0.7;
+    }
+    .v2-hero-art .v2-art-tile {
+      display: none;
+    }
+    .v2-hero-art::before {
+      mask-image: radial-gradient(70% 60% at 88% 22%, #000 10%, transparent 100%);
     }
   }
   .v2-crumbs {

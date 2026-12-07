@@ -1361,23 +1361,14 @@ function Crumbs({ ctx }: { ctx: RenderCtx }) {
   );
 }
 
-/* The banner backgrounds are TTR's own (client, Dec 4 2026: no stock photos; the agency: "use
-   TTR's own images"), shown as the current site shows them: the picture behind that page's first
-   screen, else the banner most of its service pages use. A page with a banner video (the home
-   page) plays it over a frame of the same video. The pictures are dark on the left by design, so
-   the copy sits there and only a light shade is laid over them. */
-const BANNER = "/_img/images/2024/08/soc-bg-banner";
+/* The first screen uses no photos (client, Dec 4 2026: "remove stock photos"; the banner pictures
+   of the current site are stock photos too, Dec 7). A page with a banner video (the home page)
+   plays it over a frame of the same video; every other page gets a drawn figure in the brand's
+   colours with the page's line icon. */
 /** a frame of the home page's banner video (made from the video; staging builds only) */
 const VIDEO_STILL = "/images/v2/home-banner.webp";
-/** banners that are light pictures: they get a stronger shade behind the copy */
-const BRIGHT_BANNER = /Managed-IT-Partnership|MDR-Solutions/;
-const HIDDEN_BASES = new Set([...HIDDEN_IMAGES].map((x) => `/_img${x.replace(/\.[a-z]+$/i, "")}`));
-function bannerOf(ctx: RenderCtx): string {
-  const own = ctx.heroBg && !/memphis|TTR-Technology-Cyber-security-expert/.test(ctx.heroBg) && !HIDDEN_BASES.has(ctx.heroBg) ? ctx.heroBg : undefined;
-  return own ?? BANNER;
-}
 
-/** The first screen: a dark band over TTR's own banner picture, with the headline on the left,
+/** The first screen: a dark band (the banner video, or the drawn figure), with the headline on the left,
  *  the intro and the buttons under it, the picture clear on the right. Pages that are only a title, articles, listings and pages
  *  with a figure of their own get the light title band instead. */
 function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderCtx }) {
@@ -1477,17 +1468,7 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
           <video className="elementor-background-video-hosted" data-src={ctx.heroVideo} autoPlay muted playsInline loop preload="none" role="presentation" />
         </div>
       </>
-    ) : (
-      // eslint-disable-next-line @next/next/no-img-element -- the resized copies the build already makes for this background
-      <img
-        src={`${bannerOf(ctx)}-1200.webp`}
-        srcSet={`${bannerOf(ctx)}-828.webp 828w, ${bannerOf(ctx)}-1200.webp 1200w, ${bannerOf(ctx)}-1920.webp 1920w`}
-        sizes="(max-width: 1440px) 100vw, 1360px"
-        alt=""
-        fetchPriority="high"
-        decoding="async"
-      />
-    );
+    ) : null;
     const summary = texts.length ? (
       <Brief id={texts[0]._key} value={bodies(texts)} cls="v2-prose lead" max={210} />
     ) : home && ctx.lead ? (
@@ -1605,28 +1586,29 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
   return (
     <>
       <section className="v2-hero-dark dark-section relative overflow-hidden" data-section="hero" data-hero="dark">
-        <div className={`v2-hero-bg${!ctx.heroVideo && BRIGHT_BANNER.test(bannerOf(ctx)) ? " is-bright" : ""}`} aria-hidden="true">
-          {ctx.heroVideo ? (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element -- one small still under the video */}
-              <img src={VIDEO_STILL} alt="" fetchPriority="high" decoding="async" />
-              {/* the shared runtime starts it when it is on screen (not on phones, not with reduced motion) */}
-              <div className="v2-hero-video">
-                <video className="elementor-background-video-hosted" data-src={ctx.heroVideo} autoPlay muted playsInline loop preload="none" role="presentation" />
-              </div>
-            </>
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element -- the resized copies the build already makes for this background
-            <img
-              src={`${bannerOf(ctx)}-1200.webp`}
-              srcSet={`${bannerOf(ctx)}-828.webp 828w, ${bannerOf(ctx)}-1200.webp 1200w, ${bannerOf(ctx)}-1920.webp 1920w`}
-              sizes="100vw"
-              alt=""
-              fetchPriority="high"
-              decoding="async"
-            />
-          )}
-        </div>
+        {ctx.heroVideo ? (
+          <div className="v2-hero-bg" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element -- one small still under the video */}
+            <img src={VIDEO_STILL} alt="" fetchPriority="high" decoding="async" />
+            {/* the shared runtime starts it when it is on screen (not on phones, not with reduced motion) */}
+            <div className="v2-hero-video">
+              <video className="elementor-background-video-hosted" data-src={ctx.heroVideo} autoPlay muted playsInline loop preload="none" role="presentation" />
+            </div>
+          </div>
+        ) : (
+          // no photo (client, Dec 4: "remove stock photos"; agency, Dec 7: the banner photos are stock
+          // photos too): the navy band carries a drawn figure in the brand's colours with the page's icon
+          <div className="v2-hero-art" aria-hidden="true">
+            <span className="v2-art-rings">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className="v2-art-tile">
+              <LineIcon name={pageIcon(ctx.path, plain(title?.text))} />
+            </span>
+          </div>
+        )}
         <div
           className={`v2-hero-in container-x relative ${home ? "pb-16 pt-[calc(var(--header-h)+3.5rem)] md:pb-24 md:pt-[calc(var(--header-h)+6rem)]" : "pb-14 pt-[calc(var(--header-h)+3rem)] md:pb-20 md:pt-[calc(var(--header-h)+5rem)]"}`}
         >

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { getPosts, getSettings, getTemplates, icons, getPages } from "@/lib/content";
 import { bodyClsOf, getRoute, getRoutes, routeName, seoOf, type Route } from "@/lib/routes";
 import { pageMetadata } from "@/lib/seo";
-import { heroBackgrounds, heroBanner, heroVideo, heroKeys, heroSections } from "@/lib/hero";
+import { heroBackgrounds, heroVideo, heroKeys, heroSections } from "@/lib/hero";
 import { pageSchemas } from "@/lib/page-schema";
 import type { EbDoc, RenderCtx } from "@/lib/types";
 import { Document } from "@/components/eb/Render";
@@ -77,7 +77,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
         <V2Frame templates={templates} settings={settings} icons={icons} path={ctx.path}>
           {doc ? (
             <main id="content">
-              <Sections doc={doc} ctx={{ ...ctx, phone: settings.phone, lead: settings.description, heroBg: route.kind === "page" ? heroBanner(doc, hero) : undefined, heroVideo: route.kind === "page" ? heroVideo(hero) : undefined }} />
+              <Sections doc={doc} ctx={{ ...ctx, phone: settings.phone, lead: settings.description, heroVideo: route.kind === "page" ? heroVideo(hero) : undefined }} />
             </main>
           ) : route.kind === "theme" ? (
             <V2Plain

@@ -69,20 +69,6 @@ export function heroBackgrounds(doc: EbDoc, sections: EbNode[]): { href: string;
   return [...out.values()];
 }
 
-/** Redesign: the picture the live page shows behind its first screen (its CSS background, else
- *  the first slide of its background slideshow), as the base path of its resized copies
- *  ("/_img/images/2024/08/soc-bg-banner", to which "-1200.webp" etc. are added). */
-export function heroBanner(doc: EbDoc, sections: EbNode[]): string | undefined {
-  const css = heroBackgrounds(doc, sections).find((b) => !b.media || b.media === "(min-width: 1025px)") ?? heroBackgrounds(doc, sections)[0];
-  if (css) return css.href.replace(/-\d+\.webp$/, "");
-  for (const s of sections)
-    for (const n of [s, ...(s.children ?? [])]) {
-      const slide = (n.bgSlides as { src?: string }[] | undefined)?.[0]?.src;
-      if (slide?.startsWith("/images/")) return `/_img${slide.replace(/\.(jpe?g|png|webp|gif)$/i, "")}`;
-    }
-  return undefined;
-}
-
 /** The background video of the page's first screen, if it has one (the home page). */
 export function heroVideo(sections: EbNode[]): string | undefined {
   for (const s of sections)
