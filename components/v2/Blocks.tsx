@@ -18,7 +18,7 @@ import { HIDDEN_IMAGES, ICON_FLAT, ICON_IMAGES } from "@/lib/v2-visuals";
 import { CLEAN } from "@/lib/design";
 import { PostsV2 } from "./Posts";
 import { Arrow, Phone, phoneParts } from "./ui";
-import { LineIcon, TitleIcon, iconFor } from "./icons";
+import { LineIcon, TitleIcon, iconFor, type IconName } from "./icons";
 
 /*
  * The redesign lays every page out from its structure. Each section of the page's element tree
@@ -1095,6 +1095,15 @@ function CardFold({ data, open }: { data: CardD[]; open?: boolean }) {
   );
 }
 
+/** The line icon that stands for a page: from its address first (the service's name), then its title. */
+function pageIcon(pagePath: string | undefined, title: string): IconName {
+  const slug = (pagePath ?? "").split("/").filter(Boolean).pop()?.replace(/-/g, " ") ?? "";
+  if (/^about|company|who we are/.test(slug)) return "building";
+  const tidy = (t: string) => t.replace(/24\s?[x/]\s?7|technolog\w*|solutions?|services?/gi, " ");
+  const bySlug = iconFor(tidy(slug), "check");
+  return bySlug !== "check" ? bySlug : iconFor(tidy(title), "shieldCheck");
+}
+
 /** A section whose body reads well in a narrow column beside its title: up to five points that
  *  fold, or checklists. */
 function sideBody(sec: Sec): boolean {
@@ -1547,9 +1556,18 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
             ) : null}
           </div>
           <div className="col-span-12 lg:col-span-6 lg:pl-6">
-            <figure className="v2-banner-card" aria-hidden="true">
-              {media}
-            </figure>
+            {/* no photo here (agency, Dec 7 2026: "not a fan of these stock photos"): a drawn panel in
+                the brand's colours with the line icon that fits the page */}
+            <div className="v2-art" aria-hidden="true">
+              <span className="v2-art-rings">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="v2-art-tile">
+                <LineIcon name={pageIcon(ctx.path, plain(title?.text))} />
+              </span>
+            </div>
           </div>
         </div>
       </section>
