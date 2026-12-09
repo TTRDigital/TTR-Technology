@@ -10,6 +10,12 @@ import type {
 import { footerModel, navModel } from "./model";
 import { Arrow, phoneParts } from "./ui";
 
+/** A postal address on two lines: the street, then "City, ST 12345". */
+function addressLines(text: string): string[] {
+  const m = /^(.+?),\s*([^,]+,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?)$/.exec(text.trim());
+  return m ? [m[1], m[2]] : [text];
+}
+
 /* Call-to-action band + dark footer (brand, link columns from the CMS footer, contact, social). */
 export function Footer({
   templates,
@@ -78,7 +84,11 @@ export function Footer({
                       {i.text}
                     </a>
                   ) : (
-                    i.text
+                    addressLines(i.text).map((line) => (
+                      <span key={line} className="block">
+                        {line}
+                      </span>
+                    ))
                   )}
                 </li>
               ))}
