@@ -38,7 +38,8 @@ async function htmlFiles(dir, rel = "") {
 
 // A link to a page of this site (not a file, not the CMS, not already inside /clean/).
 const SHARED = /^\/(?:_next|_img|images|fonts|video|brand|vendor|wp-content|cms|clean)(?:\/|$)/;
-const isPage = (href) => href.startsWith("/") && !href.startsWith("//") && !SHARED.test(href) && !/\.[a-z0-9]{2,5}(?:[?#]|$)/i.test(href);
+// The file test looks at the path alone: a page link may carry a file address in its query (`?selected_pdf=….pdf`).
+const isPage = (href) => href.startsWith("/") && !href.startsWith("//") && !SHARED.test(href) && !/\.[a-z0-9]{2,5}$/i.test(href.split(/[?#]/)[0]);
 const prefixLinks = (html) => html.replace(/\b(href|action)="(\/[^"]*)"/g, (m, attr, href) => (isPage(href) ? `${attr}="${PREFIX}${href}"` : m));
 
 build("");

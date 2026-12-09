@@ -66,6 +66,41 @@
       "permanent": true
     },
     {
+      "source": "/datasheet/ttr-technology-soc-as-a-service{/}?",
+      "destination": "/resources/datasheets/",
+      "permanent": true
+    },
+    {
+      "source": "/datasheet/ttr-technology-vm-and-pm-as-a-service{/}?",
+      "destination": "/resources/datasheets/",
+      "permanent": true
+    },
+    {
+      "source": "/datasheet/ttr-technology-xdr-as-a-service{/}?",
+      "destination": "/resources/datasheets/",
+      "permanent": true
+    },
+    {
+      "source": "/datasheet/ttr-technology-sase-as-a-service{/}?",
+      "destination": "/resources/datasheets/",
+      "permanent": true
+    },
+    {
+      "source": "/datasheet/cybersecurity-awareness-as-a-service{/}?",
+      "destination": "/resources/datasheets/",
+      "permanent": true
+    },
+    {
+      "source": "/datasheet/ttr-technology-dark-web-monitoring{/}?",
+      "destination": "/resources/datasheets/",
+      "permanent": true
+    },
+    {
+      "source": "/whitepaper/data-protection-services-to{/}?",
+      "destination": "/resources/whitepapers/",
+      "permanent": true
+    },
+    {
       "source": "/datasheet{/}?",
       "destination": "/resources/datasheets/",
       "permanent": true

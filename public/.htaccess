@@ -40,6 +40,9 @@ ErrorDocument 410 /404.html
   RewriteRule ^managed-it-services/247-helpdesk-it-support/?$ https://%{HTTP_HOST}/it-helpdesk/ [R=301,L,NC]
   RewriteRule ^cloud-backup-services/backup-as-as-service-solutions/?$ https://%{HTTP_HOST}/cloud-backup-services/ [R=301,L,NC]
   RewriteRule ^whitepaper/(ddos-attack-prevention-strategies(-3)?|how-xdr-security-is-transforming)/?$ https://%{HTTP_HOST}/whitepaper/types-of-cybersecurity/ [R=301,L,NC]
+  # Datasheets and a whitepaper taken off the site (no PDF behind them)
+  RewriteRule ^datasheet/(ttr-technology-(soc|vm-and-pm|xdr|sase)-as-a-service|cybersecurity-awareness-as-a-service|ttr-technology-dark-web-monitoring)/?$ https://%{HTTP_HOST}/resources/datasheets/ [R=301,L,NC]
+  RewriteRule ^whitepaper/data-protection-services-to/?$ https://%{HTTP_HOST}/resources/whitepapers/ [R=301,L,NC]
   RewriteRule ^datasheet/?$ https://%{HTTP_HOST}/resources/datasheets/ [R=301,L,NC]
   RewriteRule ^whitepaper/?$ https://%{HTTP_HOST}/resources/whitepapers/ [R=301,L,NC]
   RewriteRule ^resources/(datasheets|whitepapers)/\d+/?$ https://%{HTTP_HOST}/resources/$1/ [R=301,L,NC]
@@ -251,7 +254,7 @@ ErrorDocument 410 /404.html
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5738(?:&|$)
   RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/datasheet/digital-forensics-incident-response/ [R=301,L,QSD]
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5742(?:&|$)
-  RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/datasheet/ttr-technology-dark-web-monitoring/ [R=301,L,QSD]
+  RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/resources/datasheets/ [R=301,L,QSD]
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5760(?:&|$)
   RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/datasheet/email-security-as-a-service/ [R=301,L,QSD]
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5761(?:&|$)
@@ -267,15 +270,15 @@ ErrorDocument 410 /404.html
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5781(?:&|$)
   RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/datasheet/penetration-testing-as-a-service/ [R=301,L,QSD]
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5782(?:&|$)
-  RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/datasheet/ttr-technology-sase-as-a-service/ [R=301,L,QSD]
+  RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/resources/datasheets/ [R=301,L,QSD]
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5783(?:&|$)
-  RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/datasheet/cybersecurity-awareness-as-a-service/ [R=301,L,QSD]
+  RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/resources/datasheets/ [R=301,L,QSD]
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5784(?:&|$)
-  RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/datasheet/ttr-technology-soc-as-a-service/ [R=301,L,QSD]
+  RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/resources/datasheets/ [R=301,L,QSD]
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5785(?:&|$)
-  RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/datasheet/ttr-technology-vm-and-pm-as-a-service/ [R=301,L,QSD]
+  RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/resources/datasheets/ [R=301,L,QSD]
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5786(?:&|$)
-  RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/datasheet/ttr-technology-xdr-as-a-service/ [R=301,L,QSD]
+  RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/resources/datasheets/ [R=301,L,QSD]
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5793(?:&|$)
   RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/whitepaper/types-of-cybersecurity/ [R=301,L,QSD]
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5842(?:&|$)
@@ -295,7 +298,7 @@ ErrorDocument 410 /404.html
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5850(?:&|$)
   RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/whitepaper/the-comprehensive-cybersecurity-audit-checklist/ [R=301,L,QSD]
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5851(?:&|$)
-  RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/whitepaper/data-protection-services-to/ [R=301,L,QSD]
+  RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/resources/whitepapers/ [R=301,L,QSD]
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5907(?:&|$)
   RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/whitepaper/achieve-cmmc-compliance-min/ [R=301,L,QSD]
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5908(?:&|$)
