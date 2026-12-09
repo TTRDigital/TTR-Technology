@@ -15,7 +15,7 @@ Next.js 16 (App Router, static export) + Sanity Studio embedded at `/cms`, Tailw
 | `/managed-it-services/<city>/`, `/schaumburg-il-2/` (17 locations), `/schaumburg-il/` | location pages |
 | `/blog/`, `/blog/2/`, `/blog/3/` and `/<post-slug>/` (37 posts) | blog |
 | `/resources/`, `/resources/datasheets/`, `/resources/whitepapers/` | resources |
-| `/datasheet/<slug>/` (15), `/whitepaper/<slug>/` (38) with their PDFs at the old `/wp-content/uploads/…pdf` addresses | downloads |
+| `/datasheet/<slug>/` (9), `/whitepaper/<slug>/` (37) with their PDFs at the old `/wp-content/uploads/…pdf` addresses | downloads |
 | `/trust-compliance/`, `/locations/`, `/industries/` | added with navigation spec V2 (Nov 2026) |
 | `/industries/<industry>/` (8), `/case-studies/` | page shells ("Content coming soon", noindex, not in the sitemap) until their content arrives; fill them in `/cms` and set them to index |
 | `/cms` | Sanity Studio |
@@ -24,7 +24,7 @@ One route (`app/(site)/[[...slug]]`) renders every URL from `lib/routes.ts`; any
 
 ## Navigation (spec V2, Nov 21 2026; Services menu 1.1 from the client's document, Nov 2026)
 
-Header: **Services** (mega menu, shared section `9003`), **Industries**, **Resources** (Whitepapers, Datasheets, Blog) and **Company** (Who We Are, Our Partners, Trust & Compliance, Contact): as on the current live site (client, Dec 8 2026), with Trust & Compliance in place of Privacy Policy (client, Dec 9; Privacy stays in the footer). The Case Studies and Locations pages stay in the site but are no longer in the menu, and the **Get an IT Assessment** button (→ `/contact/`).
+Header: **Services** (mega menu, shared section `9003`), **Industries**, **Resources** (Whitepapers, Datasheets, Blog) and **Company** (Who We Are, Our Partners, Trust & Compliance, Locations, Contact): as on the current live site (client, Dec 8 2026), with Trust & Compliance in place of Privacy Policy and Locations added before Contact (client, Dec 9; Privacy stays in the footer). The Case Studies page stays in the site but is no longer in the menu, and the **Get an IT Assessment** button (→ `/contact/`).
 
 Services (V1.1, existing pages only): **Managed IT**: Managed IT Services → `/managed-it-services/`, Infrastructure Management → `/network-operations-center-noc-services/`, IT Service Desk → `/it-helpdesk/`, Onsite IT Support → `/onsite-it-support/`, Mobility Management → `/mdm-as-a-service/`, Backup & Disaster Recovery → `/cloud-backup-services/disaster-recovery-solutions/` (client, Nov 30 2026), IT Consulting → `/it-consulting-services/`. **Cyber Security**: Managed SOC Services → `/cyber-security-24x7/`, Detection & Response → `/mdr-security/`, Incident Response → `/digital-forensic-incident-response/`, Vulnerability Assessment → `/vulnerability-assessment/`, Penetration Testing → `/penetration-testing/`, Cloud Security → `/cloud-security/`, Security Awareness Training → `/cybersecurity-awareness-training/`. Edit in `/cms` under Shared sections (Header, Mega menu: Services).
 
@@ -61,6 +61,7 @@ Client direction so far: Nov 30 2026 "the current site looks like a cartoon"; De
 
 - **One address:** `www.`, the SiteGround temporary address and any other host go to `https://ttrtechnology.com` (301, path kept); http goes to https; pages without the trailing slash get it (301).
 - **Redirects the live site had** (e.g. `/24-7-helpdesk/`, `/cloud-backup/`, `/it-consulting/`, the DDoS and XDR whitepapers) are kept, each in one hop.
+- **Resources taken off the site** (client, Dec 9 2026): the six datasheets and one whitepaper that had no PDF behind them (SOC, VM and PM, XDR, SASE, Cybersecurity Awareness, TTR Technology Dark Web Monitoring; "Data Protection Services To"). Their old addresses go to `/resources/datasheets/` or `/resources/whitepapers/`.
 - **WordPress:** `?p=` / `?page_id=` short links (all 149 IDs) 301 to their page; uploaded images (any WordPress size, e.g. `-300x191`) 301 to the same file under `/images/`; PDFs keep their exact old addresses; the old sitemaps 301 to `/sitemap.xml`; category, author, date and search pages (noindex before) 301 to `/blog/`; the indexed page-builder fragments (`/elementskit-content/…`) 301 to `/`; `wp-admin`, `wp-json`, `wp-login.php`, `xmlrpc.php`, feeds and plugin files answer **410 Gone**.
 - To add a redirect, add a line in the "Old WordPress URLs" block (above the trailing-slash rule).
 

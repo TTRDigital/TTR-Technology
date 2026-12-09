@@ -265,6 +265,9 @@ function leadForms(){
 }
 function forms(){
   try{leadForms()}catch(e){}
+  // Redesign: the page opens its PDF without a form. A listing card may name another PDF of this site (two old whitepapers share a page).
+  try{var dq=new URLSearchParams(location.search).get("selected_pdf"),da=document.querySelector("a[data-doc-open]");
+    if(dq&&da){var du=new URL(dq,location.href);if(/\\.pdf$/i.test(du.pathname)&&du.pathname.indexOf("/wp-content/uploads/")===0&&(du.host===location.host||/(^|\\.)ttrtechnology\\.com$/.test(du.host)))da.setAttribute("href",du.pathname)}}catch(e){}
   var fs=document.querySelectorAll("form.frm-fluent-form[data-pdf]");
   for(var i=0;i<fs.length;i++)(function(f){
     var phone=f.querySelector('input[type="tel"]');if(phone)tel(phone);

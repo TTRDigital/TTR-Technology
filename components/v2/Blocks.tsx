@@ -2275,7 +2275,7 @@ function Columns({ nodes, ctx }: { nodes: EbNode[]; ctx: RenderCtx }) {
                 </span>
                 <h2 className="v2-h3">Read the {docName}</h2>
                 <p className="text-fg-muted">The full {docName} opens in a new tab as a PDF.</p>
-                <a href={doc} target="_blank" rel="noopener" className="v2-btn v2-btn-primary mt-1">
+                <a href={doc} data-doc-open target="_blank" rel="noopener" className="v2-btn v2-btn-primary mt-1">
                   Open the {docName}
                   <Arrow />
                 </a>
