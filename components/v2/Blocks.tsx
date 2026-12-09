@@ -343,9 +343,11 @@ function CardBody({ d, clamp }: { d: CardD; clamp?: boolean }) {
   return d.desc ? <p className={clamp ? "line-clamp-4" : ""} dangerouslySetInnerHTML={html(d.desc)} /> : null;
 }
 function CardMore({ d }: { d: CardD }) {
+  // a datasheet or whitepaper opens on its page with no download form (client, Dec 9 2026)
+  const cta = /^download$/i.test(d.cta?.trim() ?? "") && /^\/(?:whitepaper|datasheet)\//.test(d.link?.href ?? "") ? "View" : d.cta;
   return d.link?.href ? (
     <span className="v2-more mt-auto pt-2">
-      {d.cta || "Learn more"}
+      {cta || "Learn more"}
       <Arrow />
     </span>
   ) : null;
@@ -2223,6 +2225,14 @@ function coverFor(pagePath?: string, title?: string): ImgT | undefined {
   return undefined;
 }
 
+/** The PDF of the datasheet or whitepaper this page is for, when its file is in the site. */
+function openPdf(ctx: RenderCtx): string | undefined {
+  const pdf = ctx.postKind && ctx.postKind !== "post" && ctx.post && "pdf" in ctx.post ? ctx.post.pdf : undefined;
+  if (!pdf || !/\.pdf(?:$|\?)/i.test(pdf)) return undefined;
+  const p = pdf.replace(/^https?:\/\/(?:www\.)?ttrtechnology\.com/i, "");
+  return p.startsWith("/") && existsSync(path.join(process.cwd(), "public", decodeURI(p.split("?")[0]))) ? p : undefined;
+}
+
 function Columns({ nodes, ctx }: { nodes: EbNode[]; ctx: RenderCtx }) {
   const n = nodes.length;
   const ws = nodes.map((c) => widgets(c));
@@ -2243,6 +2253,9 @@ function Columns({ nodes, ctx }: { nodes: EbNode[]; ctx: RenderCtx }) {
     if (splitPair(nodes[0], nodes[1])) return <SplitRow node={box(nodes, `${nodes[0]._key}-s`)} ctx={ctx} />;
     // text beside a form: the form in a panel
     const fi = ws.findIndex((x) => x.some((y) => is(y, "html", "fluentForm")));
+    // a datasheet or whitepaper opens straight away, with no form to fill in (client, Dec 9 2026)
+    const doc = fi >= 0 && ws[fi].some((y) => y._type === "fluentForm") ? openPdf(ctx) : undefined;
+    const docName = ctx.postKind === "datasheet" ? "datasheet" : "whitepaper";
     if (fi >= 0)
       return (
         <div className="grid items-start gap-x-16 gap-y-12 lg:grid-cols-12">
@@ -2254,10 +2267,24 @@ function Columns({ nodes, ctx }: { nodes: EbNode[]; ctx: RenderCtx }) {
               </div>
             ) : null}
           </div>
-          <div className="v2-sub min-w-0 lg:col-span-6" data-reveal>
-            <div className="v2-panel v2-form-panel @container flex flex-col gap-6 shadow-[0_30px_70px_-40px_rgba(10,26,48,0.45)]">
-              <Stack nodes={kids(nodes[fi])} ctx={ctx} />
-            </div>
+          <div className={`v2-sub min-w-0 lg:col-span-6 ${doc ? "lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]" : ""}`} data-reveal>
+            {doc ? (
+              <div className="v2-panel v2-doc-panel flex flex-col items-start gap-5 shadow-[0_30px_70px_-40px_rgba(10,26,48,0.45)]">
+                <span className="v2-tile-mark" aria-hidden="true">
+                  <LineIcon name="file" />
+                </span>
+                <h2 className="v2-h3">Read the {docName}</h2>
+                <p className="text-fg-muted">The full {docName} opens in a new tab as a PDF.</p>
+                <a href={doc} target="_blank" rel="noopener" className="v2-btn v2-btn-primary mt-1">
+                  Open the {docName}
+                  <Arrow />
+                </a>
+              </div>
+            ) : (
+              <div className="v2-panel v2-form-panel @container flex flex-col gap-6 shadow-[0_30px_70px_-40px_rgba(10,26,48,0.45)]">
+                <Stack nodes={kids(nodes[fi])} ctx={ctx} />
+              </div>
+            )}
           </div>
         </div>
       );

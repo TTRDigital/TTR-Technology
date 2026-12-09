@@ -24,7 +24,7 @@ One route (`app/(site)/[[...slug]]`) renders every URL from `lib/routes.ts`; any
 
 ## Navigation (spec V2, Nov 21 2026; Services menu 1.1 from the client's document, Nov 2026)
 
-Header: **Services** (mega menu, shared section `9003`), **Industries**, **Resources** (Whitepapers, Datasheets, Blog) and **Company** (Who We Are, Our Partners, Privacy Policy, Contact), both as on the current live site (client, Dec 8 2026; the Case Studies, Trust & Compliance and Locations pages stay in the site but are no longer in the menu), and the **Get an IT Assessment** button (→ `/contact/`).
+Header: **Services** (mega menu, shared section `9003`), **Industries**, **Resources** (Whitepapers, Datasheets, Blog) and **Company** (Who We Are, Our Partners, Trust & Compliance, Contact): as on the current live site (client, Dec 8 2026), with Trust & Compliance in place of Privacy Policy (client, Dec 9; Privacy stays in the footer). The Case Studies and Locations pages stay in the site but are no longer in the menu, and the **Get an IT Assessment** button (→ `/contact/`).
 
 Services (V1.1, existing pages only): **Managed IT**: Managed IT Services → `/managed-it-services/`, Infrastructure Management → `/network-operations-center-noc-services/`, IT Service Desk → `/it-helpdesk/`, Onsite IT Support → `/onsite-it-support/`, Mobility Management → `/mdm-as-a-service/`, Backup & Disaster Recovery → `/cloud-backup-services/disaster-recovery-solutions/` (client, Nov 30 2026), IT Consulting → `/it-consulting-services/`. **Cyber Security**: Managed SOC Services → `/cyber-security-24x7/`, Detection & Response → `/mdr-security/`, Incident Response → `/digital-forensic-incident-response/`, Vulnerability Assessment → `/vulnerability-assessment/`, Penetration Testing → `/penetration-testing/`, Cloud Security → `/cloud-security/`, Security Awareness Training → `/cybersecurity-awareness-training/`. Edit in `/cms` under Shared sections (Header, Mega menu: Services).
 
@@ -72,7 +72,7 @@ Every submission is also sent to the **GoHighLevel** "Inbound Webhook" workflow 
 |---|---|
 | Contact page | HoneyCRM, through the same script as before, and GHL |
 | Blog post sidebar | Zoho CRM web-to-lead, unchanged, and GHL |
-| Datasheet / whitepaper download | GHL (it went to WordPress before). The fields and required checks are the same, including the phone field's country picker (intl-tel-input in `public/vendor/`, visitor's country from ipinfo.io as before); after submitting, the PDF opens. |
+| Datasheet / whitepaper download | GHL (it went to WordPress before). The fields and required checks are the same, including the phone field's country picker (intl-tel-input in `public/vendor/`, visitor's country from ipinfo.io as before); after submitting, the PDF opens. **In the redesign (staging) there is no form** (client, Dec 9 2026): the page shows an "Open the whitepaper / datasheet" button that opens the PDF in a new tab (`openPdf` in `components/v2/Blocks.tsx`), so no lead is sent; a resource whose PDF file is not in the site keeps the form. |
 | Blog search | searches the post titles in the page |
 
 ## Setup
