@@ -345,6 +345,7 @@
     {"source": "/", "has": [{"type": "query", "key": "page_id", "value": "5984"}], "destination": "/whitepaper/mdr-vs-mssp-vs-siem/", "permanent": true}
   ],
   "rewrites": [
-    {"source": "/cms/:path+", "destination": "/cms/index.html"}
+    {"source": "/cms/:path+", "destination": "/cms/index.html"},
+    {"source": "/(.*)", "destination": "/api/not-found"}
   ]
 }
