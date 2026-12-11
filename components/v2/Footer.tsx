@@ -28,7 +28,9 @@ export function Footer({
   path?: string;
 }) {
   const f = footerModel(templates);
-  const { cta, logo } = navModel(templates);
+  const { cta, logo, groups } = navModel(templates);
+  // the header menu as footer columns: a mega menu gives its titled columns, a dropdown one column
+  const menu = groups.flatMap((g) => g.columns ?? (g.links?.length ? [{ title: g.label, links: g.links }] : []));
   void path;
   const tel = phoneParts(settings.phone);
   const logoImg = logo as ImgT | undefined;
@@ -60,21 +62,7 @@ export function Footer({
               </ul>
             ) : null}
           </div>
-          {f.linkColumns.map((c, i) => (
-            <nav key={c.title} aria-label={c.title} className={`col-span-6 md:col-span-3 lg:col-span-2 ${i === 0 ? "lg:col-start-6" : ""}`}>
-              <h2 className="eyebrow mb-5 text-accent-light">{c.title}</h2>
-              <ul className="flex flex-col gap-2">
-                {c.items.map((i) => (
-                  <li key={i.text}>
-                    <a href={i.link?.href ?? "#"} className="small link-underline text-[#f1f5fa]/85">
-                      {i.text}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
-          <div className="col-span-12 md:col-span-4 lg:col-span-3">
+          <div className="col-span-12 md:col-span-5 md:col-start-8 lg:col-span-3 lg:col-start-10">
             <h2 className="eyebrow mb-5 text-accent-light">{f.contact?.title || "Contact"}</h2>
             <ul className="small flex flex-col gap-2 text-[#f1f5fa]/85">
               {(f.contact?.items ?? []).map((i) => (
@@ -109,6 +97,24 @@ export function Footer({
               </p>
             ) : null}
           </div>
+        </div>
+
+        {/* the same links as the header menu, column for column (client, Dec 11 2026) */}
+        <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-white/15 pt-12 md:grid-cols-3 lg:grid-cols-5">
+          {menu.map((c) => (
+            <nav key={c.title} aria-label={c.title}>
+              <h2 className="eyebrow mb-5 text-accent-light">{c.title}</h2>
+              <ul className="flex flex-col gap-2">
+                {c.links.map((l) => (
+                  <li key={l.href + l.label}>
+                    <a href={l.href} className="small link-underline text-[#f1f5fa]/85">
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
 
         <div className="small mt-16 flex flex-col gap-4 border-t border-white/15 pt-8 text-[#f1f5fa]/60 md:flex-row md:items-center md:justify-between">
