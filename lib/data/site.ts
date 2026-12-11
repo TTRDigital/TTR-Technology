@@ -1,3 +1,4 @@
+import { isPreview } from "@/lib/site";
 import type { SiteSettings } from "@/lib/types";
 
 /**
@@ -27,8 +28,8 @@ export const fallbackSettings: SiteSettings = {
   ],
 };
 
-/** Google Tag Manager container and Google tag (Site Kit) the live site uses; off on preview builds (Vercel, STAGING=1), so testing there stays out of the analytics. */
-const PREVIEW = !!process.env.VERCEL || process.env.STAGING === "1";
+/** Google Tag Manager container and Google tag (Site Kit) the live site uses; off on preview builds (`isPreview` in lib/site.ts), so testing there stays out of the analytics. */
+const PREVIEW = isPreview;
 export const GTM_ID = PREVIEW ? "" : (process.env.NEXT_PUBLIC_GTM_ID ?? "GTM-NP26ZWXW");
 export const GA_ID = PREVIEW ? "" : (process.env.NEXT_PUBLIC_GA_ID ?? "GT-PLWZ36P4");
 /** GoHighLevel "Inbound Webhook" workflow trigger: every form submission is also sent here (set to an empty value to turn it off). */

@@ -4,7 +4,8 @@
 // The site is built twice with `npm run build`; the pages of the second build are copied under
 // out/clean/ with their page links pointing inside /clean/, and its hashed scripts and styles are
 // merged into out/_next. Pictures, fonts and other files are the same in both and are kept once.
-// The live build (GitHub Actions) runs `npm run build` alone and is not affected.
+// The live build runs `npm run build` alone: GitHub Actions for SiteGround, or this script on Vercel
+// once the domain is on the project (LIVE below).
 import { execSync } from "node:child_process";
 import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -41,6 +42,16 @@ const SHARED = /^\/(?:_next|_img|images|fonts|video|brand|vendor|wp-content|cms|
 // The file test looks at the path alone: a page link may carry a file address in its query (`?selected_pdf=….pdf`).
 const isPage = (href) => href.startsWith("/") && !href.startsWith("//") && !SHARED.test(href) && !/\.[a-z0-9]{2,5}$/i.test(href.split(/[?#]/)[0]);
 const prefixLinks = (html) => html.replace(/\b(href|action)="(\/[^"]*)"/g, (m, attr, href) => (isPage(href) ? `${attr}="${PREFIX}${href}"` : m));
+
+// The live site on Vercel (see `isLive` in lib/site.ts): the first version alone, at /.
+const LIVE =
+  process.env.LIVE === "1" ||
+  (process.env.LIVE !== "0" && process.env.VERCEL_ENV === "production" && /(^|\.)ttrtechnology\.com$/i.test(process.env.VERCEL_PROJECT_PRODUCTION_URL ?? ""));
+if (LIVE) {
+  build("");
+  console.log("[build-staging] live build: the first version alone");
+  process.exit(0);
+}
 
 build("");
 await rm(FIRST, { recursive: true, force: true });
