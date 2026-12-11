@@ -1,11 +1,10 @@
 import { Img } from "@/components/eb/Img";
 import type { Templates } from "@/lib/types";
 import { navModel } from "./model";
-import { Btn, Phone, phoneParts } from "./ui";
+import { Phone, phoneParts } from "./ui";
 
 /** The logo with dark lettering, for the light header (made from the live logo; staging only). */
 const LOGO_DARK = "/images/v2/logo-dark.png";
-import { TAGLINE } from "@/lib/data/site";
 
 /* Header as on the reference site: logo, menu in spaced capitals (with dropdowns), phone, an
    outlined call to action and "Menu", which opens the full-screen menu (the runtime toggles
@@ -45,8 +44,8 @@ export function Header({
                 <span className="link-underline">{g.label}</span>
               </button>
               {g.columns ? (
-                <div className="v2-nav-panel absolute left-1/2 top-full w-[46rem] -translate-x-1/2">
-                  <div className="grid grid-cols-[1fr_1fr_15rem] gap-8 border border-line bg-bone p-8 shadow-[0_40px_80px_-40px_rgba(10,26,51,0.55)]">
+                <div className="v2-nav-panel absolute left-1/2 top-full w-[34rem] -translate-x-1/2">
+                  <div className="grid grid-cols-2 gap-8 border border-line bg-bone p-8 shadow-[0_40px_80px_-40px_rgba(10,26,51,0.55)]">
                     {g.columns.map((c) => (
                       <div key={c.title}>
                         <p className="eyebrow mb-4 text-accent-ink">{c.title}</p>
@@ -61,21 +60,6 @@ export function Header({
                         </ul>
                       </div>
                     ))}
-                    <div className="dark-section flex flex-col justify-between rounded-xl p-6">
-                      <div>
-                        <p className="display-s">{cta.label}</p>
-                        <p className="small mt-3 text-fg-muted">{TAGLINE}</p>
-                      </div>
-                      <div className="mt-8 flex flex-col gap-4">
-                        <Btn href={cta.href} arrow={false} className="v2-btn-sm w-full">
-                          Get started
-                        </Btn>
-                        <a href={tel.href} className="eyebrow flex items-center justify-center gap-2 text-white/85 hover:text-white">
-                          <Phone />
-                          {tel.label}
-                        </a>
-                      </div>
-                    </div>
                   </div>
                 </div>
               ) : (

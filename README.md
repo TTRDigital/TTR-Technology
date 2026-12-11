@@ -24,7 +24,7 @@ One route (`app/(site)/[[...slug]]`) renders every URL from `lib/routes.ts`; any
 
 ## Navigation (spec V2, Nov 21 2026; Services menu 1.1 from the client's document, Nov 2026)
 
-Header: **Services** (mega menu, shared section `9003`), **Industries**, **Resources** (Whitepapers, Datasheets, Blog) and **Company** (Who We Are, Our Partners, Trust & Compliance, Locations, Contact): as on the current live site (client, Dec 8 2026), with Trust & Compliance in place of Privacy Policy and Locations added before Contact (client, Dec 9; Privacy stays in the footer). The Case Studies page stays in the site but is no longer in the menu, and the **Get an IT Assessment** button (→ `/contact/`).
+Header: **Services** (mega menu, shared section `9003`), **Industries**, **Resources** (Whitepapers, Datasheets, Blog) and **Company** (Who We Are, Our Partners, Trust & Compliance, Locations, Contact): as on the current live site (client, Dec 8 2026), with Trust & Compliance in place of Privacy Policy and Locations added before Contact (client, Dec 9; Privacy stays in the footer). The Case Studies page stays in the site but is no longer in the menu, and the **Get an IT Assessment** button (→ `/contact/`). The Services dropdown lists the two columns of services alone: the navy "Get an IT Assessment" panel beside them was removed (client, Dec 10 2026).
 
 Services (V1.1, existing pages only): **Managed IT**: Managed IT Services → `/managed-it-services/`, Infrastructure Management → `/network-operations-center-noc-services/`, IT Service Desk → `/it-helpdesk/`, Onsite IT Support → `/onsite-it-support/`, Mobility Management → `/mdm-as-a-service/`, Backup & Disaster Recovery → `/cloud-backup-services/disaster-recovery-solutions/` (client, Nov 30 2026), IT Consulting → `/it-consulting-services/`. **Cyber Security**: Managed SOC Services → `/cyber-security-24x7/`, Detection & Response → `/mdr-security/`, Incident Response → `/digital-forensic-incident-response/`, Vulnerability Assessment → `/vulnerability-assessment/`, Penetration Testing → `/penetration-testing/`, Cloud Security → `/cloud-security/`, Security Awareness Training → `/cybersecurity-awareness-training/`. Edit in `/cms` under Shared sections (Header, Mega menu: Services).
 
@@ -111,6 +111,16 @@ Repository **variables** (not secrets): `SANITY_PROJECT_ID`, `SG_FTP_DIR` (defau
 **Publish → live:** sanity.io/manage > API > Webhooks: URL `https://api.github.com/repos/TTRDigital/TTR-Technology/dispatches`, method POST, triggers create/update/delete, projection `{"event_type": "sanity-publish"}`, headers `Authorization: Bearer <GitHub fine-grained token with Contents: read and write on this repo>` and `Accept: application/vnd.github+json`.
 
 **Go-live:** the domain's DNS is at SiteGround (ns1/ns2.siteground.net) and stays there. Upload into the site's `public_html` (replacing WordPress there, or a new SiteGround site), check it on the temporary address first (note: `.htaccess` sends every other host to the main domain, so check before or right after the switch), then point the domain at it. Keep the existing MX/TXT records. Turn on Site Tools > Security > SSL Manager (Let's Encrypt) and HTTPS Enforce.
+
+## Going live on Vercel instead (DNS only)
+
+The site can also go live from the Vercel project that serves staging, without touching the SiteGround hosting (Dec 2026: the agency has no SiteGround access; the client's team changes two DNS records).
+
+1. Vercel > the project > Settings > Domains: add `ttrtechnology.com` and `www.ttrtechnology.com` (www redirects to the main domain). Vercel shows the DNS records to set.
+2. The domain's DNS zone is at SiteGround (ns1/ns2.siteground.net): the client changes the `A` record of `ttrtechnology.com` and the `www` record to the values Vercel shows. MX, TXT and every other record stay. Vercel issues the certificate once the records point to it (a CAA record, if the zone has one, must allow `letsencrypt.org`).
+3. Redeploy the production deployment (or push). From then on the build is the **live** build (`isLive` in `lib/site.ts`, the same test in `scripts/build-staging.mjs`): the first version of the redesign alone at `/` (no `/clean/`), pages open to search engines, robots.txt open, the Google tags on. It turns on by itself when the project's production domain is `ttrtechnology.com`; `LIVE=1` forces it and `LIVE=0` keeps a preview (Vercel > Settings > Environment Variables).
+
+On Vercel `.htaccess` does nothing; `vercel.json` carries the same rules: the old addresses (the live site's redirects, WordPress archive pages, `?p=` / `?page_id=` short links, uploaded images at any WordPress size, the old sitemaps), the security headers and CSP, caching, and the `/cms` deep links. **Change a redirect in both files.** Differences: WordPress-only addresses answer 404 instead of 410, and a `?p=` redirect keeps the query string. Any `*.vercel.app` address always sends `X-Robots-Tag: noindex`, so only the real domain is indexed. A Sanity publish rebuilds the site through a Vercel Deploy Hook (Settings > Git > Deploy Hooks; use its URL as the Sanity webhook) instead of the GitHub one.
 
 ## Editing in /cms
 

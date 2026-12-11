@@ -3,10 +3,19 @@
  * Graph. NEXT_PUBLIC_SITE_URL overrides the default.
  */
 /**
- * A preview build (Vercel, or STAGING=1): kept out of search engines and without the Google tags.
- * The live site is built for SiteGround by GitHub Actions, never on Vercel.
+ * The live site, when Vercel hosts it: the project's production deployment once
+ * ttrtechnology.com is one of its domains (Vercel > Settings > Domains), or LIVE=1.
+ * LIVE=0 keeps a production deployment a preview. Keep in sync with scripts/build-staging.mjs.
  */
-export const isPreview = !!process.env.VERCEL || process.env.STAGING === "1";
+export const isLive =
+  process.env.LIVE === "1" ||
+  (process.env.LIVE !== "0" && process.env.VERCEL_ENV === "production" && /(^|\.)ttrtechnology\.com$/i.test(process.env.VERCEL_PROJECT_PRODUCTION_URL ?? ""));
+
+/**
+ * A preview build (Vercel before go-live, or STAGING=1): kept out of search engines and without
+ * the Google tags. The live site is built by GitHub Actions for SiteGround, or by Vercel (isLive).
+ */
+export const isPreview = process.env.STAGING === "1" || (!!process.env.VERCEL && !isLive);
 
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://ttrtechnology.com").replace(/\/$/, "");
 
