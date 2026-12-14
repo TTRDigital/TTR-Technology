@@ -35,8 +35,9 @@ export function Footer({
   const tel = phoneParts(settings.phone);
   const logoImg = logo as ImgT | undefined;
   return (
-    <footer className="dark-section">
-      <div className="container-x pb-10 pt-20 md:pt-28">
+    <footer className="dark-section border-t border-white/10">
+      {/* a hairline and less room above: after the navy closing band the two no longer leave one tall empty band */}
+      <div className="container-x pb-10 pt-14 md:pt-16">
         <div className="grid grid-cols-12 gap-x-6 gap-y-12">
           <div className="col-span-12 md:col-span-5 lg:col-span-4">
             {logoImg ? (
