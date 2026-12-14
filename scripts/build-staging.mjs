@@ -44,9 +44,8 @@ const isPage = (href) => href.startsWith("/") && !href.startsWith("//") && !SHAR
 const prefixLinks = (html) => html.replace(/\b(href|action)="(\/[^"]*)"/g, (m, attr, href) => (isPage(href) ? `${attr}="${PREFIX}${href}"` : m));
 
 // The live site on Vercel (see `isLive` in lib/site.ts): the first version alone, at /.
-const LIVE =
-  process.env.LIVE === "1" ||
-  (process.env.LIVE !== "0" && process.env.VERCEL_ENV === "production" && /(^|\.)ttrtechnology\.com$/i.test(process.env.VERCEL_PROJECT_PRODUCTION_URL ?? ""));
+// LIVE=0 builds the two-version staging site again.
+const LIVE = process.env.LIVE === "1" || (process.env.LIVE !== "0" && !!process.env.VERCEL);
 if (LIVE) {
   build("");
   console.log("[build-staging] live build: the first version alone");
