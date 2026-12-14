@@ -54,9 +54,17 @@ export function columns(doc: unknown): { title: string; items: ListItem[] }[] {
   return out;
 }
 
+/**
+ * Menu items left out of the header, the full-screen menu and the footer for now.
+ * Industries: until its pages have content (client, Dec 14 2026). The pages stay in the site,
+ * out of search engines; take the name out of this list to show the item again.
+ */
+const HIDDEN_MENU = ["industries"];
+
 export function navModel(t: Templates) {
   const menu = find(t.header, "navMenu");
-  const groups: NavGroup[] = ((menu?.items as MenuItem[]) ?? []).map((it) => {
+  const items = ((menu?.items as MenuItem[]) ?? []).filter((it) => !HIDDEN_MENU.includes(strip(it.label).toLowerCase()));
+  const groups: NavGroup[] = items.map((it) => {
     const panel = it.panel
       ? (t.templates[it.panel] as EbDoc | undefined)
       : undefined;
