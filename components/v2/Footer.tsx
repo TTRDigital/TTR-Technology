@@ -101,7 +101,7 @@ export function Footer({
         </div>
 
         {/* the same links as the header menu, column for column (client, Dec 11 2026) */}
-        <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-white/15 pt-12 md:grid-cols-3 lg:grid-cols-5">
+        <div className={`mt-14 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-white/15 pt-12 ${menu.length === 4 ? "md:grid-cols-4" : menu.length <= 3 ? "md:grid-cols-3" : "md:grid-cols-3 lg:grid-cols-5"}`}>
           {menu.map((c) => (
             <nav key={c.title} aria-label={c.title}>
               <h2 className="eyebrow mb-5 text-accent-light">{c.title}</h2>
