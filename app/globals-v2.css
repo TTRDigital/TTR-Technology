@@ -772,18 +772,7 @@
     padding-top: 0.75rem;
   }
 
-  /* ------------------------------------------------------------ the flow: cards that glide sideways along a lit line as the page scrolls */
-  .v2-flow-bar {
-    height: 1px;
-    background: rgb(255 255 255 / 0.15);
-  }
-  .v2-flow-bar span {
-    display: block;
-    height: 100%;
-    background: var(--color-accent-light);
-    transform: scaleX(var(--p, 0));
-    transform-origin: left;
-  }
+  /* ------------------------------------------------------------ stat cards: a swiped row with a lit line on phones, a grid from tablets up */
   .v2-flow-view {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
@@ -900,71 +889,50 @@
     margin-top: 1.25rem;
     color: #fff;
   }
-  /* while the section is in view (wide screens): the card in front is lit, the others wait */
-  .v2-glide[data-live] .v2-fcard:not(.is-on) {
-    opacity: 0.42;
-  }
-  .v2-glide[data-live] .v2-fcard.is-on {
-    border-color: color-mix(in srgb, var(--color-accent-light) 55%, transparent);
-    background: #17305c;
-    transform: translateY(-0.75rem);
-  }
-  .v2-glide[data-live] .v2-fcard.is-on::before {
-    border-color: var(--color-accent-light);
-    background: var(--color-accent-light);
-    box-shadow: 0 0 0 6px rgb(142 214 246 / 0.18);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .v2-flow-track::after {
       animation: v2-flow 5s linear infinite;
     }
   }
-  /* the slim bar (title, counter, progress) shows only while the section is pinned */
-  .v2-flow-head,
-  .v2-flow-barwrap {
-    display: none;
-  }
-  .v2-glide[data-live] .v2-flow-head {
-    display: flex;
-  }
-  .v2-glide[data-live] .v2-flow-barwrap {
-    display: block;
-  }
-  /* pinned on wide screens that are tall enough for a card; sizes follow the screen height */
-  @media (min-width: 1024px) and (min-height: 600px) {
-    html.v2-js .v2-glide {
-      height: calc(100svh + var(--n, 6) * max(34svh, 300px));
-    }
-    html.v2-js .v2-flow-sticky {
-      position: sticky;
-      top: var(--header-h);
-      display: flex;
-      flex-direction: column;
-      height: calc(100svh - var(--header-h));
-      overflow: hidden;
-    }
-    html.v2-js .v2-flow-view {
-      display: flex;
-      flex: 1;
-      align-items: center;
-      overflow: hidden;
+  /* from tablets up the cards sit in a grid inside the page width: nothing is pinned, so no
+     screen is left half empty (client, Dec 12 2026: "eliminate extra unusual empty spaces") */
+  @media (min-width: 768px) {
+    .v2-flow-view {
+      overflow: visible;
       scroll-snap-type: none;
-      padding-block: 1.25rem 1rem;
+      padding-block: 0 var(--section-y);
     }
-    html.v2-js .v2-flow-track {
-      transition: transform 0.7s var(--ease-out-expo);
-      will-change: transform;
+    .v2-flow-track {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+      max-width: var(--container);
+      margin-inline: auto;
     }
-    html.v2-js .v2-fcard {
-      min-height: min(21.5rem, calc(100svh - var(--header-h) - 11rem));
+    .v2-flow-track::before,
+    .v2-flow-track::after,
+    .v2-fcard::before {
+      display: none;
     }
-    html.v2-js .v2-fstat {
-      font-size: clamp(2.5rem, 8svh, 4.75rem);
+    .v2-fcard {
+      width: auto;
+      min-height: 0;
+      padding: 1.75rem;
+    }
+    .v2-fcard:hover {
+      border-color: color-mix(in srgb, var(--color-accent-light) 55%, transparent);
+      background: #17305c;
+    }
+    .v2-fnum {
+      top: 1.75rem;
+    }
+    .v2-fstat {
+      font-size: clamp(2.75rem, 1.4rem + 2vw, 3.75rem);
     }
   }
-  @media (min-width: 1024px) and (max-height: 820px) {
-    html.v2-js .v2-fcard :is(.display-s, .v2-h3) {
-      margin-top: 1rem;
+  @media (min-width: 1200px) {
+    .v2-flow-track {
+      grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
     }
   }
 

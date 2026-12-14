@@ -507,16 +507,15 @@ function Flash({ data }: { data: CardD[] }) {
   );
 }
 
-/** Short points as a flow: on wide screens the section stays in view while the page scrolls and
- *  the cards glide sideways along a line (the one in front is lit); on phones, and without the
- *  script, the row is swiped. Each card leads with the figure its text quotes, else an icon.
- *  The runtime moves the row and .is-on. */
+/** Short points as stat cards: a grid from tablets up (four across on wide screens), a swiped row
+ *  on phones. Each card leads with the figure its text quotes, else an icon. (Until Dec 2026 the
+ *  section stayed pinned while the cards glided sideways; the pinned screen was mostly empty.) */
 function Flow({ data, head, ctx, label }: { data: CardD[]; head: EbNode[]; ctx: RenderCtx; label?: string }) {
   const n = data.length;
   const title = head.find((x) => x._type === "heading" && !isPlaceholder(x.text));
+  const cols = n <= 4 ? n : n % 3 === 0 && n % 4 !== 0 ? 3 : 4;
   return (
     <>
-      {/* the title and intro scroll past first; only a slim bar and the cards stay in view */}
       {head.length ? (
         <div className="container-x pb-8 pt-[var(--section-y)] md:pb-10">
           <SecHead nodes={head} ctx={ctx} label={label} />
@@ -524,46 +523,30 @@ function Flow({ data, head, ctx, label }: { data: CardD[]; head: EbNode[]; ctx: 
       ) : (
         <div className="pt-12" />
       )}
-      <div className="v2-glide" data-v2-flow style={{ "--n": n } as CSSProperties}>
-        <div className="v2-flow-sticky">
-          <div className="v2-flow-head container-x shrink-0 items-end justify-between gap-6 pb-4 pt-5" aria-hidden="true">
-            <p className="v2-eyebrow">{title ? plain(calm(s(title.text))) : (label ?? "Overview")}</p>
-            <p className="tnum shrink-0 font-display text-4xl leading-none text-accent-light">
-              <span data-v2-fcount>01</span>
-              <span className="text-xl text-white/70"> / {pad(n)}</span>
-            </p>
-          </div>
-          <div className="v2-flow-barwrap container-x shrink-0" aria-hidden="true">
-            <div className="v2-flow-bar">
-              <span />
-            </div>
-          </div>
-          <div className="v2-flow-view" tabIndex={0} role="region" aria-label={title ? plain(title.text) : (label ?? "Overview")}>
-          <ol className="v2-flow-track">
-            {data.map((d, i) => {
-              const stat = statOf(d);
-              return (
-                <li key={d.key} className={`v2-fcard ${i === 0 ? "is-on" : ""}`}>
-                  <span className="v2-fnum eyebrow tnum" aria-hidden="true">
-                    {pad(i + 1)}
-                  </span>
-                  {stat ? (
-                    <p className="v2-fstat !mt-0" aria-hidden="true">
-                      {stat.num}
-                      {stat.unit ? <small>{stat.unit}</small> : null}
-                    </p>
-                  ) : (
-                    <LineIcon name={iconFor(plain(d.title), "shieldCheck")} className="v2-ficon" />
-                  )}
-                  <CardTitle d={d} cls="display-s" />
-                  <CardBody d={d} />
-                  <CardMore d={d} />
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-        </div>
+      <div className="v2-flow-view" tabIndex={0} role="region" aria-label={title ? plain(title.text) : (label ?? "Overview")}>
+        <ol className="v2-flow-track" style={{ "--cols": cols } as CSSProperties}>
+          {data.map((d, i) => {
+            const stat = statOf(d);
+            return (
+              <li key={d.key} className="v2-fcard">
+                <span className="v2-fnum eyebrow tnum" aria-hidden="true">
+                  {pad(i + 1)}
+                </span>
+                {stat ? (
+                  <p className="v2-fstat !mt-0" aria-hidden="true">
+                    {stat.num}
+                    {stat.unit ? <small>{stat.unit}</small> : null}
+                  </p>
+                ) : (
+                  <LineIcon name={iconFor(plain(d.title), "shieldCheck")} className="v2-ficon" />
+                )}
+                <CardTitle d={d} cls="display-s" />
+                <CardBody d={d} />
+                <CardMore d={d} />
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </>
   );

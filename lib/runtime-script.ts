@@ -81,16 +81,9 @@ function v2(){
   var root=document.documentElement;root.classList.add("v2-js");
   if(b)b.addEventListener("click",function(){var open=root.classList.toggle("v2-menu-open");b.setAttribute("aria-expanded",open?"true":"false")});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&root.classList.contains("v2-menu-open")){root.classList.remove("v2-menu-open");if(b){b.setAttribute("aria-expanded","false");b.focus()}}});
-  var fl=document.querySelector(".v2-float"),pin=false;
-  /* the flow: while its section stays in view the cards glide sideways with the scroll and the one in front is lit */
-  var fls=document.querySelectorAll("[data-v2-flow]");
-  function fupd(){for(var q=0;q<fls.length;q++){var el=fls[q],v=el.querySelector(".v2-flow-view"),tr=el.querySelector(".v2-flow-track");if(!v||!tr)continue;var cs=tr.children,n=cs.length,tot=matchMedia("(min-width:1024px) and (min-height:600px)").matches?el.getBoundingClientRect().height-(innerHeight-h.offsetHeight):0;
-    if(tot<=0){if(el.hasAttribute("data-live")){el.removeAttribute("data-live");tr.style.transform=""}continue}
-    el.setAttribute("data-live","");var p=Math.min(1,Math.max(0,(h.offsetHeight-el.getBoundingClientRect().top)/tot)),max=Math.max(0,tr.scrollWidth-v.clientWidth),f=(p>0&&p<1&&(pin=true),p*(n-1)),k=Math.round(f),a=Math.min(n-1,Math.floor(f)),b=Math.min(n-1,a+1),c=el.querySelector("[data-v2-fcount]");
-    function mid(e){return e.offsetLeft+e.offsetWidth/2}var x=Math.min(max,Math.max(0,mid(cs[a])+(mid(cs[b])-mid(cs[a]))*(f-a)-v.clientWidth/2));
-    tr.style.transform="translate3d("+(-x).toFixed(1)+"px,0,0)";el.style.setProperty("--p",p.toFixed(4));for(var i=0;i<n;i++)cs[i].classList.toggle("is-on",i===k);if(c)c.textContent=(k<9?"0":"")+(k+1)}}
+  var fl=document.querySelector(".v2-float");
   /* header: stays at the top; light once scrolled */
-  function sc(){var y=window.scrollY;h.classList.toggle("is-scrolled",y>40);pin=false;fupd();if(fl)fl.classList.toggle("is-on",y>innerHeight*.7&&!pin)}sc();window.addEventListener("scroll",sc,{passive:true});window.addEventListener("resize",fupd);
+  function sc(){var y=window.scrollY;h.classList.toggle("is-scrolled",y>40);if(fl)fl.classList.toggle("is-on",y>innerHeight*.7)}sc();window.addEventListener("scroll",sc,{passive:true});
   /* flash cards: a tap turns the card over (on desktop it also turns on hover) */
   document.addEventListener("click",function(e){var c=e.target&&e.target.closest&&e.target.closest("[data-v2-flash]");if(!c||e.target.closest("a"))return;c.classList.toggle("is-flipped")});
   var els=document.querySelectorAll("[data-reveal]");
