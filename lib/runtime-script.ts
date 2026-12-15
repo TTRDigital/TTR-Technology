@@ -7,7 +7,9 @@
  * - entrance animations (elementor-invisible -> animated fadeInUp), counters,
  *   lazy section backgrounds (e-lazyloaded), background video
  * - carousels (partner logos, testimonials) and accordions (one open at a time)
- * - scripts inside custom HTML blocks (HoneyCRM, Zoho CRM forms)
+ * - scripts inside custom HTML blocks
+ * - the forms (contact page, blog post sidebar): sent to the site's own form handler
+ *   (api/contact.js), which emails them
  * - the datasheet / whitepaper download form (required fields, then the PDF)
  *
  * - the blog search box (post titles, in the page)
@@ -16,11 +18,11 @@
  * The pages are plain static HTML (scripts/static-html.mjs removes React's
  * client code after the build), so this is the only script the pages run.
  */
-export function runtimeScript(tags: { gtm?: string; ga?: string; ghl?: string }) {
+export function runtimeScript(tags: { gtm?: string; ga?: string }) {
   return `(function(){
 function start(){try{v2()}catch(e){}try{menu();}catch(e){}try{reveal();}catch(e){}try{bg();}catch(e){}try{carousels();}catch(e){}try{accordions();}catch(e){}try{scripts();}catch(e){}try{forms();}catch(e){}try{search();}catch(e){}try{posts();}catch(e){}}
 start();
-var GTM=${JSON.stringify(tags.gtm ?? "")},GA=${JSON.stringify(tags.ga ?? "")},GHL=${JSON.stringify(tags.ghl ?? "")};
+var GTM=${JSON.stringify(tags.gtm ?? "")},GA=${JSON.stringify(tags.ga ?? "")};
 /* Analytics load on the visitor's first interaction (scroll, tap, key, mouse) or 5 s after the
    page has loaded, whichever comes first, so ~700 KB of tag scripts never delay the page itself. */
 var tagged=false;
@@ -237,24 +239,34 @@ function tel(input){
   function load(){if(window.intlTelInput){init();return}var s=document.createElement("script");s.src="/vendor/intl-tel-input/intlTelInput.min.js";s.onload=init;document.head.appendChild(s)}
   if(document.readyState==="complete")load();else window.addEventListener("load",load);
 }
-/* Every form submission also goes to the GoHighLevel webhook (one JSON payload; "form" says which form). */
-function ghl(form,data){
-  if(!GHL)return;
-  data.form=form;data.page=location.href;data.page_title=document.title;data.submitted_at=new Date().toISOString();
+/* The site's own forms: every submission goes to the site's form handler (api/contact.js on Vercel),
+   which sends it as an email. "form" says which form it was. */
+function send(form,data,done){
+  data.form=form;data.page=location.href;data.page_title=document.title;
   for(var k in data)if(data[k]==null||data[k]==="")delete data[k];
-  try{fetch(GHL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data),keepalive:true}).catch(function(){})}catch(e){}
+  var end=function(ok){if(done)done(ok)};
+  try{fetch("/api/contact/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data),keepalive:true}).then(function(r){end(r.ok)},function(){end(false)})}catch(e){end(false)}
 }
 function val(f,sel){var el=f.querySelector(sel);return el?String(el.value||"").trim():""}
 function splitName(n){var p=n.split(/\\s+/);return{first_name:p.shift()||"",last_name:p.join(" ")}}
 function leadForms(){
-  // Contact page (HoneyCRM form): still goes to HoneyCRM as before
-  var c=document.querySelectorAll("form.contact-form");
-  for(var i=0;i<c.length;i++)(function(f){f.addEventListener("submit",function(){if(f.checkValidity&&!f.checkValidity())return;
-    ghl("contact",{first_name:val(f,".firstName"),last_name:val(f,".lastName"),email:val(f,".email"),phone:val(f,".phone"),company_name:val(f,".companyname"),message:val(f,".comment")})})})(c[i]);
-  // Blog post sidebar (Zoho web-to-lead form): still goes to Zoho as before; only once Zoho's own check passed
-  var z=document.querySelectorAll('form[action*="crm.zoho.com"]');
-  for(var j=0;j<z.length;j++)(function(f){f.addEventListener("submit",function(e){if(e.defaultPrevented)return;
-    ghl("blog-sidebar",{first_name:val(f,'[name="First Name"]'),last_name:val(f,'[name="Last Name"]'),email:val(f,'[name="Email"]'),phone:val(f,'[name="Mobile"]'),company_name:val(f,'[name="Company"]'),message:val(f,'[name="Description"]')})})})(z[j]);
+  // Contact page and blog post sidebar: sent to the form handler, then the answer is shown under the button
+  var c=document.querySelectorAll("form[data-lead-form]");
+  for(var i=0;i<c.length;i++)(function(f){
+    var btn=f.querySelector('[type="submit"]'),msg=f.querySelector(".form-status"),busy=false;
+    f.addEventListener("submit",function(e){
+      e.preventDefault();if(busy)return;
+      if(f.checkValidity&&!f.checkValidity()){if(f.reportValidity)f.reportValidity();return}
+      busy=true;if(btn)btn.disabled=true;if(msg)msg.hidden=true;
+      var kind=f.getAttribute("data-lead-form");
+      send(kind,{first_name:val(f,'[name="first_name"]'),last_name:val(f,'[name="last_name"]'),email:val(f,'[name="email"]'),phone:val(f,'[name="phone"]'),company_name:val(f,'[name="company_name"]'),message:val(f,'[name="message"]'),website:val(f,'[name="website"]')},function(ok){
+        busy=false;if(btn)btn.disabled=false;
+        if(msg){msg.className="form-status "+(ok?"is-ok":"is-error");msg.hidden=false;
+          msg.innerHTML=ok?"Thank you for your submission! We will contact you soon.":'Sorry, your message could not be sent. Please email <a href="mailto:info@ttrtechnology.com">info@ttrtechnology.com</a> or call <a href="tel:+18662177225">(866) 217-7225</a>.'}
+        if(ok){f.reset();try{(window.dataLayer=window.dataLayer||[]).push({event:"lead_form_sent",lead_form:kind})}catch(x){}}
+      });
+    });
+  })(c[i]);
 }
 function forms(){
   try{leadForms()}catch(e){}
@@ -275,7 +287,7 @@ function forms(){
       if(!ok){first.focus();return}
       var pdf=(hidden&&hidden.value)||f.getAttribute("data-pdf");
       var tel=f.querySelector('input[type="tel"]'),full=val(f,'[name="names[first_name]"]'),nm=splitName(full);
-      ghl(location.pathname.indexOf("/whitepaper/")===0?"whitepaper-download":"datasheet-download",{name:full,first_name:nm.first_name,last_name:nm.last_name,email:val(f,'[name="email"]'),
+      send(location.pathname.indexOf("/whitepaper/")===0?"whitepaper-download":"datasheet-download",{name:full,first_name:nm.first_name,last_name:nm.last_name,email:val(f,'[name="email"]'),
         phone:tel&&tel._iti&&window.intlTelInputUtils?(tel._iti.getNumber()||tel.value):val(f,'[name="phone"]'),company_name:val(f,'[name="input_text"]'),country:val(f,'[name="country-list"]'),
         resource:document.title.split("|")[0].trim(),pdf:pdf?new URL(pdf,location.href).href:""});
       if(pdf){try{var u=new URL(pdf,location.href);if(u.host===location.host||(/(^|\\.)ttrtechnology\\.com$/.test(u.host)&&/(^|\\.)ttrtechnology\\.com$/.test(location.host)))pdf=u.pathname+u.search}catch(x){}window.open(pdf,"_blank","noopener")}
