@@ -69,6 +69,10 @@ Client direction so far: Nov 30 2026 "the current site looks like a cartoon"; De
 - **WordPress:** `?p=` / `?page_id=` short links (all 149 IDs) 301 to their page; uploaded images (any WordPress size, e.g. `-300x191`) 301 to the same file under `/images/`; PDFs keep their exact old addresses; the old sitemaps 301 to `/sitemap.xml`; category, author, date and search pages (noindex before) 301 to `/blog/`; the indexed page-builder fragments (`/elementskit-content/…`) 301 to `/`; `wp-admin`, `wp-json`, `wp-login.php`, `xmlrpc.php`, feeds and plugin files answer **410 Gone**.
 - To add a redirect, add a line in the "Old WordPress URLs" block (above the trailing-slash rule).
 
+## Trust & Compliance page
+
+Client, Dec 15 2026: the fonts were too big and the four sections are what matters, above all Compliance & Frameworks. In the redesign the page is a banner (title and the intro text), then the four sections shown open, no flip cards: Compliance & Frameworks first, full width on navy with a "Request security documentation" button (to `/contact/`), then People, Data Security and Infrastructure as checklists. In the page data the section's container carries the class `v2-pillars` and the leading box `v2-featured` (`Pillars` in `components/v2/Blocks.tsx`); the checklists are bulleted text, the client's wording split into points.
+
 ## Forms
 
 The forms are the site's own (client, Dec 15 2026: no HoneyCRM, no Zoho CRM, no GoHighLevel). A form posts its fields as JSON to `/api/contact/` (`api/contact.js`, a Vercel function) and the function sends the submission as an email through [Resend](https://resend.com); the visitor's address is the reply-to. The payload: `form` (`contact`, `blog-sidebar`, `datasheet-download`, `whitepaper-download`), `first_name`, `last_name`, `name`, `email`, `phone`, `company_name`, `message`, `country`, `resource`, `pdf`, `page`, `page_title`.
