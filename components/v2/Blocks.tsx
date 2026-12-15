@@ -621,7 +621,7 @@ function V2Icon({ value, icons }: { value: IconValue; icons: Record<string, stri
 
 /* ------------------------------------------------------------------ page sections */
 
-type Kind = "stats" | "cta" | "logos" | "faq" | "split" | "prose" | "chips" | "flow" | "points" | "other";
+type Kind = "stats" | "cta" | "logos" | "faq" | "split" | "prose" | "chips" | "flow" | "points" | "pillars" | "other";
 type Sec = { key: string; kind: Kind; head: EbNode[]; body: EbNode[]; rows?: EbNode[]; groups?: EbNode[][] };
 
 /** Page sections, with sections that only include a shared section (template) expanded. */
@@ -667,6 +667,8 @@ function pointGroups(all: EbNode[]): { head: EbNode[]; groups: EbNode[][] } | nu
 
 /** The section's own title (leading headings and text) and the content under it. */
 function describe(node: EbNode): Sec {
+  // a section marked "v2-pillars": its boxes are the page's content, shown open (see Pillars)
+  if (/\bv2-pillars\b/.test(node.cls ?? "")) return { key: node._key, kind: "pillars", head: [], body: kids(node).filter(isBox) };
   let head: EbNode[] = [];
   let base = node;
   if (node._merged) {
@@ -832,6 +834,7 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
           );
         if (sec.kind === "stats") return <StatsBand key={sec.key} sec={sec} ctx={ctx} label={label} />;
         if (sec.kind === "cta") return <CtaBand key={sec.key} sec={sec} ctx={ctx} />;
+        if (sec.kind === "pillars") return <Pillars key={sec.key} sec={sec} ctx={ctx} />;
         if (sec.kind === "flow")
           return (
             <section key={sec.key} className="dark-section relative" data-section="flow">
@@ -902,6 +905,68 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
         );
       })}
     </>
+  );
+}
+
+/** A section marked "v2-pillars" (Trust & Compliance; client, Dec 15 2026: these sections are the
+ *  page). Each box is shown open: an icon, its title, then its text or checklist. A box marked
+ *  "v2-featured" leads the section, full width on navy, with its button. */
+function Pillars({ sec, ctx }: { sec: Sec; ctx: RenderCtx }) {
+  const items = sec.body.map((b) => {
+    const w = widgets(b);
+    return {
+      key: b._key,
+      title: w.find((x) => x._type === "heading" && !isPlaceholder(x.text)),
+      texts: w.filter((x) => x._type === "textEditor"),
+      buttons: w.filter((x) => x._type === "button"),
+      lead: /\bv2-featured\b/.test(b.cls ?? ""),
+    };
+  });
+  type Item = (typeof items)[number];
+  const lead = items.filter((it) => it.lead);
+  const rest = items.filter((it) => !it.lead);
+  const icon = (it: Item) => (
+    <span className="v2-pillar-icon" aria-hidden="true">
+      <LineIcon name={iconFor(plain(it.title?.text), "shieldCheck")} />
+    </span>
+  );
+  const text = (it: Item, cls: string) =>
+    it.texts.map((t) => (
+      <div key={t._key} className={cls}>
+        <Rich value={t.body as RichT} />
+      </div>
+    ));
+  return (
+    <section className="py-section" data-section="pillars" data-tone="white">
+      <div className={`${WRAP} flex flex-col gap-6`}>
+        {lead.map((it) => (
+          <article key={it.key} className="v2-pillar v2-pillar-lead dark-section" data-reveal>
+            <div className="v2-pillar-head">
+              {icon(it)}
+              {it.title ? <Title node={it.title} ctx={ctx} cls="display-m" /> : null}
+            </div>
+            <div className="flex flex-col items-start gap-7">
+              {text(it, "v2-prose lead")}
+              <Buttons nodes={it.buttons} />
+            </div>
+          </article>
+        ))}
+        {rest.length ? (
+          <div className={`grid gap-6 ${rest.length % 3 === 0 ? "lg:grid-cols-3" : "md:grid-cols-2"}`}>
+            {rest.map((it) => (
+              <article key={it.key} className="v2-pillar" data-reveal>
+                <div className="v2-pillar-head">
+                  {icon(it)}
+                  {it.title ? <Title node={it.title} ctx={ctx} cls="v2-h3" /> : null}
+                </div>
+                {text(it, "v2-prose")}
+                <Buttons nodes={it.buttons} />
+              </article>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </section>
   );
 }
 
