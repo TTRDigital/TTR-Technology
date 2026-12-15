@@ -39,3 +39,9 @@ export const GHL_WEBHOOK_URL =
 /** Brand line and tagline from the client's navigation / Trust one-pagers (Nov 2026), used by the redesign. */
 export const BRAND_LINE = "Unified Technology Solutions";
 export const TAGLINE = "Manage. Protect. Transform.";
+
+/** TTR OS tracker (page views, calls, form leads and the lead alerts). The key is public, it only says which site the visits belong to. */
+export const TTR_OS_TRACKER = {
+  src: "https://ttr-portal.vercel.app/api/site/script/0e7b6ee7790a",
+  site: "YcFS7e2DNCXrNskZcC405Q",
+};

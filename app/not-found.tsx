@@ -5,14 +5,19 @@ import { V2Frame, V2Plain } from "@/components/v2/Frame";
 import { Btn } from "@/components/v2/ui";
 import { SiteFrame } from "@/components/layout/SiteFrame";
 import { runtimeScript } from "@/lib/runtime-script";
-import { GA_ID, GHL_WEBHOOK_URL, GTM_ID } from "@/lib/data/site";
+import { GA_ID, GHL_WEBHOOK_URL, GTM_ID, TTR_OS_TRACKER } from "@/lib/data/site";
 
 export const metadata = { title: { absolute: "Page not found | TTR Technology" }, robots: { index: false } };
 
 /* Served with a real 404 status (.htaccess ErrorDocument), with the site's header and footer. */
 export default async function NotFound() {
   const [templates, posts, settings] = await Promise.all([getTemplates(), getPosts(), getSettings()]);
-  const runtime = <script id="ttr-runtime" dangerouslySetInnerHTML={{ __html: runtimeScript({ gtm: GTM_ID, ga: GA_ID, ghl: GHL_WEBHOOK_URL }) }} />;
+  const runtime = (
+    <>
+      <script async src={TTR_OS_TRACKER.src} data-site={TTR_OS_TRACKER.site} />
+      <script id="ttr-runtime" dangerouslySetInnerHTML={{ __html: runtimeScript({ gtm: GTM_ID, ga: GA_ID, ghl: GHL_WEBHOOK_URL }) }} />
+    </>
+  );
   if (V2)
     return (
       <>
