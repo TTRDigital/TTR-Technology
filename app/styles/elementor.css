@@ -1375,6 +1375,10 @@ button.swiper-pagination-bullet{border:none;margin:0;padding:0;box-shadow:none;-
 .form-field input::placeholder,
         .form-field textarea::placeholder{color: #c1c1c1;font-size: 14px}
 .contact-form button{font-family: "Poppins", Sans-serif;font-size: 16px;font-weight: 500;line-height: 1.2em;color: var(--e-global-color-5cb58c1);background-color: var(--e-global-color-f7ae8fb);border: 1px solid var(--e-global-color-f7ae8fb);border-radius: 5px;padding: 12px 15px}
+.contact-form .form-status{margin-top: 20px}
+.contact-form .form-status.is-error{color: #b42318}
+.contact-form .form-status a{text-decoration: underline}
+.contact-form button:disabled{opacity: .6;cursor: progress}
 .contact-form button:active,
         .contact-form button:focus,
         .contact-form button:hover{background-color: transparent;color: var( --e-global-color-ddf6ea8 )}

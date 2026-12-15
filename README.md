@@ -69,15 +69,29 @@ Client direction so far: Nov 30 2026 "the current site looks like a cartoon"; De
 - **WordPress:** `?p=` / `?page_id=` short links (all 149 IDs) 301 to their page; uploaded images (any WordPress size, e.g. `-300x191`) 301 to the same file under `/images/`; PDFs keep their exact old addresses; the old sitemaps 301 to `/sitemap.xml`; category, author, date and search pages (noindex before) 301 to `/blog/`; the indexed page-builder fragments (`/elementskit-content/…`) 301 to `/`; `wp-admin`, `wp-json`, `wp-login.php`, `xmlrpc.php`, feeds and plugin files answer **410 Gone**.
 - To add a redirect, add a line in the "Old WordPress URLs" block (above the trailing-slash rule).
 
+## Trust & Compliance page
+
+Client, Dec 15 2026: the fonts were too big and the four sections are what matters, above all Compliance & Frameworks. In the redesign the page is a banner (title and the intro text), then the four sections shown open, no flip cards: Compliance & Frameworks first, full width on navy with a "Request security documentation" button (to `/contact/`), then People, Data Security and Infrastructure as checklists. In the page data the section's container carries the class `v2-pillars` and the leading box `v2-featured` (`Pillars` in `components/v2/Blocks.tsx`); the checklists are bulleted text, the client's wording split into points.
+
 ## Forms
 
-Every submission is also sent to the **GoHighLevel** "Inbound Webhook" workflow (`GHL_WEBHOOK_URL` in `lib/data/site.ts`, or the `NEXT_PUBLIC_GHL_WEBHOOK_URL` build variable; empty turns it off) as one JSON payload: `form` (`contact`, `blog-sidebar`, `datasheet-download`, `whitepaper-download`), `first_name`, `last_name`, `name`, `email`, `phone`, `company_name`, `message`, `country`, `resource`, `pdf`, `page`, `page_title`, `submitted_at`. A submission is sent only once the form's own checks pass.
+The forms are the site's own (client, Dec 15 2026: no HoneyCRM, no Zoho CRM, no GoHighLevel). A form posts its fields as JSON to `/api/contact/` (`api/contact.js`, a Vercel function) and the function sends the submission as an email through [Resend](https://resend.com); the visitor's address is the reply-to. The payload: `form` (`contact`, `blog-sidebar`, `datasheet-download`, `whitepaper-download`), `first_name`, `last_name`, `name`, `email`, `phone`, `company_name`, `message`, `country`, `resource`, `pdf`, `page`, `page_title`.
+
+Vercel > Settings > Environment Variables (then redeploy):
+
+| Variable | What |
+|---|---|
+| `RESEND_API_KEY` | the Resend key. Required: without it a form answers "could not be sent, please email or call". Never put it in the code. |
+| `CONTACT_TO` | who gets the emails, comma separated. Default `info@ttrtechnology.com`. |
+| `CONTACT_FROM` | the sender, on a domain verified in Resend. Default `TTR Technology Website <website@ttrtechnology.com>`. |
+
+`https://ttrtechnology.com/api/contact/` in a browser answers `{"ok":true,"ready":true}` once the key is set. The function takes posts from the site's own pages only, skips a submission with the hidden "website" field filled (bots), and needs a valid email address. On another host (SiteGround, static files only) there is no function, so the forms would answer "could not be sent".
 
 | Form | Where it goes |
 |---|---|
-| Contact page | HoneyCRM, through the same script as before, and GHL |
-| Blog post sidebar | Zoho CRM web-to-lead, unchanged, and GHL |
-| Datasheet / whitepaper download | GHL (it went to WordPress before). The fields and required checks are the same, including the phone field's country picker (intl-tel-input in `public/vendor/`, visitor's country from ipinfo.io as before); after submitting, the PDF opens. **In the redesign (staging) there is no form** (client, Dec 9 2026): the page shows an "Open the whitepaper / datasheet" button that opens the PDF in a new tab (`openPdf` in `components/v2/Blocks.tsx`), so no lead is sent; a resource whose PDF file is not in the site keeps the form. |
+| Contact page | email, through `/api/contact/`. The form is the HTML block of the page (`data-lead-form="contact"`); the answer shows under the button. |
+| Blog post sidebar | email, through `/api/contact/` (`data-lead-form="blog-sidebar"`, in the post template). |
+| Datasheet / whitepaper download | email, through `/api/contact/`, first design only. The fields and required checks are the same, including the phone field's country picker (intl-tel-input in `public/vendor/`, visitor's country from ipinfo.io as before); after submitting, the PDF opens. **In the redesign there is no form** (client, Dec 9 2026): the page shows an "Open the whitepaper / datasheet" button that opens the PDF in a new tab (`openPdf` in `components/v2/Blocks.tsx`), so no lead is sent; a resource whose PDF file is not in the site keeps the form. |
 | Blog search | searches the post titles in the page |
 
 ## Setup
