@@ -240,9 +240,11 @@ function tel(input){
   if(document.readyState==="complete")load();else window.addEventListener("load",load);
 }
 /* The site's own forms: every submission goes to the site's form handler (api/contact.js on Vercel),
-   which sends it as an email. "form" says which form it was. */
+   which hands it to TTR OS (the lead, and the team's email and text alerts). "form" says which form it was.
+   referrer and landing_page are the visit's first ones, kept by the TTR OS tracker, so the lead keeps where it came from. */
 function send(form,data,done){
   data.form=form;data.page=location.href;data.page_title=document.title;
+  try{var ss=window.sessionStorage;data.referrer=ss.getItem("ttr_r")||document.referrer||"";data.landing_page=ss.getItem("ttr_u")||""}catch(e){data.referrer=document.referrer||""}
   for(var k in data)if(data[k]==null||data[k]==="")delete data[k];
   var end=function(ok){if(done)done(ok)};
   try{fetch("/api/contact/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data),keepalive:true}).then(function(r){end(r.ok)},function(){end(false)})}catch(e){end(false)}
@@ -253,6 +255,7 @@ function leadForms(){
   // Contact page and blog post sidebar: sent to the form handler, then the answer is shown under the button
   var c=document.querySelectorAll("form[data-lead-form]");
   for(var i=0;i<c.length;i++)(function(f){
+    f.setAttribute("data-ttr-skip","");   // the handler sends it to TTR OS; the tracker must not send it a second time
     var btn=f.querySelector('[type="submit"]'),msg=f.querySelector(".form-status"),busy=false;
     f.addEventListener("submit",function(e){
       e.preventDefault();if(busy)return;
