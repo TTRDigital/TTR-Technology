@@ -1951,7 +1951,7 @@
 .v2 .v2-form :is(button[type="submit"], input[type="submit"], .ff-btn-submit):hover {
   background: var(--color-basalt);
 }
-.v2 .v2-form :is(.ff-el-group, .form-field, .zcwf_row) {
+.v2 .v2-form :is(.ff-el-group, .form-field) {
   margin-bottom: 1rem;
 }
 .v2 .v2-form .ff-el-is-required.asterisk-right label::after,
@@ -2068,63 +2068,28 @@
   line-height: 1.2;
 }
 
-/* the sidebar form (Zoho web form): it ships its own styles, so these outrank them */
-.v2 .v2-form #crmWebToEntityForm.zcwf_lblLeft {
-  max-width: none !important;
-  padding: 0;
-  color: var(--color-navy) !important;
-  background: transparent !important;
-  font-family: inherit;
-}
-.v2 .v2-form #crmWebToEntityForm * {
-  font-family: inherit !important;
-}
-.v2 .v2-form .zcwf_lblLeft .zcwf_title {
-  display: none;
-}
-.v2 .v2-form .zcwf_lblLeft :is(.zcwf_col_lab, .zcwf_col_fld) {
-  float: none;
-  width: 100% !important;
-  margin: 0;
-  padding: 0;
-}
-.v2 .v2-form .zcwf_lblLeft .zcwf_col_lab {
-  font-size: 0.9063rem !important;
-  font-weight: 600;
-}
-.v2 .v2-form .zcwf_lblLeft .zcwf_col_fld :is(input[type="text"], textarea) {
-  float: none;
-  border: 1px solid #c9d1dc !important;
+/* the answer under a form's button (sent / not sent) */
+.v2 .v2-form .form-status {
   border-radius: 0.5rem;
-  padding: 0.72rem 0.95rem;
+  padding: 0.85rem 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
-.v2 .v2-form .zcwf_lblLeft .zcwf_col_fld :is(input[type="text"], textarea):focus {
-  border-color: var(--color-brand) !important;
+.v2 .v2-form .form-status.is-ok {
+  background: #e8f5ee;
+  color: #14532d;
 }
-.v2 .v2-form .zcwf_lblLeft .zcwf_row {
-  margin: 0 0 1rem;
+.v2 .v2-form .form-status.is-error {
+  background: #fdecea;
+  color: #8a1c13;
 }
-.v2 .v2-form .zcwf_lblLeft .zcwf_button {
-  max-width: none;
-  border-radius: 0.5rem !important;
-  font-size: 0.9688rem !important;
-  font-weight: 600;
+.v2 .v2-form .form-status a {
+  color: inherit;
+  text-decoration: underline;
 }
-.v2 .v2-form .zcwf_lblLeft input[type="reset"].zcwf_button {
-  min-height: 3rem;
-  margin-left: 0.5rem;
-  border: 1px solid #c9d1dc !important;
-  background: #fff !important;
-  padding: 0.7rem 1.2rem !important;
-  color: var(--color-navy) !important;
-  cursor: pointer;
-}
-.v2 .v2-form .zcwf_lblLeft input[type="submit"].zcwf_button {
-  border: 0 !important;
-  background: var(--color-accent-ink) !important;
-  box-shadow: none !important;
-  padding: 0.7rem 1.7rem !important;
-  color: #fff !important;
+.v2 .v2-form button[type="submit"]:disabled {
+  opacity: 0.6;
+  cursor: progress;
 }
 
 /* ==================================================================================
