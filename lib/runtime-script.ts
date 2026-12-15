@@ -18,11 +18,11 @@
  * The pages are plain static HTML (scripts/static-html.mjs removes React's
  * client code after the build), so this is the only script the pages run.
  */
-export function runtimeScript(tags: { gtm?: string; ga?: string }) {
+export function runtimeScript(tags: { gtm?: string; ga?: string; osForm?: string; osKey?: string }) {
   return `(function(){
 function start(){try{v2()}catch(e){}try{menu();}catch(e){}try{reveal();}catch(e){}try{bg();}catch(e){}try{carousels();}catch(e){}try{accordions();}catch(e){}try{scripts();}catch(e){}try{forms();}catch(e){}try{search();}catch(e){}try{posts();}catch(e){}}
 start();
-var GTM=${JSON.stringify(tags.gtm ?? "")},GA=${JSON.stringify(tags.ga ?? "")};
+var GTM=${JSON.stringify(tags.gtm ?? "")},GA=${JSON.stringify(tags.ga ?? "")},OSF=${JSON.stringify(tags.osForm ?? "")},OSK=${JSON.stringify(tags.osKey ?? "")};
 /* Analytics load on the visitor's first interaction (scroll, tap, key, mouse) or 5 s after the
    page has loaded, whichever comes first, so ~700 KB of tag scripts never delay the page itself. */
 var tagged=false;
@@ -239,13 +239,18 @@ function tel(input){
   function load(){if(window.intlTelInput){init();return}var s=document.createElement("script");s.src="/vendor/intl-tel-input/intlTelInput.min.js";s.onload=init;document.head.appendChild(s)}
   if(document.readyState==="complete")load();else window.addEventListener("load",load);
 }
-/* The site's own forms: every submission goes to the site's form handler (api/contact.js on Vercel),
-   which sends it as an email. "form" says which form it was. */
+/* The site's own forms: every submission goes to TTR OS (the lead, and the team's email and text alerts). "form" says which form it was.
+   TTR OS answers nothing the page can read, so a sent post counts as sent. A filled hidden "website" field is a bot: shown as sent, not sent on. */
 function send(form,data,done){
   data.form=form;data.page=location.href;data.page_title=document.title;
+  var bot=data.website;delete data.website;
   for(var k in data)if(data[k]==null||data[k]==="")delete data[k];
   var end=function(ok){if(done)done(ok)};
-  try{fetch("/api/contact/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data),keepalive:true}).then(function(r){end(r.ok)},function(){end(false)})}catch(e){end(false)}
+  if(bot){end(true);return}
+  if(!OSF||!OSK){end(false);return}
+  var p=new URLSearchParams();p.set("k",OSK);p.set("p",location.pathname);p.set("r",document.referrer||"");p.set("u",location.href);
+  for(var f in data)p.set("f_"+f,String(data[f]).slice(0,2000));
+  try{fetch(OSF,{method:"POST",body:p,keepalive:true,mode:"no-cors"}).then(function(){end(true)},function(){end(false)})}catch(e){end(false)}
 }
 function val(f,sel){var el=f.querySelector(sel);return el?String(el.value||"").trim():""}
 function splitName(n){var p=n.split(/\\s+/);return{first_name:p.shift()||"",last_name:p.join(" ")}}

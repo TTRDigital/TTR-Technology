@@ -18,7 +18,7 @@ export default async function SiteLayout({ children }: Readonly<{ children: Reac
         </noscript>
       ) : null}
       <script async src={TTR_OS_TRACKER.src} data-site={TTR_OS_TRACKER.site} />
-      <script id="ttr-runtime" dangerouslySetInnerHTML={{ __html: runtimeScript({ gtm: GTM_ID, ga: GA_ID }) }} />
+      <script id="ttr-runtime" dangerouslySetInnerHTML={{ __html: runtimeScript({ gtm: GTM_ID, ga: GA_ID, osForm: TTR_OS_TRACKER.form, osKey: TTR_OS_TRACKER.site }) }} />
     </>
   );
 }

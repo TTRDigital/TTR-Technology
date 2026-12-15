@@ -40,4 +40,5 @@ export const TAGLINE = "Manage. Protect. Transform.";
 export const TTR_OS_TRACKER = {
   src: "https://ttr-portal.vercel.app/api/site/script/0e7b6ee7790a",
   site: "YcFS7e2DNCXrNskZcC405Q",
+  form: "https://ttr-portal.vercel.app/api/site/form",
 };
