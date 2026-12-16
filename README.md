@@ -75,12 +75,14 @@ Client, Dec 15 2026: the fonts were too big and the four sections are what matte
 
 ## Forms
 
-The forms are the site's own (client, Dec 15 2026: no HoneyCRM, no Zoho CRM scripts). A form posts its fields as JSON to `/api/contact/` (`api/contact.js`, a Vercel function) and the function sends the submission two ways at once:
+The forms are the site's own (client, Dec 15 2026: no HoneyCRM, no Zoho CRM scripts). A form posts its fields as JSON to `/api/contact/` (`api/contact.js`, a Vercel function) and the function sends the submission to each of these at once:
 
 - to **TTR OS** (`https://portal.ttrdigitalmarketing.com/api/site/form`, with the site's key): TTR OS saves the lead and sends the team's email and text alerts (settings `lead_alerts`, `ttr-technology`). The TTR OS tracker script in the pages (`TTR_OS_TRACKER` in `lib/data/site.ts`) counts visits and calls and keeps the visit's first referrer and landing page, which go with the lead.
 - to the agency's **lead webhook** (GoHighLevel "Inbound Webhook" workflow; agency, Dec 16 2026), as one JSON payload: `form` (`contact`, `blog-sidebar`, `datasheet-download`, `whitepaper-download`), `first_name`, `last_name`, `name`, `email`, `phone`, `company_name`, `message`, `country`, `resource`, `pdf`, `page`, `page_title`, `referrer`, `landing_page`, `submitted_at`, and the same values again as `lead_name`, `lead_email`, `lead_phone`, `lead_company`, `lead_page`, `lead_page_title` (GoHighLevel's email editor turns `inboundWebhookRequest.name`, `.email`, `.phone`, `.page` and `.company` into links, which breaks the variable; the `lead_` names stay plain). The address is in `api/contact.js`, server side only.
 
-The visitor is told "sent" when at least one of the two took it; a failure of either is in the function's log in Vercel. No email service is called by the site itself (Resend was used for one day and is gone).
+- by **email through [Postmark](https://postmarkapp.com)**, only once `POSTMARK_SERVER_TOKEN` is set in Vercel: to `CONTACT_TO`, the visitor's address as the reply-to (client, Dec 15 2026: submissions to info@ttrtechnology.com).
+
+The visitor is told "sent" when at least one of them took it; a failure of any is in the function's log in Vercel.
 
 Vercel > Settings > Environment Variables, all optional (then redeploy):
 
@@ -89,8 +91,12 @@ Vercel > Settings > Environment Variables, all optional (then redeploy):
 | `TTR_OS_URL` | TTR OS. Default `https://portal.ttrdigitalmarketing.com`. |
 | `TTR_SITE_KEY` | the site's TTR OS key. Default the public key in `lib/data/site.ts`. |
 | `LEAD_WEBHOOK_URL` | another webhook address instead of the one in the code; `off` turns the webhook off. |
+| `POSTMARK_SERVER_TOKEN` | the Postmark server's API token: turns the email on. Never put it in the code. |
+| `CONTACT_TO` | who gets the email, comma separated. Default `info@ttrtechnology.com`. |
+| `CONTACT_FROM` | the sender, an address or domain verified in Postmark. Default `TTR Technology Website <website@ttrtechnology.com>`. |
+| `POSTMARK_STREAM` | the Postmark message stream. Default `outbound`. |
 
-`https://ttrtechnology.com/api/contact/` in a browser answers `{"ok":true,"ready":true,"webhook":true}`. The function takes posts from the site's own pages only, skips a submission with the hidden "website" field filled (bots), and needs a valid email address. On another host (SiteGround, static files only) there is no function, so the forms would answer "could not be sent".
+`https://ttrtechnology.com/api/contact/` in a browser answers `{"ok":true,"ready":true,"webhook":true,"email":false}`; `email` is true once the Postmark token is set. The function takes posts from the site's own pages only, skips a submission with the hidden "website" field filled (bots), and needs a valid email address. On another host (SiteGround, static files only) there is no function, so the forms would answer "could not be sent".
 
 | Form | Where it goes |
 |---|---|
