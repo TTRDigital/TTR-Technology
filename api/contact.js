@@ -121,6 +121,9 @@ export default async function handler(request) {
       form: kind || "website", first_name: clean(input.first_name, 80), last_name: clean(input.last_name, 80), ...data,
       page_title: clean(input.page_title, 300), referrer: clean(input.referrer, 1000), landing_page: clean(input.landing_page, 1000), submitted_at: new Date().toISOString(),
     };
+    // the same values under names an email editor does not turn into links ("...Request.name", ".email", ".phone",
+    // ".page" and ".company" read as web addresses there, which breaks the variable)
+    Object.assign(payload, { lead_name: payload.name, lead_email: payload.email, lead_phone: payload.phone, lead_company: payload.company_name, lead_page: payload.page, lead_page_title: payload.page_title });
     for (const k of Object.keys(payload)) if (!payload[k]) delete payload[k];
     try {
       const r = await fetch(HOOK, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) });
