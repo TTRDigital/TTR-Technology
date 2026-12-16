@@ -96,7 +96,7 @@ Vercel > Settings > Environment Variables, all optional (then redeploy):
 | `CONTACT_FROM` | the sender, an address or domain verified in Postmark. Default `TTR Technology Website <website@ttrtechnology.com>`. |
 | `POSTMARK_STREAM` | the Postmark message stream. Default `outbound`. |
 
-`https://ttrtechnology.com/api/contact/` in a browser answers `{"ok":true,"ready":true,"webhook":true,"email":false}`; `email` is true once the Postmark token is set. The function takes posts from the site's own pages only, skips a submission with the hidden "website" field filled (bots), and needs a valid email address. On another host (SiteGround, static files only) there is no function, so the forms would answer "could not be sent".
+`https://ttrtechnology.com/api/contact/` in a browser answers `{"ok":true,"ready":true,"webhook":true,"email":false,"email_to":"default"}`; `email` is true once the Postmark token is set, `email_to` is `custom` once `CONTACT_TO` is set. Variables only reach the function after a new deployment. The function takes posts from the site's own pages only, skips a submission with the hidden "website" field filled (bots), and needs a valid email address. On another host (SiteGround, static files only) there is no function, so the forms would answer "could not be sent".
 
 | Form | Where it goes |
 |---|---|

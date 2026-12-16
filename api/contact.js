@@ -56,7 +56,9 @@ function clean(value, max, lines) {
 export default async function handler(request) {
   // a plain visit says whether the forms can send, nothing else
   const token = (process.env.POSTMARK_SERVER_TOKEN ?? "").trim();
-  if (request.method === "GET") return json(200, { ok: true, ready: Boolean(SITE_KEY || HOOK || token), webhook: Boolean(HOOK), email: Boolean(token) });
+  // email_to says only whether CONTACT_TO is set ("custom") or the default address is used, never the address
+  if (request.method === "GET")
+    return json(200, { ok: true, ready: Boolean(SITE_KEY || HOOK || token), webhook: Boolean(HOOK), email: Boolean(token), email_to: (process.env.CONTACT_TO ?? "").trim() ? "custom" : "default" });
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { allow: "GET, POST" } });
 
   // only the site's own pages may post here
