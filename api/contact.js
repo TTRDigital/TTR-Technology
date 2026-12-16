@@ -3,9 +3,15 @@
 // (POST https://portal.ttrdigitalmarketing.com/api/site/form with the site's key): TTR OS saves the lead and sends the team's
 // email and text alerts (settings lead_alerts, ttr-technology). No other email service in between.
 // Each submission also goes, as JSON, to the agency's lead webhook (GoHighLevel "Inbound Webhook" workflow; agency, Dec 16 2026).
-// The visitor sees "Thank you" when TTR OS or the webhook took the lead; otherwise the form says to call or email.
+// With a Postmark token set, each submission is also emailed through Postmark (https://postmarkapp.com) to CONTACT_TO, the
+// visitor's address as the reply-to (client, Dec 15 2026: submissions to info@ttrtechnology.com).
+// The visitor sees "Thank you" when TTR OS, the webhook or the email took the lead; otherwise the form says to call or email.
 //
 // Vercel > Settings > Environment Variables (all optional):
+//   POSTMARK_SERVER_TOKEN  the Postmark server's API token: turns the email on. Never put it in the code.
+//   CONTACT_TO             who gets the email, comma separated (default info@ttrtechnology.com)
+//   CONTACT_FROM           the sender, an address or domain verified in Postmark (default "TTR Technology Website <website@ttrtechnology.com>")
+//   POSTMARK_STREAM        the Postmark message stream (default outbound)
 //   TTR_OS_URL        TTR OS (default https://portal.ttrdigitalmarketing.com)
 //   TTR_SITE_KEY      the site's TTR OS key (default the public key in lib/data/site.ts; it only says which site a lead belongs to)
 //   LEAD_WEBHOOK_URL  another webhook address instead of the one below; "off" turns the webhook off
@@ -36,6 +42,7 @@ const FIELDS = [
   ["page", "Sent from", 500],
 ];
 
+const esc = (v) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 // one clean value: no control characters, one line unless it is the message, a fixed length at most
@@ -48,7 +55,8 @@ function clean(value, max, lines) {
 
 export default async function handler(request) {
   // a plain visit says whether the forms can send, nothing else
-  if (request.method === "GET") return json(200, { ok: true, ready: Boolean(SITE_KEY || HOOK), webhook: Boolean(HOOK) });
+  const token = (process.env.POSTMARK_SERVER_TOKEN ?? "").trim();
+  if (request.method === "GET") return json(200, { ok: true, ready: Boolean(SITE_KEY || HOOK || token), webhook: Boolean(HOOK), email: Boolean(token) });
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { allow: "GET, POST" } });
 
   // only the site's own pages may post here
@@ -135,6 +143,36 @@ export default async function handler(request) {
     }
   };
 
-  const [os_ok, webhook] = await Promise.all([toOs(), toWebhook()]);
-  return os_ok || webhook ? json(200, { ok: true, os: os_ok, webhook }) : json(502, { ok: false, error: "send" });
+  // the email, through Postmark (only with a token)
+  const toEmail = async () => {
+    if (!token) return false;
+    const rows = FIELDS.map(([name, label]) => [label, data[name]]).filter(([, value]) => value);
+    try {
+      const r = await fetch("https://api.postmarkapp.com/email", {
+        method: "POST",
+        headers: { accept: "application/json", "content-type": "application/json", "x-postmark-server-token": token },
+        body: JSON.stringify({
+          From: process.env.CONTACT_FROM || "TTR Technology Website <website@ttrtechnology.com>",
+          To: (process.env.CONTACT_TO || "info@ttrtechnology.com").split(",").map((v) => v.trim()).filter(Boolean).join(", "),
+          ReplyTo: data.email,
+          Subject: `Website: ${form} - ${data.name || data.email}`,
+          TextBody: [`New submission from the website (${form})`, "", ...rows.map(([label, value]) => `${label}: ${value}`)].join("\n"),
+          HtmlBody:
+            `<p>New submission from the website (${esc(form)})</p><table cellpadding="6" style="border-collapse:collapse">` +
+            rows.map(([label, value]) => `<tr><td valign="top"><strong>${esc(label)}</strong></td><td>${esc(value).replace(/\n/g, "<br>")}</td></tr>`).join("") +
+            "</table>",
+          MessageStream: process.env.POSTMARK_STREAM || "outbound",
+        }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!r.ok) console.error("contact form: Postmark answered", r.status, (await r.text()).slice(0, 300));
+      return r.ok;
+    } catch (error) {
+      console.error("contact form: Postmark not reachable", String(error));
+      return false;
+    }
+  };
+
+  const [os_ok, webhook, email] = await Promise.all([toOs(), toWebhook(), toEmail()]);
+  return os_ok || webhook || email ? json(200, { ok: true, os: os_ok, webhook, email }) : json(502, { ok: false, error: "send" });
 }
