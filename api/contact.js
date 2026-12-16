@@ -143,7 +143,9 @@ export default async function handler(request) {
     }
   };
 
-  // the email, through Postmark (only with a token)
+  // the email, through Postmark (only with a token). When Postmark refuses it, its error number goes back in the answer
+  // (email_code: 10 wrong token, 400 sender not verified, 412 account not approved yet for this recipient, ...).
+  let emailCode;
   const toEmail = async () => {
     if (!token) return false;
     const rows = FIELDS.map(([name, label]) => [label, data[name]]).filter(([, value]) => value);
@@ -165,14 +167,19 @@ export default async function handler(request) {
         }),
         signal: AbortSignal.timeout(8000),
       });
-      if (!r.ok) console.error("contact form: Postmark answered", r.status, (await r.text()).slice(0, 300));
+      if (!r.ok) {
+        const answer = (await r.text()).slice(0, 300);
+        console.error("contact form: Postmark answered", r.status, answer);
+        emailCode = Number(/"ErrorCode"\s*:\s*(\d+)/.exec(answer)?.[1] ?? r.status);
+      }
       return r.ok;
     } catch (error) {
       console.error("contact form: Postmark not reachable", String(error));
+      emailCode = 0;
       return false;
     }
   };
 
   const [os_ok, webhook, email] = await Promise.all([toOs(), toWebhook(), toEmail()]);
-  return os_ok || webhook || email ? json(200, { ok: true, os: os_ok, webhook, email }) : json(502, { ok: false, error: "send" });
+  return os_ok || webhook || email ? json(200, { ok: true, os: os_ok, webhook, email, ...(emailCode === undefined ? {} : { email_code: emailCode }) }) : json(502, { ok: false, error: "send" });
 }
