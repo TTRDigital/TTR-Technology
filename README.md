@@ -75,23 +75,28 @@ Client, Dec 15 2026: the fonts were too big and the four sections are what matte
 
 ## Forms
 
-The forms are the site's own (client, Dec 15 2026: no HoneyCRM, no Zoho CRM, no GoHighLevel). A form posts its fields as JSON to `/api/contact/` (`api/contact.js`, a Vercel function) and the function sends the submission as an email through [Resend](https://resend.com); the visitor's address is the reply-to. The payload: `form` (`contact`, `blog-sidebar`, `datasheet-download`, `whitepaper-download`), `first_name`, `last_name`, `name`, `email`, `phone`, `company_name`, `message`, `country`, `resource`, `pdf`, `page`, `page_title`.
+The forms are the site's own (client, Dec 15 2026: no HoneyCRM, no Zoho CRM scripts). A form posts its fields as JSON to `/api/contact/` (`api/contact.js`, a Vercel function) and the function sends the submission two ways at once:
 
-Vercel > Settings > Environment Variables (then redeploy):
+- to **TTR OS** (`https://portal.ttrdigitalmarketing.com/api/site/form`, with the site's key): TTR OS saves the lead and sends the team's email and text alerts (settings `lead_alerts`, `ttr-technology`). The TTR OS tracker script in the pages (`TTR_OS_TRACKER` in `lib/data/site.ts`) counts visits and calls and keeps the visit's first referrer and landing page, which go with the lead.
+- to the agency's **lead webhook** (GoHighLevel "Inbound Webhook" workflow; agency, Dec 16 2026), as one JSON payload: `form` (`contact`, `blog-sidebar`, `datasheet-download`, `whitepaper-download`), `first_name`, `last_name`, `name`, `email`, `phone`, `company_name`, `message`, `country`, `resource`, `pdf`, `page`, `page_title`, `referrer`, `landing_page`, `submitted_at`. The address is in `api/contact.js`, server side only.
+
+The visitor is told "sent" when at least one of the two took it; a failure of either is in the function's log in Vercel. No email service is called by the site itself (Resend was used for one day and is gone).
+
+Vercel > Settings > Environment Variables, all optional (then redeploy):
 
 | Variable | What |
 |---|---|
-| `RESEND_API_KEY` | the Resend key. Required: without it a form answers "could not be sent, please email or call". Never put it in the code. |
-| `CONTACT_TO` | who gets the emails, comma separated. Default `info@ttrtechnology.com`. |
-| `CONTACT_FROM` | the sender, on a domain verified in Resend. Default `TTR Technology Website <website@ttrtechnology.com>`. |
+| `TTR_OS_URL` | TTR OS. Default `https://portal.ttrdigitalmarketing.com`. |
+| `TTR_SITE_KEY` | the site's TTR OS key. Default the public key in `lib/data/site.ts`. |
+| `LEAD_WEBHOOK_URL` | another webhook address instead of the one in the code; `off` turns the webhook off. |
 
-`https://ttrtechnology.com/api/contact/` in a browser answers `{"ok":true,"ready":true}` once the key is set. The function takes posts from the site's own pages only, skips a submission with the hidden "website" field filled (bots), and needs a valid email address. On another host (SiteGround, static files only) there is no function, so the forms would answer "could not be sent".
+`https://ttrtechnology.com/api/contact/` in a browser answers `{"ok":true,"ready":true,"webhook":true}`. The function takes posts from the site's own pages only, skips a submission with the hidden "website" field filled (bots), and needs a valid email address. On another host (SiteGround, static files only) there is no function, so the forms would answer "could not be sent".
 
 | Form | Where it goes |
 |---|---|
-| Contact page | email, through `/api/contact/`. The form is the HTML block of the page (`data-lead-form="contact"`); the answer shows under the button. |
-| Blog post sidebar | email, through `/api/contact/` (`data-lead-form="blog-sidebar"`, in the post template). |
-| Datasheet / whitepaper download | email, through `/api/contact/`, first design only. The fields and required checks are the same, including the phone field's country picker (intl-tel-input in `public/vendor/`, visitor's country from ipinfo.io as before); after submitting, the PDF opens. **In the redesign there is no form** (client, Dec 9 2026): the page shows an "Open the whitepaper / datasheet" button that opens the PDF in a new tab (`openPdf` in `components/v2/Blocks.tsx`), so no lead is sent; a resource whose PDF file is not in the site keeps the form. |
+| Contact page | TTR OS and the lead webhook, through `/api/contact/`. The form is the HTML block of the page (`data-lead-form="contact"`); the answer shows under the button. |
+| Blog post sidebar | TTR OS and the lead webhook, through `/api/contact/` (`data-lead-form="blog-sidebar"`, in the post template). |
+| Datasheet / whitepaper download | TTR OS and the lead webhook, through `/api/contact/`, first design only. The fields and required checks are the same, including the phone field's country picker (intl-tel-input in `public/vendor/`, visitor's country from ipinfo.io as before); after submitting, the PDF opens. **In the redesign there is no form** (client, Dec 9 2026): the page shows an "Open the whitepaper / datasheet" button that opens the PDF in a new tab (`openPdf` in `components/v2/Blocks.tsx`), so no lead is sent; a resource whose PDF file is not in the site keeps the form. |
 | Blog search | searches the post titles in the page |
 
 ## Setup

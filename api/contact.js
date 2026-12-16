@@ -1,13 +1,22 @@
-// Vercel only: the site's own form handler. The forms (contact page, blog post sidebar,
-// download forms of the first design) post their fields here as JSON and each submission
-// is sent as an email through Resend (https://resend.com), no CRM in between.
+// Vercel only: the site's own form handler (Kia, Dec 15: "we are in charge now, should be our own form"). The forms (contact page,
+// blog post sidebar, download forms) post their fields here as JSON, and each submission goes to TTR OS
+// (POST https://portal.ttrdigitalmarketing.com/api/site/form with the site's key): TTR OS saves the lead and sends the team's
+// email and text alerts (settings lead_alerts, ttr-technology). No other email service in between.
+// Each submission also goes, as JSON, to the agency's lead webhook (GoHighLevel "Inbound Webhook" workflow; agency, Dec 16 2026).
+// The visitor sees "Thank you" when TTR OS or the webhook took the lead; otherwise the form says to call or email.
 //
-// Vercel > Settings > Environment Variables:
-//   RESEND_API_KEY  the Resend key (required; without it the forms answer "not sent")
-//   CONTACT_TO      who gets the email, comma separated (default info@ttrtechnology.com)
-//   CONTACT_FROM    the sender, on a domain verified in Resend
-//                   (default "TTR Technology Website <website@ttrtechnology.com>")
+// Vercel > Settings > Environment Variables (all optional):
+//   TTR_OS_URL        TTR OS (default https://portal.ttrdigitalmarketing.com)
+//   TTR_SITE_KEY      the site's TTR OS key (default the public key in lib/data/site.ts; it only says which site a lead belongs to)
+//   LEAD_WEBHOOK_URL  another webhook address instead of the one below; "off" turns the webhook off
 export const config = { runtime: "edge" };
+
+const WEBHOOK = "https://services.leadconnectorhq.com/hooks/bXQtYuhubOJ9MTMGK8dY/webhook-trigger/c306bff6-7d01-48c6-9861-d5bfc5f6a8e7";
+const HOOK = ((v) => (v.toLowerCase() === "off" ? "" : v || WEBHOOK))((process.env.LEAD_WEBHOOK_URL ?? "").trim());
+
+const OS_URL = (process.env.TTR_OS_URL || "https://portal.ttrdigitalmarketing.com").replace(/\/$/, "");
+const SITE_KEY = (process.env.TTR_SITE_KEY || "YcFS7e2DNCXrNskZcC405Q").trim();
+const SITE_HOST = "www.ttrtechnology.com";
 
 const FORMS = {
   contact: "Contact page",
@@ -29,7 +38,6 @@ const FIELDS = [
 
 const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
-const esc = (v) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 // one clean value: no control characters, one line unless it is the message, a fixed length at most
 function clean(value, max, lines) {
   let v = typeof value === "string" ? value : "";
@@ -39,9 +47,8 @@ function clean(value, max, lines) {
 }
 
 export default async function handler(request) {
-  const key = process.env.RESEND_API_KEY;
   // a plain visit says whether the forms can send, nothing else
-  if (request.method === "GET") return json(200, { ok: true, ready: Boolean(key) });
+  if (request.method === "GET") return json(200, { ok: true, ready: Boolean(SITE_KEY || HOOK), webhook: Boolean(HOOK) });
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { allow: "GET, POST" } });
 
   // only the site's own pages may post here
@@ -70,40 +77,61 @@ export default async function handler(request) {
   for (const [name, , max] of FIELDS) data[name] = clean(input[name], max, name === "message");
   if (!data.name) data.name = [clean(input.first_name, 80), clean(input.last_name, 80)].filter(Boolean).join(" ");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) return json(422, { ok: false, error: "email" });
-  const form = FORMS[clean(input.form, 40)] ?? "Website form";
+  const kind = clean(input.form, 40);
+  const form = FORMS[kind] ?? "Website form";
 
-  if (!key) return json(503, { ok: false, error: "not_configured" });
-
-  const rows = FIELDS.map(([name, label]) => [label, data[name]]).filter(([, value]) => value);
-  const text = [`New submission from the website (${form})`, "", ...rows.map(([label, value]) => `${label}: ${value}`)].join("\n");
-  const html =
-    `<p>New submission from the website (${esc(form)})</p><table cellpadding="6" style="border-collapse:collapse">` +
-    rows
-      .map(([label, value]) => `<tr><td valign="top"><strong>${esc(label)}</strong></td><td>${esc(value).replace(/\n/g, "<br>")}</td></tr>`)
-      .join("") +
-    "</table>";
-
-  let sent;
+  const page = clean(input.page, 1000);
+  let path = "/";
   try {
-    sent = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-      body: JSON.stringify({
-        from: process.env.CONTACT_FROM || "TTR Technology Website <website@ttrtechnology.com>",
-        to: (process.env.CONTACT_TO || "info@ttrtechnology.com").split(",").map((v) => v.trim()).filter(Boolean),
-        reply_to: data.email,
-        subject: `Website: ${form} - ${data.name || data.email}`,
-        text,
-        html,
-      }),
-    });
-  } catch (error) {
-    console.error("contact form: Resend not reachable", String(error));
-    return json(502, { ok: false, error: "send" });
+    path = new URL(page || "/", `https://${SITE_HOST}`).pathname;
+  } catch {
+    // keep "/"
   }
-  if (!sent.ok) {
-    console.error("contact form: Resend answered", sent.status, (await sent.text()).slice(0, 500));
-    return json(502, { ok: false, error: "send" });
-  }
-  return json(200, { ok: true });
+  const os = new URLSearchParams({ k: SITE_KEY, p: path, r: clean(input.referrer, 1000), u: clean(input.landing_page, 1000) || page });
+  const keep = [
+    ["name", data.name], ["company", data.company_name], ["email", data.email], ["phone", data.phone], ["country", data.country],
+    ["message", data.message], ["resource", data.resource], ["pdf", data.pdf], ["form", form],
+  ];
+  for (const [name, value] of keep) if (value) os.set(`f_${name}`, value);
+
+  const toOs = async () => {
+    try {
+      const r = await fetch(`${OS_URL}/api/site/form`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": request.headers.get("user-agent") || "Mozilla/5.0 (ttrtechnology.com form)",
+          "x-forwarded-for": (request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for") || "").split(",")[0].trim(),
+          origin: `https://${SITE_HOST}`,
+        },
+        body: os,
+        signal: AbortSignal.timeout(8000),
+      });
+      if (r.status >= 500) console.error("contact form: TTR OS answered", r.status, (await r.text()).slice(0, 300));
+      return r.status < 500;
+    } catch (error) {
+      console.error("contact form: TTR OS not reachable", String(error));
+      return false;
+    }
+  };
+  // the lead webhook: one JSON payload, empty fields left out
+  const toWebhook = async () => {
+    if (!HOOK) return false;
+    const payload = {
+      form: kind || "website", first_name: clean(input.first_name, 80), last_name: clean(input.last_name, 80), ...data,
+      page_title: clean(input.page_title, 300), referrer: clean(input.referrer, 1000), landing_page: clean(input.landing_page, 1000), submitted_at: new Date().toISOString(),
+    };
+    for (const k of Object.keys(payload)) if (!payload[k]) delete payload[k];
+    try {
+      const r = await fetch(HOOK, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) });
+      if (!r.ok) console.error("contact form: webhook answered", r.status, (await r.text()).slice(0, 300));
+      return r.ok;
+    } catch (error) {
+      console.error("contact form: webhook not reachable", String(error));
+      return false;
+    }
+  };
+
+  const [os_ok, webhook] = await Promise.all([toOs(), toWebhook()]);
+  return os_ok || webhook ? json(200, { ok: true, os: os_ok, webhook }) : json(502, { ok: false, error: "send" });
 }
