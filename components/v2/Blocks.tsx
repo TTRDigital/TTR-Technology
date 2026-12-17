@@ -19,6 +19,7 @@ import { CLEAN } from "@/lib/design";
 import { PostsV2 } from "./Posts";
 import { Arrow, Phone, phoneParts } from "./ui";
 import { LineIcon, TitleIcon, iconFor, type IconName } from "./icons";
+import { FieldServices } from "./FieldServices";
 
 /*
  * The redesign lays every page out from its structure. Each section of the page's element tree
@@ -621,7 +622,7 @@ function V2Icon({ value, icons }: { value: IconValue; icons: Record<string, stri
 
 /* ------------------------------------------------------------------ page sections */
 
-type Kind = "stats" | "cta" | "logos" | "faq" | "split" | "prose" | "chips" | "flow" | "points" | "pillars" | "other";
+type Kind = "stats" | "cta" | "logos" | "faq" | "split" | "prose" | "chips" | "flow" | "points" | "pillars" | "field" | "other";
 type Sec = { key: string; kind: Kind; head: EbNode[]; body: EbNode[]; rows?: EbNode[]; groups?: EbNode[][] };
 
 /** Page sections, with sections that only include a shared section (template) expanded. */
@@ -668,6 +669,8 @@ function pointGroups(all: EbNode[]): { head: EbNode[]; groups: EbNode[][] } | nu
 /** The section's own title (leading headings and text) and the content under it. */
 function describe(node: EbNode): Sec {
   // a section marked "v2-pillars": its boxes are the page's content, shown open (see Pillars)
+  // a section marked "v2-field": the Field Services page's own sections (components/v2/FieldServices.tsx)
+  if (/\bv2-field\b/.test(node.cls ?? "")) return { key: node._key, kind: "field", head: [], body: [] };
   if (/\bv2-pillars\b/.test(node.cls ?? "")) return { key: node._key, kind: "pillars", head: [], body: kids(node).filter(isBox) };
   let head: EbNode[] = [];
   let base = node;
@@ -835,6 +838,7 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
         if (sec.kind === "stats") return <StatsBand key={sec.key} sec={sec} ctx={ctx} label={label} />;
         if (sec.kind === "cta") return <CtaBand key={sec.key} sec={sec} ctx={ctx} />;
         if (sec.kind === "pillars") return <Pillars key={sec.key} sec={sec} ctx={ctx} />;
+        if (sec.kind === "field") return <FieldServices key={sec.key} phone={ctx.phone} />;
         if (sec.kind === "flow")
           return (
             <section key={sec.key} className="dark-section relative" data-section="flow">

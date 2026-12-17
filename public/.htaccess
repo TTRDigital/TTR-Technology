@@ -37,6 +37,8 @@ ErrorDocument 410 /404.html
   RewriteRule ^managed-it-services/network-security/?$ https://%{HTTP_HOST}/whitepaper/network-security-solutions/ [R=301,L,NC]
   # Pages that blog posts link to but the live site never had (404 there): the closest existing page.
   RewriteRule ^it-consulting-small-businesses/?$ https://%{HTTP_HOST}/it-consulting-services/ [R=301,L,NC]
+  # Onsite IT Support became Field Services (client, Dec 17 2026)
+  RewriteRule ^onsite-it-support/?$ https://%{HTTP_HOST}/field-services/ [R=301,L,NC]
   RewriteRule ^managed-it-services/247-helpdesk-it-support/?$ https://%{HTTP_HOST}/it-helpdesk/ [R=301,L,NC]
   RewriteRule ^cloud-backup-services/backup-as-as-service-solutions/?$ https://%{HTTP_HOST}/cloud-backup-services/ [R=301,L,NC]
   RewriteRule ^whitepaper/(ddos-attack-prevention-strategies(-3)?|how-xdr-security-is-transforming)/?$ https://%{HTTP_HOST}/whitepaper/types-of-cybersecurity/ [R=301,L,NC]
@@ -240,7 +242,7 @@ ErrorDocument 410 /404.html
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5370(?:&|$)
   RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/network-operations-center-noc-services/ [R=301,L,QSD]
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5381(?:&|$)
-  RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/onsite-it-support/ [R=301,L,QSD]
+  RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/field-services/ [R=301,L,QSD]
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5472(?:&|$)
   RewriteRule ^(?:index\.php)?$ https://%{HTTP_HOST}/privacy-policy/ [R=301,L,QSD]
   RewriteCond %{QUERY_STRING} (?:^|&)(?:p|page_id)=5486(?:&|$)

@@ -20,7 +20,7 @@
  */
 export function runtimeScript(tags: { gtm?: string; ga?: string }) {
   return `(function(){
-function start(){try{v2()}catch(e){}try{menu();}catch(e){}try{reveal();}catch(e){}try{bg();}catch(e){}try{carousels();}catch(e){}try{accordions();}catch(e){}try{scripts();}catch(e){}try{forms();}catch(e){}try{search();}catch(e){}try{posts();}catch(e){}}
+function start(){try{v2()}catch(e){}try{fieldMap()}catch(e){}try{menu();}catch(e){}try{reveal();}catch(e){}try{bg();}catch(e){}try{carousels();}catch(e){}try{accordions();}catch(e){}try{scripts();}catch(e){}try{forms();}catch(e){}try{search();}catch(e){}try{posts();}catch(e){}}
 start();
 var GTM=${JSON.stringify(tags.gtm ?? "")},GA=${JSON.stringify(tags.ga ?? "")};
 /* Analytics load on the visitor's first interaction (scroll, tap, key, mouse) or 5 s after the
@@ -95,6 +95,19 @@ function v2(){
   /* fail-safe: anything already scrolled to or past is shown, however fast the scroll */
   var queued=false;function sweep(){queued=false;var left=document.querySelectorAll("[data-reveal]:not(.is-in)");for(var k=0;k<left.length;k++)if(left[k].getBoundingClientRect().top<innerHeight){left[k].classList.add("is-in");io.unobserve(left[k])}}
   window.addEventListener("scroll",function(){if(!queued){queued=true;setTimeout(sweep,120)}},{passive:true});
+}
+/* ---------- Field Services: the coverage map's label (follows the pointer; sits over a focused state) ---------- */
+function fieldMap(){
+  var card=document.querySelector("[data-fs-map]"),tip=card&&card.querySelector("[data-fs-tip]");if(!tip)return;
+  function show(el,x,y){
+    tip.textContent="";var b=document.createElement("strong"),d=document.createElement("span");b.textContent=el.getAttribute("data-name");d.textContent=el.getAttribute("data-detail");tip.appendChild(b);tip.appendChild(d);
+    tip.style.left=Math.max(90,Math.min(x,card.clientWidth-90))+"px";tip.style.top=y+"px";tip.classList.toggle("is-below",y<96);tip.classList.add("is-on");
+  }
+  function hide(){tip.classList.remove("is-on")}
+  card.addEventListener("mousemove",function(e){var el=e.target.closest?e.target.closest("[data-name]"):null;if(!el){hide();return}var r=card.getBoundingClientRect();show(el,e.clientX-r.left,e.clientY-r.top)});
+  card.addEventListener("mouseleave",hide);
+  var st=card.querySelectorAll("[data-name]");
+  for(var i=0;i<st.length;i++){st[i].addEventListener("focus",function(e){var r=card.getBoundingClientRect(),b=e.currentTarget.getBoundingClientRect();show(e.currentTarget,b.left+b.width/2-r.left,b.top-r.top)});st[i].addEventListener("blur",hide)}
 }
 /* ---------- entrance animations, counters ---------- */
 function reveal(){
@@ -255,6 +268,9 @@ function leadForms(){
   // Contact page and blog post sidebar: sent to the form handler, then the answer is shown under the button
   var c=document.querySelectorAll("form[data-lead-form]");
   for(var i=0;i<c.length;i++)(function(f){
+    // from the Field Services map (/contact/?state=TX): the message starts with the state asked for
+    var stq=/[?&]state=([A-Za-z]{2})(&|$)/.exec(location.search),ta=f.querySelector('textarea[name="message"]');
+    if(stq&&ta&&!ta.value)ta.value="Field tech request for "+stq[1].toUpperCase()+": ";
     f.setAttribute("data-ttr-skip","");   // the handler sends it to TTR OS; the tracker must not send it a second time
     var btn=f.querySelector('[type="submit"]'),msg=f.querySelector(".form-status"),busy=false;
     f.addEventListener("submit",function(e){
