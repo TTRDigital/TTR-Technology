@@ -1,0 +1,100 @@
+{
+  "eyebrow": "Field Services & IT Projects",
+  "coverage": {
+    "title": "Coverage across the United States",
+    "text": "Hover a state to see active techs. Click to request a tech there.",
+    "legend": ["Coverage", "High tech density", "Active techs"],
+    "stats": [
+      { "value": "3,000", "suffix": "+", "label": "Field techs" },
+      { "value": "50", "label": "States covered" },
+      { "value": "24/7", "label": "Dispatch & coordination" }
+    ],
+    "features": [
+      { "icon": "shieldCheck", "title": "Vetted & trusted", "text": "Engineers matched to the scope, the site, and the systems involved — coordinated and accountable through TTR on every visit." },
+      { "icon": "globe", "title": "Anywhere you need us", "text": "One office or fifty, the same documented standard at every site — installs, repairs, and rollouts handled wherever your people work." }
+    ]
+  },
+  "value": {
+    "eyebrow": "Why TTR Field Services",
+    "title": "What changes when TTR handles the field work",
+    "text": "Your team stays on the business. Ours shows up, does the work to a documented standard, and proves it — so [on-site technology](/managed-it-services/) stops being your problem to manage.",
+    "cards": [
+      { "icon": "clock", "title": "No waiting game", "text": "No shipping boxes back and forth, no hunting for freelancers, no pulling your staff off their real jobs to play technician." },
+      { "icon": "shieldCheck", "title": "One accountable partner", "text": "Dispatch, scheduling, parts, and documentation handled by TTR — one call, one standard, one team accountable for the outcome.", "featured": true },
+      { "icon": "building", "title": "Every site, same standard", "text": "Multi-location work executed to one documented playbook, so office #12 looks exactly like office #1." },
+      { "icon": "fileCheck", "title": "Proof, not promises", "text": "Photos, notes, and sign-off on every visit. You see what was done, where, and by whom." }
+    ]
+  },
+  "competencies": {
+    "eyebrow": "Core Field Competencies",
+    "title": "When remote support hits its limit, we show up.",
+    "text": "Sixteen field competencies across the physical layer of your business — racks, cabling, screens, phones, and point-of-sale — installed, repaired, and documented by engineers on site.",
+    "items": [
+      { "title": "Application installation & deployment", "text": "Software installed, configured, and tested on site." },
+      { "title": "Rack and stack", "text": "Servers and network gear racked, cabled, and labeled." },
+      { "title": "Routers, switches & network hardware", "text": "Installed, configured, and tested for reliable connectivity." },
+      { "title": "Server hardware & software support", "text": "Hands-on server repair, upgrades, and maintenance." },
+      { "title": "Data migrations", "text": "Workstations and data moved and verified on site." },
+      { "title": "Site surveys & technology audits", "text": "Documented survey of sites, systems, and cabling." },
+      { "title": "Wireless evaluations & deployments", "text": "Coverage evaluated; access points installed and tested." },
+      { "title": "Fiber optic networking", "text": "Fiber runs installed, terminated, and tested." },
+      { "title": "Low-voltage & telco cabling", "text": "Structured cabling installed, labeled, and documented." },
+      { "title": "CCTV / closed-circuit TV systems", "text": "Cameras installed, aimed, and verified recording." },
+      { "title": "Point of Sale (POS) systems & thermal printers", "text": "POS terminals and printers installed and tested." },
+      { "title": "Kiosk systems", "text": "Kiosks installed, configured, and ready for customers." },
+      { "title": "Digital signage", "text": "Screens mounted, connected, and content-ready." },
+      { "title": "Retail chain installations", "text": "Multi-store installs to one documented standard." },
+      { "title": "VoIP phone system installation & setup", "text": "VoIP phones installed, configured, and call-tested." },
+      { "title": "Spyware & virus removal", "text": "Infected systems cleaned and secured on site." }
+    ]
+  },
+  "projects": {
+    "eyebrow": "Project Capabilities",
+    "title": "From a single install to a multi-site rollout",
+    "image": { "webp": "/images/2026/12/ttr-field-engineer.webp", "jpg": "/images/2026/12/ttr-field-engineer.jpg", "width": 1440, "height": 360, "alt": "TTR field engineer in a navy polo installing a rack-mounted server in a modern data center aisle" },
+    "cards": [
+      { "icon": "monitor", "title": "Hardware & software rollouts", "text": "From single-office desktop deployments to multi-site refresh programs." },
+      { "icon": "network", "title": "Infrastructure projects", "text": "Data and telco cabling, infrastructure design, and [network build-outs](/network-operations-center-noc-services/)." },
+      { "icon": "cloud", "title": "Cloud & virtualization implementation", "text": "On-site hands for migrations and hybrid setups." },
+      { "icon": "layers", "title": "Multi-vendor support", "text": "Field work across the platforms businesses run: Cisco, Juniper, HP, Lenovo, VMware, and more." }
+    ]
+  },
+  "process": {
+    "eyebrow": "How It Works",
+    "title": "Request to close-out, handled",
+    "text": "A simple, documented process on every engagement — so you always know what is happening, where, and what happens next.",
+    "steps": [
+      { "title": "Request", "text": "Tell us the site, the scope, and the deadline. We confirm the plan before anyone rolls a truck." },
+      { "title": "Dispatch", "text": "The right engineer with the right parts, scheduled in a window that works for your team." },
+      { "title": "On site", "text": "Work performed to the documented standard, with photos and notes captured as it happens." },
+      { "title": "Close-out", "text": "Sign-off, documentation delivered, follow-ups handled. Done means proven done." }
+    ]
+  },
+  "who": {
+    "eyebrow": "Who It’s For",
+    "title": "Built for teams that can’t afford downtime",
+    "items": [
+      { "title": "One office or fifty", "text": "Businesses of any footprint — anywhere hands need to be on hardware, TTR coordinates the visit and the proof." },
+      { "title": "IT teams that need surge capacity", "text": "Project and rollout capacity without adding headcount, so your internal team stays focused on [strategy and support](/it-helpdesk/)." },
+      { "title": "Organizations standardizing technology", "text": "One documented playbook across locations, so every site is installed, labeled, and documented the same way." }
+    ]
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Questions, answered straight",
+    "text": "Anything not covered here is [confirmed when you request](/contact/) — scope, scheduling, and terms, in writing, before work begins.",
+    "items": [
+      { "q": "How fast can an engineer be on site?", "a": "Scheduling depends on the site, the scope, and parts or equipment involved, and is confirmed when you request. The plan — engineer, window, and what will be done — is agreed with you before dispatch, so there are no surprises on the day." },
+      { "q": "Do you cover locations outside the DC / Maryland / Virginia area?", "a": "Tell us where your sites are when you request a tech and we will confirm coverage for each location as part of the plan, before any commitment is made." },
+      { "q": "Can you handle one-time projects, or only contracts?", "a": "Both one-time projects and ongoing field support can be scoped — a single install, a multi-site rollout, or recurring on-site coverage. The exact arrangement and terms are confirmed when you request." },
+      { "q": "What do you need from us before a visit?", "a": "The site address, an on-site contact, access arrangements, the scope of work, and your deadline — plus the status of any equipment or parts involved. We confirm the full checklist with you when the plan is agreed." },
+      { "q": "What do we receive after the visit?", "a": "Photos, notes, and sign-off from the visit, with documentation delivered at close-out and any follow-ups handled — so you can see exactly what was done, where, and by whom." }
+    ]
+  },
+  "cta": {
+    "eyebrow": "Field Services & IT Projects",
+    "title": "Your next install, rollout, or repair — handled.",
+    "text": "Tell us the site and the scope. We will confirm the plan, the schedule, and the terms when you request a tech.",
+    "button": { "label": "Request a field tech", "href": "/contact/" }
+  }
+}
