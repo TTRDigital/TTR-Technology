@@ -44,7 +44,7 @@ const FIELDS = [
 
 const esc = (v) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const MIN_MS = 3000;
-const SELLER = /\b(seo|backlinks?|guest post|web ?design|website (design|redesign)|rank(ing)? (your|on)|first page of google|lead generation|marketing (services|agency|proposal)|increase your (traffic|sales|leads)|crypto|bitcoin|casino|viagra|white ?label|outsourc\w*|offshore|developers? for hire)\b/gi;
+const SELLER = /\b(post reviews|local guides|gmb expert|reviews never remove|remove bad reviews|pay after|advance payment|100% guarantee|seo|backlinks?|guest post|web ?design|website (design|redesign)|rank(ing)? (your|on)|first page of google|lead generation|marketing (services|agency|proposal)|increase your (traffic|sales|leads)|crypto|bitcoin|casino|viagra|white ?label|outsourc\w*|offshore|developers? for hire)\b/gi;
 const LINK = /https?:\/\/|www\./gi;
 const hits = new Map();
 function tooMany(ip) {
@@ -56,7 +56,7 @@ function tooMany(ip) {
 /** A seller pitch: two or more pitch phrases, or one with a link, or three links, or a link in the name or company. */
 function isPitch(d) {
   const text = d.message || "", pitch = (text.match(SELLER) || []).length, links = (text.match(LINK) || []).length;
-  return /https?:|www\./i.test(`${d.name} ${d.company_name}`) || pitch >= 2 || (pitch >= 1 && links >= 1) || links >= 3;
+  return /https?:|www\./i.test(`${d.name} ${d.company_name}`) || (/wa\.me\/|whatsapp/i.test(text) && (pitch >= 1 || links >= 1)) || pitch >= 2 || (pitch >= 1 && links >= 1) || links >= 3;
 }
 
 const json = (status, body) =>
