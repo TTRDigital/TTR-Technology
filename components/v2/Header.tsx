@@ -20,6 +20,7 @@ export function Header({
 }) {
   const { groups, cta, logo } = navModel(templates);
   const tel = phoneParts(phone);
+  const drawerCols = groups.reduce((n, g) => n + (g.columns?.length ?? 1), 0);
   const active = (href?: string) => !!path && !!href && href === path;
   const logoImg = (src: string, cls: string) =>
     logo ? <Img img={{ ...logo, src, dw: 216, dh: Math.round((216 * (logo.height ?? 66)) / (logo.width ?? 768)), sizes: "216px" }} eager className={cls} /> : null;
@@ -39,13 +40,14 @@ export function Header({
 
         <nav aria-label="Primary" className="hidden h-full items-stretch gap-8 lg:flex">
           {groups.map((g) => (
-            <div key={g.label} className="v2-nav-item relative flex items-stretch">
+            // three columns or more: the panel is placed from the header's left edge, so it always fits the window
+            <div key={g.label} className={`v2-nav-item flex items-stretch ${g.columns && g.columns.length >= 3 ? "" : "relative"}`}>
               <button type="button" className="v2-nav-link eyebrow">
                 <span className="link-underline">{g.label}</span>
               </button>
               {g.columns ? (
-                <div className="v2-nav-panel absolute left-1/2 top-full w-[34rem] -translate-x-1/2">
-                  <div className="grid grid-cols-2 gap-8 border border-line bg-bone p-8 shadow-[0_40px_80px_-40px_rgba(10,26,51,0.55)]">
+                <div className={`v2-nav-panel absolute top-full ${g.columns.length >= 3 ? "v2-nav-panel-wide w-[54rem]" : "left-1/2 w-[34rem] -translate-x-1/2"}`}>
+                  <div className={`grid gap-8 border border-line bg-bone p-8 shadow-[0_40px_80px_-40px_rgba(10,26,51,0.55)] ${g.columns.length >= 3 ? "grid-cols-3" : "grid-cols-2"}`}>
                     {g.columns.map((c) => (
                       <div key={c.title}>
                         <p className="eyebrow mb-4 text-accent-ink">{c.title}</p>
@@ -107,7 +109,7 @@ export function Header({
 
       {/* full-screen menu: every page of the navigation */}
       <div id="v2-drawer" className="v2-drawer">
-        <div className="container-x grid gap-x-6 gap-y-10 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:py-16">
+        <div className={`container-x grid gap-x-6 gap-y-10 py-10 sm:grid-cols-2 lg:py-16 ${drawerCols >= 5 ? "lg:grid-cols-3 xl:grid-cols-5" : "lg:grid-cols-4"}`}>
           {groups.flatMap((g) =>
             (g.columns ?? [{ title: g.label, links: g.links ?? [] }]).map((c) => (
               <div key={g.label + c.title}>

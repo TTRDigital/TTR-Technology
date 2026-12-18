@@ -3102,3 +3102,141 @@
     padding: 1rem 1.1rem;
   }
 }
+
+/* The client's own service pages (components/v2/ServicePage.tsx); they share the Field Services cards */
+.v2 .v2-sp-tagline {
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--color-accent-light);
+}
+.v2 .v2-sp-photo {
+  display: block;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-accent-light) 45%, transparent);
+  border-radius: 0.875rem;
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6);
+}
+.v2 .v2-sp-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.v2 .v2-sp-cap {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.v2 .v2-sp-cap p {
+  margin-top: 0.35rem;
+}
+.v2 .v2-sp-tag {
+  display: inline-block;
+  margin-left: 0.5rem;
+  border-radius: 999px;
+  background: var(--color-accent);
+  padding: 0.1rem 0.5rem;
+  vertical-align: 0.15em;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  color: #fff;
+}
+.v2 .v2-sp-note {
+  max-width: 80ch;
+  border-left: 2px solid var(--color-accent);
+  padding-left: 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--fg-muted);
+}
+.v2 .v2-sp-note strong {
+  font-weight: 600;
+  color: var(--fg);
+}
+.v2 .v2-sp-uses {
+  display: grid;
+  gap: 1.25rem;
+}
+.v2 .v2-sp-steps {
+  display: grid;
+  gap: 1.25rem;
+}
+.v2 .v2-sp-steps > li {
+  gap: 1rem;
+  border-top: 3px solid var(--color-accent);
+}
+.v2 .v2-sp-steps .v2-sp-step {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--color-accent-ink);
+}
+.v2 .v2-sp-steps .v2-sp-outcome {
+  width: 100%;
+  border-bottom: 1px solid var(--color-travertine);
+  padding-bottom: 1rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+.v2 .v2-sp-steps ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.v2 .v2-sp-steps ul li {
+  position: relative;
+  padding-left: 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+.v2 .v2-sp-steps ul li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 0.6rem;
+  height: 2px;
+  background: var(--color-accent);
+}
+.v2 .v2-sp-gets li {
+  gap: 0.6rem;
+}
+.v2 .v2-sp-gets .v2-fs-ico {
+  margin-bottom: 0.35rem;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--color-accent-light);
+}
+@media (min-width: 640px) {
+  .v2 .v2-sp-uses {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .v2 .v2-sp-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .v2 .v2-sp-uses {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .v2 .v2-sp-uses {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* the three-column Services menu: from the left edge of the page's content, never wider than the window */
+.v2 .v2-nav-panel-wide {
+  left: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+  max-width: calc(100vw - 2 * var(--gutter));
+}
