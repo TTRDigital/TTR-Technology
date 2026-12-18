@@ -1,0 +1,3369 @@
+{
+ "/ai-solutions/": {
+  "hero": {
+   "title": "AI Solutions",
+   "lead": "TTR Technology provides enterprise-grade AI solutions for B2B organizations — analytics, prediction, and automation under one program, one accountable partner.",
+   "tagline": "Simple. Clear. Always learning.",
+   "image": {
+    "webp": "/images/2026/12/ai-solutions.webp",
+    "jpg": "/images/2026/12/ai-solutions.jpg",
+    "width": 1200,
+    "height": 675,
+    "alt": "Laptop showing an AI analytics dashboard with charts and network nodes in a navy executive office at dusk"
+   }
+  },
+  "capabilities": {
+   "title": "Core Capabilities",
+   "items": [
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M3.5 3.5v17h17"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8 16.5v-5M12 16.5V8M16 16.5v-3.5"
+       }
+      ]
+     ],
+     "title": "Advanced AI Data Analytics",
+     "text": "Patterns found across your data.",
+     "featured": true,
+     "tag": "AI"
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 19.5L9.5 13l3.5 3L19.5 8"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M14.5 8h5v5"
+       }
+      ]
+     ],
+     "title": "Predictive Analysis",
+     "text": "What is likely, seen earlier."
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "9",
+        "cy": "8",
+        "r": "3.2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M3.5 19.5c.8-3 2.9-4.5 5.5-4.5s4.7 1.5 5.5 4.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M16 5.4a3.2 3.2 0 0 1 0 5.6M17.8 15.3c1.4.7 2.4 2.1 2.8 4.2"
+       }
+      ]
+     ],
+     "title": "Behavioral Insights",
+     "text": "Customer and team behavior, understood."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M20 12a8 8 0 1 1-2.3-5.6"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M20.5 3.5v4h-4"
+       }
+      ]
+     ],
+     "title": "Continuous Adaptation",
+     "text": "Models tuned as conditions change."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M12 3l7 2.5v5.7c0 4.4-3 7.6-7 9.3-4-1.7-7-4.9-7-9.3V5.5z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M9 11.8l2.2 2.2L15.4 9.8"
+       }
+      ]
+     ],
+     "title": "AI for IT Security",
+     "text": "Threats spotted, response supported."
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "6",
+        "cy": "6",
+        "r": "2.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "18",
+        "cy": "6",
+        "r": "2.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "18",
+        "r": "2.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8.2 7.2l2.4 8M15.8 7.2l-2.4 8M8.5 6h7"
+       }
+      ]
+     ],
+     "title": "AI Workflow Automation",
+     "text": "Routine work handled automatically."
+    }
+   ],
+   "note": {
+    "lead": "AI for IT Security, human oversight built in:",
+    "text": "threat and anomaly detection, vulnerability prediction, and automated response support — your team approves what matters, with no guarantees promised."
+   }
+  },
+  "useAreas": {
+   "eyebrow": "Use Areas",
+   "title": "Built for the work you already do.",
+   "text": "One AI program across the business — scoped use case by use case, starting where the value is clearest.",
+   "accent": "you already do.",
+   "items": [
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "9",
+        "cy": "8",
+        "r": "3.2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M3.5 19.5c.8-3 2.9-4.5 5.5-4.5s4.7 1.5 5.5 4.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M16 5.4a3.2 3.2 0 0 1 0 5.6M17.8 15.3c1.4.7 2.4 2.1 2.8 4.2"
+       }
+      ]
+     ],
+     "title": "Sales & Customer Experience",
+     "text": "Leads, service, retention signals."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 19.5L9.5 13l3.5 3L19.5 8"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M14.5 8h5v5"
+       }
+      ]
+     ],
+     "title": "Finance & Forecasting",
+     "text": "Cash, risk, demand outlooks."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M7 3.5h7l4 4v13H7z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M14 3.5v4h4M10 12h5M10 15.5h5"
+       }
+      ]
+     ],
+     "title": "Documents & Compliance",
+     "text": "Classification, extraction, review support."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M12 3l8 4.5v9L12 21l-8-4.5v-9z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M4 7.5l8 4.5 8-4.5M12 12v9"
+       }
+      ]
+     ],
+     "title": "Operations & Supply Chain",
+     "text": "Inventory, scheduling, exception alerts."
+    },
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "3",
+        "y": "4.5",
+        "width": "18",
+        "height": "6.5",
+        "rx": "1.5"
+       }
+      ],
+      [
+       "rect",
+       {
+        "x": "3",
+        "y": "13",
+        "width": "18",
+        "height": "6.5",
+        "rx": "1.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M6.5 7.8h.01M6.5 16.3h.01M10 7.8h6M10 16.3h6"
+       }
+      ]
+     ],
+     "title": "IT Infrastructure",
+     "text": "Monitoring, anomalies, capacity signals."
+    }
+   ]
+  },
+  "delivery": {
+   "eyebrow": "Delivery Model",
+   "title": "Assess. Build. Adapt.",
+   "text": "One accountable team from first use case to daily operations — no separate data specialist, software admin, and AI consultant to juggle.",
+   "steps": [
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "10.5",
+        "cy": "10.5",
+        "r": "6.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M15.5 15.5L21 21"
+       }
+      ]
+     ],
+     "label": "Step 1 · Project",
+     "title": "Assess & Design",
+     "text": "We map data, goals, guardrails.",
+     "points": [
+      "Data & systems discovery",
+      "Use-case priorities",
+      "Privacy & review design"
+     ]
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M5 21h14"
+       }
+      ]
+     ],
+     "label": "Step 2 · Launch",
+     "title": "Build & Integrate",
+     "text": "We build AI into your workflow.",
+     "points": [
+      "Model & workflow build",
+      "Application integrations",
+      "Testing with your team"
+     ]
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M20 12a8 8 0 1 1-2.3-5.6"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M20.5 3.5v4h-4"
+       }
+      ]
+     ],
+     "label": "Step 3 · Ongoing",
+     "title": "Monitor & Adapt",
+     "text": "We watch, tune, improve.",
+     "points": [
+      "Performance & drift checks",
+      "Human review tuning",
+      "New use cases sequenced"
+     ]
+    }
+   ],
+   "note": {
+    "lead": "Scoped to your data:",
+    "text": "sources, systems, and guardrails mapped in discovery — you approve the scope before we start."
+   }
+  },
+  "program": {
+   "eyebrow": "What You Get",
+   "title": "Insight once. Learning always.",
+   "text": "Analytics, prediction, automation and support under one program — every model watched, without the sprawl.",
+   "accent": "Learning always.",
+   "items": [
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "12",
+        "r": "8.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "12",
+        "r": "4.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "12",
+        "r": "1",
+        "fill": "currentColor"
+       }
+      ]
+     ],
+     "title": "AI Opportunity Map",
+     "text": "Use cases ranked by value."
+    },
+    {
+     "icon": [
+      [
+       "ellipse",
+       {
+        "cx": "12",
+        "cy": "5.5",
+        "rx": "7.5",
+        "ry": "2.8"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"
+       }
+      ]
+     ],
+     "title": "Data Readiness Review",
+     "text": "Sources, quality, access checked."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M18.5 15.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"
+       }
+      ]
+     ],
+     "title": "Model Design",
+     "text": "Built around your workflow."
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "6",
+        "cy": "6",
+        "r": "2.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "18",
+        "cy": "6",
+        "r": "2.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "18",
+        "r": "2.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8.2 7.2l2.4 8M15.8 7.2l-2.4 8M8.5 6h7"
+       }
+      ]
+     ],
+     "title": "System Integrations",
+     "text": "AI inside the tools you run."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "12",
+        "r": "3"
+       }
+      ]
+     ],
+     "title": "Human Review Points",
+     "text": "Approvals kept with people."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M12 3l7 2.5v5.7c0 4.4-3 7.6-7 9.3-4-1.7-7-4.9-7-9.3V5.5z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M9 11.8l2.2 2.2L15.4 9.8"
+       }
+      ]
+     ],
+     "title": "Security & Privacy Controls",
+     "text": "Access and retention scoped."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M20 12a8 8 0 1 1-2.3-5.6"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M20.5 3.5v4h-4"
+       }
+      ]
+     ],
+     "title": "Monitoring & Tuning",
+     "text": "Drift watched, models adapted."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M3.5 3.5v17h17"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8 16.5v-5M12 16.5V8M16 16.5v-3.5"
+       }
+      ]
+     ],
+     "title": "Reporting & Roadmap",
+     "text": "Performance tracked, next steps sequenced."
+    }
+   ]
+  },
+  "faq": {
+   "eyebrow": "FAQ",
+   "title": "AI Solutions, answered.",
+   "text": "What the service includes, how AI handles your data, who stays in control. Direct answers — no hedging, no fine print.",
+   "accent": "answered.",
+   "items": [
+    {
+     "q": "What do AI Solutions include?",
+     "a": "Advanced AI data analytics, predictive analysis, behavioral insights, continuous adaptation, AI for IT security and AI workflow automation — designed, built, integrated and managed by TTR under one program. Assess and design first, then build, integrate, monitor and adapt."
+    },
+    {
+     "q": "Is our data private with AI?",
+     "a": "Data handling, access and retention — and whether your data is used to train anything — are scoped and agreed with you before rollout. Permissions follow your existing systems, so people see only what they are allowed to see. Nothing goes live until you approve how your data is handled."
+    },
+    {
+     "q": "Do humans stay in control?",
+     "a": "Yes. AI handles the routine volume; exceptions, low-confidence items and approvals route to your team for review. You set the review points in design — including for automated response support in IT security — and we tune them as the system learns."
+    },
+    {
+     "q": "Will AI work with our existing systems?",
+     "a": "Yes. AI is built around the data and applications you already run, so insight and automation land where work happens. Integrations are mapped in discovery and scoped before we start — and if a system cannot connect, we say so before you commit."
+    },
+    {
+     "q": "How accurate is AI?",
+     "a": "There are no accuracy guarantees. Quality depends on your data, the scope and the review points, so we test against your data, monitor for drift and tune as conditions change. Predictions are probabilities, not certainties — decisions stay with your team."
+    },
+    {
+     "q": "What does AI for IT Security do?",
+     "a": "Threat and anomaly detection, vulnerability prediction and automated response support — always under human oversight. It supports your security program; it does not replace it, and no tool can guarantee stopping every threat."
+    },
+    {
+     "q": "What do we need to start — and how long does it take?",
+     "a": "Start with the data you have. Discovery checks your sources, quality and access, then we scope one use case first. Scope, data and integrations decide the timeline; after discovery you get a sequenced plan with owners and dates. Real dates, no generic promises."
+    },
+    {
+     "q": "What drives the cost?",
+     "a": "Data sources, use cases, integrations, review requirements and monitoring level. We scope it after discovery; you approve before we start. Licensing and any third-party fees are separate."
+    },
+    {
+     "q": "Who does what — and what happens after launch?",
+     "a": "TTR designs, builds, integrates, launches and manages the program. Your team approves priorities, review points and decisions. After launch we stay on it — monitoring, drift checks, tuning and new use cases sequenced as you grow. One accountable owner throughout: TTR."
+    }
+   ]
+  }
+ },
+ "/application-services/": {
+  "hero": {
+   "title": "Application Services",
+   "lead": "TTR Technology provides enterprise-grade application services for B2B organizations — SharePoint, custom applications, website & SEO, and Microsoft platforms under one program, one accountable partner.",
+   "tagline": "Simple. Clear. Built to perform.",
+   "image": {
+    "webp": "/images/2026/12/application-services.webp",
+    "jpg": "/images/2026/12/application-services.jpg",
+    "width": 1024,
+    "height": 768,
+    "alt": "Laptop showing a business dashboard on a desk in a modern office workspace"
+   }
+  },
+  "capabilities": {
+   "title": "Core Capabilities",
+   "items": [
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "3.5",
+        "y": "4",
+        "width": "17",
+        "height": "16",
+        "rx": "2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M3.5 9h17M9.5 9v11"
+       }
+      ]
+     ],
+     "title": "SharePoint Development & Design",
+     "text": "Portals and workflows teams actually use."
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "12",
+        "r": "8.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5z"
+       }
+      ]
+     ],
+     "title": "Website Implementation for Optimization",
+     "text": "Speed, structure, performance — tuned."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M8.5 7L4 12l4.5 5M15.5 7L20 12l-4.5 5M13.5 4.5l-3 15"
+       }
+      ]
+     ],
+     "title": "Custom Applications",
+     "text": "Software shaped around your workflow."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M3.5 3.5v17h17"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8 16.5v-5M12 16.5V8M16 16.5v-3.5"
+       }
+      ]
+     ],
+     "title": "Business Intelligence",
+     "text": "Dashboards that turn data into decisions."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M12 3.5l8.5 4.5L12 12.5 3.5 8z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"
+       }
+      ]
+     ],
+     "title": "Microsoft 365 & Dynamics 365",
+     "text": "Platforms configured, migrated, managed."
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "10.5",
+        "cy": "10.5",
+        "r": "6.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M15.5 15.5L21 21M7.5 12.5l2-2 1.8 1.6 2.2-2.6"
+       }
+      ]
+     ],
+     "title": "Website & SEO",
+     "text": "Built to be found. Designed to convert."
+    }
+   ],
+   "note": {
+    "lead": "Website & SEO",
+    "text": "delivered with TTR Digital Marketing, our sister company — design, build, local search, content and analytics under the same accountable partner."
+   }
+  },
+  "delivery": {
+   "eyebrow": "Delivery Model",
+   "title": "Build. Launch. Scale.",
+   "text": "One accountable team from first sketch to daily support — no separate dev shop, platform admin, and support desk to juggle.",
+   "steps": [
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M14.5 6.5l3 3"
+       }
+      ]
+     ],
+     "label": "Step 1 · Project",
+     "title": "Design & Build",
+     "text": "We map the workflow, then build to fit.",
+     "points": [
+      "Discovery & requirements",
+      "UX, build & integrations",
+      "Testing before launch"
+     ]
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M5 15c-1.5 1.2-2 4-2 6 2 0 4.8-.5 6-2M14 4c3-1.5 6.5-1 6.5-1s.5 3.5-1 6.5c-2 4-7 7.5-10 7.5L6 13.5C6 10.5 10 6 14 4z"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "14.5",
+        "cy": "9.5",
+        "r": "1.8"
+       }
+      ]
+     ],
+     "label": "Step 2 · Launch",
+     "title": "Launch & Optimize",
+     "text": "We launch clean, then tune what matters.",
+     "points": [
+      "Migration & rollout",
+      "Training & adoption",
+      "Performance tuning"
+     ]
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 19.5L9.5 13l3.5 3L19.5 8"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M14.5 8h5v5"
+       }
+      ]
+     ],
+     "label": "Step 3 · Ongoing",
+     "title": "Support & Scale",
+     "text": "We support users and grow the platform.",
+     "points": [
+      "Support & enhancements",
+      "Security & updates",
+      "New features, sequenced"
+     ]
+    }
+   ],
+   "note": {
+    "lead": "Scoped to your goals:",
+    "text": "platforms, users, and integrations mapped in discovery — you approve the scope before we start."
+   }
+  },
+  "program": {
+   "eyebrow": "What You Get",
+   "title": "Built right. Run well.",
+   "text": "Design, build, launch and support under one program — the application your team needs, without the vendor sprawl.",
+   "accent": "Run well.",
+   "items": [
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "10.5",
+        "cy": "10.5",
+        "r": "6.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M15.5 15.5L21 21M8 10.5h5M10.5 8v5"
+       }
+      ]
+     ],
+     "title": "Discovery & Roadmap",
+     "text": "Goals, scope, sequence clear."
+    },
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "3.5",
+        "y": "4",
+        "width": "17",
+        "height": "16",
+        "rx": "2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M3.5 9h17M9.5 9v11"
+       }
+      ]
+     ],
+     "title": "UX & Design",
+     "text": "Clean, intuitive, on-brand."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M8.5 7L4 12l4.5 5M15.5 7L20 12l-4.5 5M13.5 4.5l-3 15"
+       }
+      ]
+     ],
+     "title": "Custom Development",
+     "text": "Built around your workflow."
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "6",
+        "cy": "6",
+        "r": "2.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "18",
+        "cy": "6",
+        "r": "2.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "18",
+        "r": "2.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8.2 7.2l2.4 8M15.8 7.2l-2.4 8M8.5 6h7"
+       }
+      ]
+     ],
+     "title": "Integrations",
+     "text": "Systems connected, data flowing."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M20.5 12a8.5 8.5 0 1 1-2.5-6"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M21 3.5V8h-4.5"
+       }
+      ]
+     ],
+     "title": "Migration",
+     "text": "Content moved with care."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M3.5 3.5v17h17"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8 16.5v-5M12 16.5V8M16 16.5v-3.5"
+       }
+      ]
+     ],
+     "title": "Dashboards & Reporting",
+     "text": "Clear numbers, daily decisions."
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "9",
+        "cy": "8",
+        "r": "3.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M3 20c.8-3.2 3-5 6-5s5.2 1.8 6 5M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.3c1.7.7 2.8 2.2 3.2 4.7"
+       }
+      ]
+     ],
+     "title": "Training & Adoption",
+     "text": "Teams trained, adoption driven."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M12 3l7 2.5V11c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V5.5z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M9 11.5l2.2 2.2L15.5 9.5"
+       }
+      ]
+     ],
+     "title": "Ongoing Support",
+     "text": "Fixes, updates, enhancements handled."
+    }
+   ]
+  },
+  "faq": {
+   "eyebrow": "FAQ",
+   "title": "Application Services, answered.",
+   "text": "What the service includes, what it costs, who does what. Direct answers — no hedging, no fine print.",
+   "accent": "answered.",
+   "items": [
+    {
+     "q": "What does Application Services include?",
+     "a": "SharePoint development and design, website implementation for optimization, custom applications, business intelligence, Microsoft 365 and Dynamics 365, and website and SEO — designed, built and managed by TTR under one program. Design and build first, then launch, optimize, support and scale."
+    },
+    {
+     "q": "Can you improve the SharePoint we already have?",
+     "a": "Yes. We redesign structure, navigation, permissions and search, rebuild the pages and workflows your teams use daily, and keep your content where it belongs. No starting over unless starting over is the right call."
+    },
+    {
+     "q": "Do you build custom applications or configure platforms?",
+     "a": "Both. When a platform fits, we configure it. When your workflow is the advantage, we build custom — and connect it to the systems you already run, so data flows instead of being re-typed."
+    },
+    {
+     "q": "Can you migrate us to Microsoft 365 or Dynamics 365?",
+     "a": "Yes. We plan users, data and permissions first, migrate in sequence, and train your team before go-live — so launch day feels like a normal workday. Platform licensing is separate and scoped with you upfront."
+    },
+    {
+     "q": "What does Business Intelligence include?",
+     "a": "Dashboards and reporting built on your real data — sales, operations, finance — with definitions your leadership agrees on. One view of the numbers, updated from the systems you already use."
+    },
+    {
+     "q": "Do you build websites and handle SEO?",
+     "a": "Yes — delivered with TTR Digital Marketing, our sister company, under one accountable partner. Website design and build, SEO, local search, content and conversion optimization, with analytics wired in so every change is measured. Capability and process, no ranking or traffic guarantees."
+    },
+    {
+     "q": "What drives the cost?",
+     "a": "Scope, users, integrations, data migration, custom features and support level. We scope it after discovery; you approve before we start. Licensing and any third-party fees are separate."
+    },
+    {
+     "q": "How long does a project take?",
+     "a": "Scope and integrations decide it. After discovery you get a sequenced plan with owners and dates. Real dates, no generic promises."
+    },
+    {
+     "q": "Who does what — and what happens after launch?",
+     "a": "TTR designs, builds, launches and supports the application. Your team approves priorities and owns process decisions. After launch we stay on it — fixes, updates and enhancements sequenced as you grow. One accountable owner throughout: TTR."
+    }
+   ]
+  },
+  "closing": {
+   "title": "Tell us what needs building.",
+   "text": "Send the platform, the workflow, or the bottleneck that started this. We take it from there.",
+   "link": {
+    "href": "/contact/",
+    "label": "Contact TTR Technology"
+   }
+  }
+ },
+ "/cloud-services/": {
+  "hero": {
+   "title": "Cloud Services",
+   "lead": "TTR Technology provides enterprise-grade cloud services for B2B organizations — private, public, and hybrid cloud under one program, one accountable partner.",
+   "tagline": "Simple. Clear. Always accessible.",
+   "image": {
+    "webp": "/images/2026/12/cloud-services.webp",
+    "jpg": "/images/2026/12/cloud-services.jpg",
+    "width": 1200,
+    "height": 675,
+    "alt": "Modern data center aisle with glowing blue server racks and cloud network nodes"
+   }
+  },
+  "capabilities": {
+   "title": "Core Capabilities",
+   "items": [
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "5",
+        "y": "10.5",
+        "width": "14",
+        "height": "9.5",
+        "rx": "2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8 10.5V7.5a4 4 0 0 1 8 0v3"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M12 14.5v2"
+       }
+      ]
+     ],
+     "title": "Private Cloud",
+     "text": "Dedicated resources, under your control.",
+     "featured": true
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.6 4.2 4.2 0 0 1 17.5 18.5z"
+       }
+      ]
+     ],
+     "title": "Public Cloud",
+     "text": "Flexible capacity that scales with demand."
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "6",
+        "cy": "6",
+        "r": "2.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "18",
+        "cy": "6",
+        "r": "2.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "18",
+        "r": "2.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8.2 7.2l2.4 8M15.8 7.2l-2.4 8M8.5 6h7"
+       }
+      ]
+     ],
+     "title": "Hybrid Cloud",
+     "text": "Each workload placed where it fits best."
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "12",
+        "r": "8.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5z"
+       }
+      ]
+     ],
+     "title": "Secure Data Access Anywhere",
+     "text": "Your data, reachable anytime, anywhere."
+    },
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "3.5",
+        "y": "4",
+        "width": "17",
+        "height": "16",
+        "rx": "2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M3.5 8.5h17M6.5 6.2h.01M9.5 6.2h.01M7 16.5l3-3 2.5 2.5L16 12.5"
+       }
+      ]
+     ],
+     "title": "Legacy & Cloud Apps",
+     "text": "Older and cloud-based apps, supported together."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M20 12a8 8 0 1 1-2.3-5.6"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M20.5 3.5v4h-4"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M12 8v4.5l3 1.8"
+       }
+      ]
+     ],
+     "title": "Backup & Business Continuity",
+     "text": "Data protected, recovery ready."
+    }
+   ],
+   "note": {
+    "lead": "Less hardware to own:",
+    "text": "moving capacity to the cloud can reduce on-site hardware costs — scoped to your workloads, with no savings guaranteed."
+   }
+  },
+  "delivery": {
+   "eyebrow": "Delivery Model",
+   "title": "Assess. Migrate. Optimize.",
+   "text": "One accountable team from first assessment to daily operations — no separate cloud architect, migration crew, and support desk to juggle.",
+   "steps": [
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "10.5",
+        "cy": "10.5",
+        "r": "6.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M15.5 15.5L21 21"
+       }
+      ]
+     ],
+     "label": "Step 1 · Project",
+     "title": "Assess & Design",
+     "text": "We map apps, data, placement.",
+     "points": [
+      "Application & data discovery",
+      "Private / public / hybrid plan",
+      "Security & cost design"
+     ]
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 17.5a4 4 0 0 1-.5-7.98A5.5 5.5 0 0 1 14.2 8 3.8 3.8 0 0 1 14 17.5z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M12 20.5v-6M9.2 17.3L12 14.5l2.8 2.8"
+       }
+      ]
+     ],
+     "label": "Step 2 · Launch",
+     "title": "Migrate & Secure",
+     "text": "We move workloads, lock access.",
+     "points": [
+      "Phased migration & testing",
+      "Identity & access controls",
+      "Backup & recovery setup"
+     ]
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 15a8 8 0 1 1 16 0"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M12 15l4.2-4.2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M3.5 19.5h17"
+       }
+      ]
+     ],
+     "label": "Step 3 · Ongoing",
+     "title": "Manage & Optimize",
+     "text": "We watch, patch, right-size.",
+     "points": [
+      "Monitoring & patching",
+      "Restore testing",
+      "Cost & performance reviews"
+     ]
+    }
+   ],
+   "note": {
+    "lead": "Scoped to your workloads:",
+    "text": "applications, data, and placement mapped in discovery — you approve the scope before we start."
+   }
+  },
+  "program": {
+   "eyebrow": "What You Get",
+   "title": "Cloud once. Managed always.",
+   "text": "Private, public and hybrid cloud, secure access, backup and support under one program — every workload watched, without the sprawl.",
+   "accent": "Managed always.",
+   "items": [
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "12",
+        "r": "8.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "12",
+        "r": "4.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "12",
+        "r": "1",
+        "fill": "currentColor"
+       }
+      ]
+     ],
+     "title": "Cloud Readiness Assessment",
+     "text": "Apps, data, hardware reviewed."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M7 3.5h7l4 4v13H7z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M14 3.5v4h4M10 12h5M10 15.5h5"
+       }
+      ]
+     ],
+     "title": "Architecture & Migration Plan",
+     "text": "Placement sequenced, owners named."
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "6",
+        "cy": "6",
+        "r": "2.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "18",
+        "cy": "6",
+        "r": "2.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "18",
+        "r": "2.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8.2 7.2l2.4 8M15.8 7.2l-2.4 8M8.5 6h7"
+       }
+      ]
+     ],
+     "title": "Private / Public / Hybrid Setup",
+     "text": "Built to your control needs."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M12 3l7 2.5v5.7c0 4.4-3 7.6-7 9.3-4-1.7-7-4.9-7-9.3V5.5z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M9 11.8l2.2 2.2L15.4 9.8"
+       }
+      ]
+     ],
+     "title": "Security & Compliance-Ready Controls",
+     "text": "Encryption, segmentation, logging scoped."
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "8",
+        "cy": "15.5",
+        "r": "4.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M11.2 12.3L20 3.5M16.5 7l3 3M13.8 9.7l2.2 2.2"
+       }
+      ]
+     ],
+     "title": "Identity & Access Controls",
+     "text": "Least-privilege access, enforced."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M20 12a8 8 0 1 1-2.3-5.6"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M20.5 3.5v4h-4"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M12 8v4.5l3 1.8"
+       }
+      ]
+     ],
+     "title": "Backup & Restore Testing",
+     "text": "Backups verified, not assumed."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "12",
+        "r": "3"
+       }
+      ]
+     ],
+     "title": "Monitoring & Management",
+     "text": "Watched, patched, supported."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M3.5 3.5v17h17"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8 16.5v-5M12 16.5V8M16 16.5v-3.5"
+       }
+      ]
+     ],
+     "title": "Cost Reporting & Optimization",
+     "text": "Spend visible, resources right-sized."
+    }
+   ]
+  },
+  "faq": {
+   "eyebrow": "FAQ",
+   "title": "Cloud Services, answered.",
+   "text": "Private vs public vs hybrid, migration, security, backup and cost control. Direct answers — no hedging, no fine print.",
+   "accent": "answered.",
+   "items": [
+    {
+     "q": "What do Cloud Services include?",
+     "a": "Private cloud, public cloud, hybrid cloud, secure data access anywhere, support for legacy and cloud-based applications, and data backup and business continuity — designed, migrated, secured and managed by TTR under one program. Assess and design first, then migrate and secure, manage and optimize."
+    },
+    {
+     "q": "Private, public or hybrid — which is right for us?",
+     "a": "It depends on your data, applications, control needs and budget. Private cloud keeps dedicated resources under your control; public cloud adds flexible capacity; hybrid combines both so each workload sits where it fits best. We map your workloads in discovery and recommend a placement for each — you approve before anything moves."
+    },
+    {
+     "q": "Will migration cause downtime?",
+     "a": "Migration is planned in phases, workload by workload, with cutover windows agreed with you in advance. Some applications can move with little or no interruption; others need a short planned window. We test before cutover and keep a rollback path, so surprises stay off your business day."
+    },
+    {
+     "q": "How secure is our data in the cloud?",
+     "a": "Security and compliance-ready controls are designed in from the start: identity and access controls, encryption, network segmentation, monitoring and audit-ready logging, scoped to your requirements. Access follows least privilege, so people reach only what they are allowed to reach."
+    },
+    {
+     "q": "How does backup and business continuity work?",
+     "a": "Backups run on a schedule scoped to how much data you can afford to lose and how fast you need to be back. Restore testing is part of the program — backups are verified, not assumed — and recovery steps are documented before you ever need them."
+    },
+    {
+     "q": "How do we control cloud costs?",
+     "a": "Cloud can reduce on-site hardware costs by moving capacity off servers you buy and maintain, but savings are never guaranteed — they depend on your workloads and usage. We right-size resources, watch consumption, and report spend so costs stay visible and under control."
+    },
+    {
+     "q": "Can our legacy applications move to the cloud?",
+     "a": "Often, yes. Legacy and cloud-based applications are assessed one by one: some move as they are, some are modernized, and some stay on-site connected to the cloud. If an application cannot move cleanly, we say so before you commit."
+    },
+    {
+     "q": "What do we need to start — and how long does it take?",
+     "a": "Start with an assessment of your applications, data and current hardware. Scope and complexity decide the timeline; after discovery you get a sequenced plan with owners and dates. Real dates, no generic promises."
+    },
+    {
+     "q": "Who does what — and what happens after migration?",
+     "a": "TTR designs, migrates, secures and manages the program. Your team approves priorities, cutover windows and decisions. After migration we stay on it — monitoring, patching, backup verification, cost reviews and optimization. One accountable owner throughout: TTR."
+    }
+   ]
+  }
+ },
+ "/compliance/": {
+  "hero": {
+   "title": "Compliance Services",
+   "lead": "TTR Technology provides enterprise-grade compliance services for B2B organizations — six frameworks under one program, one accountable partner.",
+   "tagline": "Simple. Clear. Always audit-ready."
+  },
+  "capabilities": {
+   "eyebrow": "Frameworks Supported",
+   "title": "Six frameworks. One program.",
+   "text": "Controls built once, mapped across all six — ready for the customer questionnaire, the auditor, and the insurance renewal.",
+   "accent": "One program.",
+   "items": [
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M12 3l7 2.5V11c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V5.5z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M9 11.5l2.2 2.2L15.5 9.5"
+       }
+      ]
+     ],
+     "title": "SOC 2",
+     "text": "For SaaS & service orgs selling to enterprise."
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "12",
+        "r": "9"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9z"
+       }
+      ]
+     ],
+     "title": "ISO 27001",
+     "text": "The global standard international buyers expect."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"
+       }
+      ]
+     ],
+     "title": "CMMC",
+     "text": "Required for DoD supply-chain work."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M12 20.5S4 15.3 4 9.6A4.4 4.4 0 0 1 12 6a4.4 4.4 0 0 1 8 3.6c0 5.7-8 10.9-8 10.9z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M7 12h3l1.2-2.4L13 13l1-1h3"
+       }
+      ]
+     ],
+     "title": "HIPAA",
+     "text": "Safeguards for healthcare & patient data."
+    },
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "2.5",
+        "y": "5.5",
+        "width": "19",
+        "height": "13",
+        "rx": "2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M2.5 10h19M6 15h4"
+       }
+      ]
+     ],
+     "title": "PCI DSS",
+     "text": "For storing or processing card data."
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "12",
+        "r": "9"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M15.5 8.5l-2 5-5 2 2-5z"
+       }
+      ]
+     ],
+     "title": "NIST CSF",
+     "text": "A flexible baseline to start from."
+    }
+   ]
+  },
+  "delivery": {
+   "eyebrow": "Delivery Model",
+   "title": "Readiness. Management. Leadership.",
+   "text": "Three levels of service. One accountable owner: TTR.",
+   "steps": [
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M5 21V4"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M5 4.5c4-2 7 2 12 0v8c-5 2-8-2-12 0"
+       }
+      ]
+     ],
+     "label": "Step 1 · Project",
+     "title": "Readiness",
+     "text": "We get you audit-ready — gaps closed, evidence in hand.",
+     "points": [
+      "Gap assessment",
+      "Controls & policies built",
+      "Evidence & audit support"
+     ]
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M20.5 12a8.5 8.5 0 1 1-2.5-6"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M21 3.5V8h-4.5"
+       }
+      ]
+     ],
+     "label": "Step 2 · Monthly",
+     "title": "Compliance Management",
+     "text": "We keep you audit-ready — every day, not audit week.",
+     "points": [
+      "Control monitoring",
+      "Evidence kept current",
+      "Auditor & questionnaire liaison"
+     ]
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "12",
+        "r": "9"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M15.5 8.5l-2 5-5 2 2-5z"
+       }
+      ]
+     ],
+     "label": "Step 3 · Leadership",
+     "title": "vCISO Leadership",
+     "text": "We lead security strategy — boardroom to customer call.",
+     "points": [
+      "Strategy & risk decisions",
+      "Board reporting",
+      "Roadmap & customer calls"
+     ]
+    }
+   ],
+   "note": {
+    "lead": "No published price:",
+    "text": "scoped to your framework and size after assessment. You approve before we start."
+   }
+  },
+  "program": {
+   "eyebrow": "What You Get",
+   "title": "Collect once. Prove everywhere.",
+   "text": "Eight deliverables. One program.",
+   "accent": "Prove everywhere.",
+   "items": [
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "10.5",
+        "cy": "10.5",
+        "r": "6.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M15.5 15.5L21 21M8 10.5h5M10.5 8v5"
+       }
+      ]
+     ],
+     "title": "Gap assessment report",
+     "text": "Gaps ranked by risk."
+    },
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "3.5",
+        "y": "3.5",
+        "width": "17",
+        "height": "17",
+        "rx": "2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M3.5 9.5h17M3.5 15h17M9.5 3.5v17M15 3.5v17"
+       }
+      ]
+     ],
+     "title": "Control matrix",
+     "text": "Mapped across every framework."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M5 3.5h11L20 7v13.5H5z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M16 3.5V7h4M8.5 12h7M8.5 16h5"
+       }
+      ]
+     ],
+     "title": "Policy library",
+     "text": "Approved. Versioned. Audit-ready."
+    },
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "4",
+        "y": "10",
+        "width": "16",
+        "height": "10.5",
+        "rx": "2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8 10V7.5a4 4 0 0 1 8 0V10"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "15.2",
+        "r": "1.8"
+       }
+      ]
+     ],
+     "title": "Evidence vault",
+     "text": "Proof collected continuously, questionnaire-ready."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M12 3.5L22 20H2z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M12 10v4.5M12 17.3v.2"
+       }
+      ]
+     ],
+     "title": "Risk register",
+     "text": "Scored. Owned. Tracked. Closed."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 21V5a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 15 5v16M15 10h3.5A1.5 1.5 0 0 1 20 11.5V21M2.5 21h19"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M7.5 7.5h3M7.5 11h3M7.5 14.5h3"
+       }
+      ]
+     ],
+     "title": "Vendor risk reviews",
+     "text": "Assessed before auditors ask."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M9 14.5l2 2 4-4"
+       }
+      ]
+     ],
+     "title": "Audit package",
+     "text": "Assembled before auditors arrive."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M3.5 3.5v17h17"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8 16.5v-5M12 16.5V8M16 16.5v-3.5"
+       }
+      ]
+     ],
+     "title": "Executive reporting",
+     "text": "Boards, insurers, customers — plain language."
+    }
+   ]
+  },
+  "faq": {
+   "eyebrow": "FAQ",
+   "title": "Compliance Services, answered.",
+   "text": "What the service includes, what it costs, who does what. Direct answers — no hedging, no fine print.",
+   "accent": "answered.",
+   "items": [
+    {
+     "q": "What does Compliance Services include?",
+     "a": "Assessment, controls, policies, evidence, continuous monitoring and audit support — run end to end by TTR, including customer security questionnaires and cyber-insurance renewals answered from the same evidence. Readiness first, then monthly management, with vCISO leadership when you need it."
+    },
+    {
+     "q": "Which frameworks does the service cover?",
+     "a": "SOC 2, ISO 27001, CMMC, HIPAA, PCI DSS and NIST CSF. Controls built once, mapped across every framework you need."
+    },
+    {
+     "q": "Which framework should we start with?",
+     "a": "The one blocking your revenue. We build controls once and reuse them across every framework that follows."
+    },
+    {
+     "q": "Does TTR certify us?",
+     "a": "No. Independent auditors and assessors decide. We build everything they examine and stand beside you through the process. We own readiness; they issue the verdict."
+    },
+    {
+     "q": "What drives the cost?",
+     "a": "Framework, systems, locations, remediation. We scope it after the gap assessment; you approve before we start. Auditor and software fees are separate."
+    },
+    {
+     "q": "How long does readiness take?",
+     "a": "Scope and starting point decide it — including whether evidence must prove controls operated over time. After the gap assessment you get a sequenced plan with owners. Real dates, no generic promises."
+    },
+    {
+     "q": "We already have security tools. Do we have to replace them?",
+     "a": "No rip-and-replace. We connect what you own to the controls it supports and close the gaps. Software collects evidence; it doesn’t run your program or answer your customers. We do."
+    },
+    {
+     "q": "Who does what — TTR, our team, and the auditor?",
+     "a": "TTR builds and runs the program. Your team approves and owns business decisions. Independent auditors examine and decide. One accountable owner throughout: TTR."
+    },
+    {
+     "q": "What happens after the audit?",
+     "a": "We stay on it. Controls monitored, evidence current — the next audit starts from strength, not a last-minute rush."
+    }
+   ]
+  },
+  "closing": {
+   "title": "Tell us which framework you need.",
+   "text": "Send the requirement, the questionnaire, or the audit date. We take it from there.",
+   "link": {
+    "href": "/contact/",
+    "label": "Contact TTR Technology"
+   }
+  }
+ },
+ "/intelligent-information-management/": {
+  "hero": {
+   "title": "Intelligent Information Management",
+   "lead": "TTR Technology provides enterprise-grade information management for B2B organizations — documents, workflows, and AI enablement under one program, one accountable partner.",
+   "tagline": "Simple. Clear. Always organized.",
+   "image": {
+    "webp": "/images/2026/12/intelligent-information-management.webp",
+    "jpg": "/images/2026/12/intelligent-information-management.jpg",
+    "width": 1024,
+    "height": 576,
+    "alt": "Laptop showing a document dashboard beside organized files on a desk in a modern office workspace"
+   }
+  },
+  "capabilities": {
+   "title": "Core Capabilities",
+   "items": [
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M18.5 15.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"
+       }
+      ]
+     ],
+     "title": "AI Enablement",
+     "text": "Classification, extraction, answers — human-reviewed.",
+     "featured": true,
+     "tag": "AI"
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "6",
+        "cy": "6",
+        "r": "2.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "18",
+        "cy": "6",
+        "r": "2.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "18",
+        "r": "2.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8.2 7.2l2.4 8M15.8 7.2l-2.4 8M8.5 6h7"
+       }
+      ]
+     ],
+     "title": "Workflow Automation",
+     "text": "Approvals and routing, handled automatically."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M7 3.5h7l4 4v13H7z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M14 3.5v4h4M10 12h5M10 15.5h5"
+       }
+      ]
+     ],
+     "title": "Document Capture & Digitization",
+     "text": "Paper and files, captured cleanly."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2.5h8A1.5 1.5 0 0 1 20.5 10v8A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18z"
+       }
+      ]
+     ],
+     "title": "File Into Business Applications",
+     "text": "Documents filed where work happens."
+    },
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "3.5",
+        "y": "4",
+        "width": "17",
+        "height": "4.5",
+        "rx": "1"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M5.5 8.5V19a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8.5M10 12.5h4"
+       }
+      ]
+     ],
+     "title": "Back-File Scanning",
+     "text": "Archives converted, searchable, organized."
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "12",
+        "r": "8.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "12",
+        "r": "4.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "12",
+        "r": "1",
+        "fill": "currentColor"
+       }
+      ]
+     ],
+     "title": "Accuracy & Cost Reduction",
+     "text": "Fewer errors. Less manual handling."
+    }
+   ],
+   "note": {
+    "lead": "AI Enablement, human review built in:",
+    "text": "AI classifies, extracts, searches and answers from your documents, with workflow copilots in the process — your team approves what matters."
+   }
+  },
+  "delivery": {
+   "eyebrow": "Delivery Model",
+   "title": "Capture. Automate. Scale.",
+   "text": "One accountable team from first scan to daily operations — no separate scanning vendor, software admin, and AI consultant to juggle.",
+   "steps": [
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"
+       }
+      ]
+     ],
+     "label": "Step 1 · Project",
+     "title": "Capture & Design",
+     "text": "We map your documents, then design capture.",
+     "points": [
+      "Document & workflow discovery",
+      "Capture design & indexing",
+      "AI rules & review points"
+     ]
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M5 21h14"
+       }
+      ]
+     ],
+     "label": "Step 2 · Launch",
+     "title": "Automate & Integrate",
+     "text": "We automate routing, filing and approvals.",
+     "points": [
+      "Workflow automation build",
+      "Application integrations",
+      "AI enablement rollout"
+     ]
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 19.5L9.5 13l3.5 3L19.5 8"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M14.5 8h5v5"
+       }
+      ]
+     ],
+     "label": "Step 3 · Ongoing",
+     "title": "Optimize & Scale",
+     "text": "We tune accuracy and scale what works.",
+     "points": [
+      "Accuracy & exception review",
+      "New document types added",
+      "Reporting & improvement"
+     ]
+    }
+   ],
+   "note": {
+    "lead": "Scoped to your documents:",
+    "text": "volume, types, and integrations mapped in discovery — you approve the scope before we start."
+   }
+  },
+  "program": {
+   "eyebrow": "What You Get",
+   "title": "Organized once. Found always.",
+   "text": "Capture, AI enablement, automation and support under one program — every document findable, without the vendor sprawl.",
+   "accent": "Found always.",
+   "items": [
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "10.5",
+        "cy": "10.5",
+        "r": "6.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M15.5 15.5L21 21M8 10.5h5M10.5 8v5"
+       }
+      ]
+     ],
+     "title": "Document Inventory",
+     "text": "Every document type mapped."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"
+       }
+      ]
+     ],
+     "title": "Capture Design",
+     "text": "Scanning built around workflow."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M18.5 15.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"
+       }
+      ]
+     ],
+     "title": "AI Enablement",
+     "text": "Classification, extraction, answers configured."
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "6",
+        "cy": "6",
+        "r": "2.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "18",
+        "cy": "6",
+        "r": "2.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "18",
+        "r": "2.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8.2 7.2l2.4 8M15.8 7.2l-2.4 8M8.5 6h7"
+       }
+      ]
+     ],
+     "title": "Workflow Automation",
+     "text": "Routing, approvals, reminders automated."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2.5h8A1.5 1.5 0 0 1 20.5 10v8A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18z"
+       }
+      ]
+     ],
+     "title": "Application Filing",
+     "text": "Documents filed into applications."
+    },
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "3.5",
+        "y": "4",
+        "width": "17",
+        "height": "4.5",
+        "rx": "1"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M5.5 8.5V19a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8.5M10 12.5h4"
+       }
+      ]
+     ],
+     "title": "Back-File Conversion",
+     "text": "Archives scanned, indexed, searchable."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "12",
+        "r": "3"
+       }
+      ]
+     ],
+     "title": "Human Review",
+     "text": "Exceptions reviewed, approvals kept."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M3.5 3.5v17h17"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8 16.5v-5M12 16.5V8M16 16.5v-3.5"
+       }
+      ]
+     ],
+     "title": "Reporting & Tuning",
+     "text": "Accuracy tracked, improvements sequenced."
+    }
+   ]
+  },
+  "faq": {
+   "eyebrow": "FAQ",
+   "title": "Intelligent Information, answered.",
+   "text": "What the service includes, how AI enablement handles your data, who does what. Direct answers — no hedging, no fine print.",
+   "accent": "answered.",
+   "items": [
+    {
+     "q": "What does Intelligent Information Management include?",
+     "a": "AI enablement, workflow automation, document capture and digitization, filing into your business applications, back-file scanning, and accuracy and cost reduction — designed, built and managed by TTR under one program. Capture and design first, then automate, integrate, optimize and scale."
+    },
+    {
+     "q": "What does AI Enablement do?",
+     "a": "AI classifies incoming documents, extracts the data that matters, and lets your team search and get answers from your own documents — with workflow copilots that draft, route and summarize inside the process. Human review stays built in, and capability is scoped to your documents: no accuracy guarantees, no black box."
+    },
+    {
+     "q": "Is our document data private with AI?",
+     "a": "Data handling, access and retention are scoped and agreed with you before rollout, and permissions follow your existing systems — people see only the documents they are allowed to see. Nothing goes live until you approve how your data is handled."
+    },
+    {
+     "q": "Do humans review AI output?",
+     "a": "Yes. AI handles the routine volume; exceptions, low-confidence items and approvals route to your team for review. You set the review points in design, and we tune them as the system learns your documents."
+    },
+    {
+     "q": "Can you scan our back-file archive?",
+     "a": "Yes. We inventory the archive, prepare and scan it, index every document, quality-check the output, and file it where your team works — searchable and organized instead of boxed and buried."
+    },
+    {
+     "q": "Will documents file into our business applications?",
+     "a": "Yes. Captured documents and extracted data file into the applications you already run, so records land where work happens instead of being re-typed. Integrations are mapped in discovery and scoped before we start."
+    },
+    {
+     "q": "What drives the cost?",
+     "a": "Document volume and types, capture design, AI enablement scope, integrations, back-file size and support level. We scope it after discovery; you approve before we start. Licensing and any third-party fees are separate."
+    },
+    {
+     "q": "How long does it take?",
+     "a": "Scope, volume and integrations decide it. After discovery you get a sequenced plan with owners and dates. Real dates, no generic promises."
+    },
+    {
+     "q": "Who does what — and what happens after launch?",
+     "a": "TTR designs, builds, launches and manages the program. Your team approves priorities, review points and process decisions. After launch we stay on it — accuracy tuning, new document types and enhancements sequenced as you grow. One accountable owner throughout: TTR."
+    }
+   ]
+  }
+ },
+ "/unified-communications/": {
+  "hero": {
+   "title": "Unified Communications",
+   "lead": "TTR Technology provides enterprise-grade unified communications for B2B organizations — voice, messaging, and meetings under one program, one accountable partner.",
+   "tagline": "Simple. Clear. Always connected.",
+   "image": {
+    "webp": "/images/2026/12/unified-communications.webp",
+    "jpg": "/images/2026/12/unified-communications.jpg",
+    "width": 450,
+    "height": 300,
+    "alt": "Laptop showing a video call with a headset on a desk in a modern office"
+   }
+  },
+  "capabilities": {
+   "title": "Core Capabilities",
+   "items": [
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M5 4h4l1.5 4.5L8 10a12 12 0 0 0 6 6l1.5-2.5L20 15v4a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 3 6.2 2 2 0 0 1 5 4z"
+       }
+      ]
+     ],
+     "title": "Cloud PBX",
+     "text": "Business phone system, hosted in the cloud."
+    },
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "3",
+        "y": "6",
+        "width": "12",
+        "height": "12",
+        "rx": "2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M15 10.5l6-3.5v10l-6-3.5"
+       }
+      ]
+     ],
+     "title": "Microsoft Teams Calling",
+     "text": "Direct routing — calls inside Teams."
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "6",
+        "cy": "6",
+        "r": "2.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "18",
+        "cy": "6",
+        "r": "2.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "18",
+        "r": "2.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8.2 7.2l2.4 8M15.8 7.2l-2.4 8M8.5 6h7"
+       }
+      ]
+     ],
+     "title": "SIP Trunking",
+     "text": "Voice lines over your network."
+    },
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "7",
+        "y": "2.5",
+        "width": "10",
+        "height": "19",
+        "rx": "2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M11 18.5h2"
+       }
+      ]
+     ],
+     "title": "Voice & Mobile App",
+     "text": "Your business number, any device."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 5h16v11H9l-5 4z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8 9.5h8M8 12.5h5"
+       }
+      ]
+     ],
+     "title": "Messaging & Video Chat",
+     "text": "Chat and meet in one place."
+    },
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "3",
+        "y": "4.5",
+        "width": "18",
+        "height": "12",
+        "rx": "2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M12 13.5V7M9 9.5L12 6.5l3 3M9.5 20.5h5M12 16.5v4"
+       }
+      ]
+     ],
+     "title": "Screen Sharing & Collaboration",
+     "text": "Share, present, decide together."
+    }
+   ],
+   "note": {
+    "lead": "Month-to-month flexibility:",
+    "text": "users and locations scale as your team changes — capability that adapts to headcount, not the other way around."
+   }
+  },
+  "delivery": {
+   "eyebrow": "Delivery Model",
+   "title": "Design. Deploy. Scale.",
+   "text": "One accountable team from first call flow to daily changes — no separate phone vendor, carrier, and IT support desk to juggle.",
+   "steps": [
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "6",
+        "cy": "19",
+        "r": "2.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "18",
+        "cy": "5",
+        "r": "2.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M6 16.5V10a3 3 0 0 1 3-3h3.5"
+       }
+      ]
+     ],
+     "label": "Step 1 · Design",
+     "title": "Design & Port",
+     "text": "We map numbers, users, and call flows.",
+     "points": [
+      "Call-flow design",
+      "Number porting plan",
+      "Network readiness check"
+     ]
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 13a8 8 0 0 1 16 0"
+       }
+      ],
+      [
+       "rect",
+       {
+        "x": "3",
+        "y": "13",
+        "width": "4",
+        "height": "6",
+        "rx": "1.5"
+       }
+      ],
+      [
+       "rect",
+       {
+        "x": "17",
+        "y": "13",
+        "width": "4",
+        "height": "6",
+        "rx": "1.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M19 19a3 3 0 0 1-3 2h-3"
+       }
+      ]
+     ],
+     "label": "Step 2 · Deploy",
+     "title": "Deploy & Train",
+     "text": "Phones, apps, and Teams configured.",
+     "points": [
+      "Setup & configuration",
+      "Number porting & cutover",
+      "User training"
+     ]
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 19.5L9.5 13l3.5 3L19.5 8"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M14.5 8h5v5"
+       }
+      ]
+     ],
+     "label": "Step 3 · Ongoing",
+     "title": "Manage & Scale",
+     "text": "We manage changes as you grow.",
+     "points": [
+      "Adds, moves & changes",
+      "Support & troubleshooting",
+      "Scale users & locations"
+     ]
+    }
+   ],
+   "note": {
+    "lead": "Scoped to your team:",
+    "text": "users, numbers, and locations mapped in discovery — you approve the scope before we start."
+   }
+  },
+  "program": {
+   "eyebrow": "What You Get",
+   "title": "Connected everywhere. Managed for you.",
+   "text": "Design, porting, deployment and management under one program — every call, chat and meeting, without the vendor sprawl.",
+   "accent": "Managed for you.",
+   "items": [
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "6",
+        "cy": "19",
+        "r": "2.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "18",
+        "cy": "5",
+        "r": "2.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M6 16.5V10a3 3 0 0 1 3-3h3.5"
+       }
+      ]
+     ],
+     "title": "Call-Flow Design",
+     "text": "Routing that matches how you work."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 8h13M13.5 4.5L17 8l-3.5 3.5M20 16H7M10.5 12.5L7 16l3.5 3.5"
+       }
+      ]
+     ],
+     "title": "Number Porting",
+     "text": "Keep the numbers customers know."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 10v4h3l5 4V6l-5 4z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"
+       }
+      ]
+     ],
+     "title": "Auto Attendant & Queues",
+     "text": "Professional greeting, right routing."
+    },
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "3",
+        "y": "5.5",
+        "width": "18",
+        "height": "13",
+        "rx": "2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M3.5 7l8.5 6 8.5-6"
+       }
+      ]
+     ],
+     "title": "Voicemail & Call Handling",
+     "text": "Messages delivered, nothing missed."
+    },
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "7",
+        "y": "2.5",
+        "width": "10",
+        "height": "19",
+        "rx": "2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M11 18.5h2"
+       }
+      ]
+     ],
+     "title": "Mobile & Desktop Apps",
+     "text": "Same number, everywhere you work."
+    },
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "3",
+        "y": "6",
+        "width": "12",
+        "height": "12",
+        "rx": "2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M15 10.5l6-3.5v10l-6-3.5"
+       }
+      ]
+     ],
+     "title": "Teams Integration",
+     "text": "Calling inside Microsoft Teams."
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "9",
+        "cy": "8",
+        "r": "3.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M3 20c.8-3.2 3-5 6-5s5.2 1.8 6 5M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.3c1.7.7 2.8 2.2 3.2 4.7"
+       }
+      ]
+     ],
+     "title": "User Training",
+     "text": "Team confident from day one."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 13a8 8 0 0 1 16 0"
+       }
+      ],
+      [
+       "rect",
+       {
+        "x": "3",
+        "y": "13",
+        "width": "4",
+        "height": "6",
+        "rx": "1.5"
+       }
+      ],
+      [
+       "rect",
+       {
+        "x": "17",
+        "y": "13",
+        "width": "4",
+        "height": "6",
+        "rx": "1.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M19 19a3 3 0 0 1-3 2h-3"
+       }
+      ]
+     ],
+     "title": "Ongoing Management",
+     "text": "Changes and support handled."
+    }
+   ]
+  },
+  "faq": {
+   "eyebrow": "FAQ",
+   "title": "Unified Communications, answered.",
+   "text": "What the service includes, how numbers move, who does what. Direct answers — no hedging, no fine print.",
+   "accent": "answered.",
+   "items": [
+    {
+     "q": "What does Unified Communications include?",
+     "a": "Cloud PBX, Microsoft Teams calling with direct routing, SIP trunking, voice and mobile app, messaging and video chat, and screen sharing and collaboration — designed, deployed and managed by TTR under one program. Voice, messaging and meetings in one system instead of separate phone, chat and meeting tools."
+    },
+    {
+     "q": "Can we keep our existing phone numbers?",
+     "a": "Yes. We inventory your numbers, prepare the porting paperwork, and sequence the cutover so your main numbers, direct lines and toll-free numbers move with you. Porting timelines depend on your current carrier; we plan the switch around your business hours."
+    },
+    {
+     "q": "How is call quality handled?",
+     "a": "We check your network before go-live — bandwidth, wiring and Wi-Fi where calls will happen — and configure quality-of-service settings so voice traffic is prioritized. If something affects quality later, we troubleshoot the system and the network together, not in circles."
+    },
+    {
+     "q": "Can remote and hybrid staff use it?",
+     "a": "Yes. The mobile and desktop apps carry the same business number, extension and voicemail as the desk phone, so staff answer and call from anywhere with the same caller ID customers already know. One number per person, every device."
+    },
+    {
+     "q": "What happens to our existing PBX?",
+     "a": "Two paths. Replace it with cloud PBX and retire the on-site hardware, or keep a working PBX and connect it with SIP trunking while you phase the move. We assess what you have first and recommend the path that fits — no forced rip-and-replace."
+    },
+    {
+     "q": "Can we make calls inside Microsoft Teams?",
+     "a": "Yes. With direct routing, external calls ring inside Microsoft Teams alongside chat and meetings, using your existing numbers. Your team dials from the app they already live in, and TTR manages the voice configuration behind it."
+    },
+    {
+     "q": "What does month-to-month flexibility mean?",
+     "a": "The program can run month to month, so users and locations scale up or down as your team changes instead of being locked to a headcount from years ago. Terms are scoped with you upfront, before anything is signed."
+    },
+    {
+     "q": "What drives the cost?",
+     "a": "Users, phone numbers, devices, locations, call features and support level. We scope it after discovery; you approve before we start. Licensing and any carrier fees are separate and itemized upfront."
+    },
+    {
+     "q": "Who does what — and what happens after go-live?",
+     "a": "TTR designs the call flows, ports your numbers, deploys phones and apps, trains your team and manages the system. Your team approves call routing and owns how calls should be answered. After go-live we handle adds, moves and changes as you grow. One accountable owner throughout: TTR."
+    }
+   ]
+  },
+  "closing": {
+   "title": "One system. Every conversation.",
+   "text": "Voice, messaging, and meetings under one program — designed, deployed, and managed by TTR."
+  }
+ },
+ "/video-security/": {
+  "hero": {
+   "title": "Video Security Solutions",
+   "lead": "TTR Technology provides enterprise-grade video security for B2B organizations — intelligent cameras, access control, and analytics under one program, one accountable team.",
+   "tagline": "Simple. Clear. Always watching.",
+   "image": {
+    "webp": "/images/2026/12/video-security.webp",
+    "jpg": "/images/2026/12/video-security.jpg",
+    "width": 800,
+    "height": 450,
+    "alt": "Dome security camera in the foreground watching the glass entrance of a modern corporate building"
+   }
+  },
+  "capabilities": {
+   "title": "Core Capabilities",
+   "items": [
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M12 3l7 2.5V11c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V5.5z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M9 11.5l2.2 2.2L15.5 9.5"
+       }
+      ]
+     ],
+     "title": "Secure Entry & Visible Weapons Detection",
+     "text": "Entry screening that flags visible weapons for human review."
+    },
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "4",
+        "y": "10",
+        "width": "16",
+        "height": "10.5",
+        "rx": "2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8 10V7.5a4 4 0 0 1 8 0V10"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "15.2",
+        "r": "1.8"
+       }
+      ]
+     ],
+     "title": "Access Control",
+     "text": "Doors and credentials — who enters, recorded."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 10v4h3.5L12 18V6l-4.5 4z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"
+       }
+      ]
+     ],
+     "title": "Two-Way Audio",
+     "text": "Speak to any camera. Verify before dispatch."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M3.5 3.5v17h17"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8 16.5v-5M12 16.5V8M16 16.5v-3.5"
+       }
+      ]
+     ],
+     "title": "Video Analytics",
+     "text": "People, vehicles, motion — events surfaced, noise filtered."
+    },
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "3",
+        "y": "4.5",
+        "width": "18",
+        "height": "13",
+        "rx": "2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M3 11h18M12 4.5v13M8.5 21h7"
+       }
+      ]
+     ],
+     "title": "Manufacturer-Agnostic Dashboard",
+     "text": "Every camera you own. One screen."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M2.5 8.5h11v7h-11z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M13.5 11l7-3.5v9l-7-3.5"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "8",
+        "cy": "12",
+        "r": "1.8"
+       }
+      ]
+     ],
+     "title": "Intelligent Video Technology",
+     "text": "Searchable video. Answers in minutes, not hours."
+    }
+   ]
+  },
+  "delivery": {
+   "eyebrow": "Delivery Model",
+   "title": "Design. Monitor. Scale.",
+   "text": "One accountable team from design to daily management — no separate installer, software, and monitoring contracts to juggle.",
+   "steps": [
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M12 20s-6.5-5.2-6.5-10A6.5 6.5 0 0 1 12 3.5 6.5 6.5 0 0 1 18.5 10C18.5 14.8 12 20 12 20z"
+       }
+      ],
+      [
+       "circle",
+       {
+        "cx": "12",
+        "cy": "10",
+        "r": "2.3"
+       }
+      ]
+     ],
+     "label": "Step 1 · Project",
+     "title": "Design & Install",
+     "text": "We design coverage, then install it clean.",
+     "points": [
+      "Site survey & design",
+      "Cameras, cabling & access",
+      "Dashboard configured"
+     ]
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M20.5 12a8.5 8.5 0 1 1-2.5-6"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M21 3.5V8h-4.5"
+       }
+      ]
+     ],
+     "label": "Step 2 · Monthly",
+     "title": "Monitor & Manage",
+     "text": "We keep every camera healthy and alerts sharp.",
+     "points": [
+      "Health & uptime monitoring",
+      "Alert tuning & review",
+      "Access changes handled"
+     ]
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 19.5L9.5 13l3.5 3L19.5 8"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M14.5 8h5v5"
+       }
+      ]
+     ],
+     "label": "Step 3 · Growth",
+     "title": "Optimize & Scale",
+     "text": "We expand coverage as you grow — same dashboard.",
+     "points": [
+      "Analytics expanded",
+      "New sites added cleanly",
+      "Quarterly executive review"
+     ]
+    }
+   ],
+   "note": {
+    "lead": "Scoped to your sites:",
+    "text": "cameras, coverage, and access points assessed first — you approve the scope before we start."
+   }
+  },
+  "program": {
+   "eyebrow": "What You Get",
+   "title": "One view. Every site.",
+   "text": "Every site, camera, and door on one dashboard — coverage gaps closed, failures caught before they matter.",
+   "accent": "Every site.",
+   "items": [
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "10.5",
+        "cy": "10.5",
+        "r": "6.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M15.5 15.5L21 21M8 10.5h5M10.5 8v5"
+       }
+      ]
+     ],
+     "title": "Site Assessment",
+     "text": "Coverage gaps mapped."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M4 9.5h16M9.5 9.5V20"
+       }
+      ]
+     ],
+     "title": "Camera Design",
+     "text": "Every angle, planned."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M14.5 6.5a4 4 0 0 1 5.3-3.8l-2.9 2.9 1.4 2.4 3.4-.6a4 4 0 0 1-5.2 3.4L8 19.1a2 2 0 0 1-2.8-2.8l8.3-8.3a4 4 0 0 1 1-1.5z"
+       }
+      ]
+     ],
+     "title": "Installation",
+     "text": "Cameras, cabling, access."
+    },
+    {
+     "icon": [
+      [
+       "rect",
+       {
+        "x": "3",
+        "y": "4.5",
+        "width": "18",
+        "height": "13",
+        "rx": "2"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M3 11h18M12 4.5v13M8.5 21h7"
+       }
+      ]
+     ],
+     "title": "Dashboard Setup",
+     "text": "All sites. One screen."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M6 16.5v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M10 20a2.2 2.2 0 0 0 4 0"
+       }
+      ]
+     ],
+     "title": "Alert Tuning",
+     "text": "Signal, not noise."
+    },
+    {
+     "icon": [
+      [
+       "circle",
+       {
+        "cx": "8",
+        "cy": "15",
+        "r": "4.5"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M11.2 11.8L20 3M16.5 6.5l3 3M13.8 9.2l2.4 2.4"
+       }
+      ]
+     ],
+     "title": "Access Integration",
+     "text": "Doors tied to video."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M12 20.5S4 15.3 4 9.6A4.4 4.4 0 0 1 12 6a4.4 4.4 0 0 1 8 3.6c0 5.7-8 10.9-8 10.9z"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M7 12h3l1.2-2.4L13 13l1-1h3"
+       }
+      ]
+     ],
+     "title": "Health Monitoring",
+     "text": "Failures caught early."
+    },
+    {
+     "icon": [
+      [
+       "path",
+       {
+        "d": "M3.5 3.5v17h17"
+       }
+      ],
+      [
+       "path",
+       {
+        "d": "M8 16.5v-5M12 16.5V8M16 16.5v-3.5"
+       }
+      ]
+     ],
+     "title": "Executive Reporting",
+     "text": "Posture in plain language."
+    }
+   ]
+  },
+  "faq": {
+   "eyebrow": "FAQ",
+   "title": "Video Security, answered.",
+   "text": "What the service includes, what it costs, who does what. Direct answers — no hedging, no fine print.",
+   "accent": "answered.",
+   "items": [
+    {
+     "q": "What does Video Security Solutions include?",
+     "a": "Intelligent cameras, secure entry with visible weapons detection, access control, two-way audio and video analytics — designed, installed and managed by TTR, with every site on one manufacturer-agnostic dashboard. Design and install first, then monthly monitoring and management."
+    },
+    {
+     "q": "Does it work with the cameras we already own?",
+     "a": "In most cases, yes. The dashboard is manufacturer-agnostic, so we connect what you own, fill the coverage gaps, and replace only what no longer performs. No rip-and-replace."
+    },
+    {
+     "q": "What does visible weapons detection do — and not do?",
+     "a": "It flags a visible weapon at entry and alerts your team for human review, so people can act sooner. It is one layer in a security program, not a guarantee — no system can promise to detect every threat or prevent every incident."
+    },
+    {
+     "q": "Who watches the alerts?",
+     "a": "Alerts are tuned to your sites and routed to the people you name, with two-way audio to verify before anyone is dispatched. TTR monitors camera health and keeps the system performing; your team owns response decisions."
+    },
+    {
+     "q": "Can video connect to our access control?",
+     "a": "Yes. Cameras, doors and credentials run as one program — see who entered, where, and when, with video attached to every access event."
+    },
+    {
+     "q": "What drives the cost?",
+     "a": "Sites, cameras, coverage, cabling and access points. We scope it after the site assessment; you approve before we start. Hardware and any third-party monitoring fees are separate."
+    },
+    {
+     "q": "How long does installation take?",
+     "a": "Site size, cabling and coverage decide it. After the assessment you get a sequenced plan with owners and dates. Real dates, no generic promises."
+    },
+    {
+     "q": "Who does what — TTR and our team?",
+     "a": "TTR designs, installs and manages the system. Your team approves coverage, owns access permissions and response decisions. One accountable owner throughout: TTR."
+    },
+    {
+     "q": "What happens after installation?",
+     "a": "We stay on it. Camera health monitored, alerts tuned, access changes handled — and new sites added to the same dashboard as you grow."
+    }
+   ]
+  },
+  "closing": {
+   "title": "Tell us what needs watching.",
+   "text": "Send your sites, your current cameras, or the incident that started this. We take it from there.",
+   "link": {
+    "href": "/contact/",
+    "label": "Contact TTR Technology"
+   }
+  }
+ }
+}

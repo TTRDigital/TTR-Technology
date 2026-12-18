@@ -20,6 +20,7 @@ import { PostsV2 } from "./Posts";
 import { Arrow, Phone, phoneParts } from "./ui";
 import { LineIcon, TitleIcon, iconFor, type IconName } from "./icons";
 import { FieldServices } from "./FieldServices";
+import { ServicePage, isServicePage } from "./ServicePage";
 
 /*
  * The redesign lays every page out from its structure. Each section of the page's element tree
@@ -787,6 +788,8 @@ function buildSections(children: EbNode[], ctx: RenderCtx): { hero: EbNode; part
 }
 
 export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) {
+  // a page whose one section is marked "v2-service": one of the client's own service pages (components/v2/ServicePage.tsx)
+  if (/\bv2-service\b/.test(doc.children[0]?.cls ?? "") && isServicePage(pageCtx.path)) return <ServicePage path={pageCtx.path!} crumbs={<Crumbs ctx={pageCtx} />} />;
   const built = buildSections(doc.children, pageCtx);
   if (!built) return null;
   const { hero, parts, secs } = built;
