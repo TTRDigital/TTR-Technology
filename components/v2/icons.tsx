@@ -62,6 +62,7 @@ const P: Record<string, string[]> = {
 /** Keyword -> icon, most specific first. */
 const RULES: [RegExp, keyof typeof P][] = [
   [/phish/i, "alert"],
+  [/field (engineer|service|tech)/i, "tool"],
   [/ransom|malware|virus/i, "bug"],
   [/email|e-mail|mail|office 365|inbox/i, "mail"],
   [/dark web/i, "eyeOff"],

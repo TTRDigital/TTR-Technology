@@ -2928,7 +2928,7 @@
   "hero": {
    "title": "Video Security Solutions",
    "lead": "TTR Technology provides enterprise-grade video security for B2B organizations — intelligent cameras, access control, and analytics under one program, one accountable team.",
-   "tagline": "Simple. Clear. Always watching.",
+   "tagline": "Simple. Clear.",
    "image": {
     "webp": "/images/2026/12/video-security.webp",
     "jpg": "/images/2026/12/video-security.jpg",
@@ -2940,24 +2940,6 @@
   "capabilities": {
    "title": "Core Capabilities",
    "items": [
-    {
-     "icon": [
-      [
-       "path",
-       {
-        "d": "M12 3l7 2.5V11c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V5.5z"
-       }
-      ],
-      [
-       "path",
-       {
-        "d": "M9 11.5l2.2 2.2L15.5 9.5"
-       }
-      ]
-     ],
-     "title": "Secure Entry & Visible Weapons Detection",
-     "text": "Entry screening that flags visible weapons for human review."
-    },
     {
      "icon": [
       [
@@ -3153,11 +3135,7 @@
       "Quarterly executive review"
      ]
     }
-   ],
-   "note": {
-    "lead": "Scoped to your sites:",
-    "text": "cameras, coverage, and access points assessed first — you approve the scope before we start."
-   }
+   ]
   },
   "program": {
    "eyebrow": "What You Get",
@@ -3321,15 +3299,11 @@
    "items": [
     {
      "q": "What does Video Security Solutions include?",
-     "a": "Intelligent cameras, secure entry with visible weapons detection, access control, two-way audio and video analytics — designed, installed and managed by TTR, with every site on one manufacturer-agnostic dashboard. Design and install first, then monthly monitoring and management."
+     "a": "Intelligent cameras, access control, two-way audio and video analytics — designed, installed and managed by TTR, with every site on one manufacturer-agnostic dashboard. Design and install first, then monthly monitoring and management."
     },
     {
      "q": "Does it work with the cameras we already own?",
      "a": "In most cases, yes. The dashboard is manufacturer-agnostic, so we connect what you own, fill the coverage gaps, and replace only what no longer performs. No rip-and-replace."
-    },
-    {
-     "q": "What does visible weapons detection do — and not do?",
-     "a": "It flags a visible weapon at entry and alerts your team for human review, so people can act sooner. It is one layer in a security program, not a guarantee — no system can promise to detect every threat or prevent every incident."
     },
     {
      "q": "Who watches the alerts?",
