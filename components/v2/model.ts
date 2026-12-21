@@ -89,7 +89,7 @@ export function navModel(t: Templates) {
   });
   const button = find(t.header, "button");
   const cta: NavLink = {
-    label: String(button?.text ?? "Get an IT Assessment"),
+    label: String(button?.text ?? "Contact Us"),
     href: (button?.link as Link | undefined)?.href ?? "/contact/",
   };
   const logo =

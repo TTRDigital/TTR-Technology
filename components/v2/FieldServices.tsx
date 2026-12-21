@@ -132,7 +132,7 @@ export function FieldServices({ phone }: { phone?: string }) {
 
       {/* why TTR */}
       <section className="py-section" data-section="value" data-tone="white" id="value">
-        <div className="container-x flex flex-col gap-10 md:gap-12">
+        <div className="container-x flex flex-col gap-8 md:gap-9">
           <Head eyebrow={c.value.eyebrow} title={c.value.title} text={c.value.text} />
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" data-reveal>
             {c.value.cards.map((card, i) => (
@@ -149,7 +149,7 @@ export function FieldServices({ phone }: { phone?: string }) {
 
       {/* competencies */}
       <section className="v2-hero-dark dark-section relative overflow-hidden py-section" data-section="competencies" id="competencies">
-        <div className="container-x relative flex flex-col gap-10 md:gap-12">
+        <div className="container-x relative flex flex-col gap-8 md:gap-9">
           <Head eyebrow={c.competencies.eyebrow} title={c.competencies.title} text={c.competencies.text} />
           <ol className="v2-fs-comps" data-reveal>
             {c.competencies.items.map((it, i) => (
@@ -165,7 +165,7 @@ export function FieldServices({ phone }: { phone?: string }) {
 
       {/* projects */}
       <section className="py-section" data-section="projects" data-tone="white" id="projects">
-        <div className="container-x flex flex-col gap-10 md:gap-12">
+        <div className="container-x flex flex-col gap-8 md:gap-9">
           <Head eyebrow={c.projects.eyebrow} title={c.projects.title} />
           <picture className="v2-fs-photo" data-reveal>
             <source srcSet={c.projects.image.webp} type="image/webp" />
@@ -185,7 +185,7 @@ export function FieldServices({ phone }: { phone?: string }) {
 
       {/* how it works */}
       <section className="bg-bone-deep py-section" data-section="process" data-tone="mist" id="process">
-        <div className="container-x flex flex-col gap-10 md:gap-12">
+        <div className="container-x flex flex-col gap-8 md:gap-9">
           <Head eyebrow={c.process.eyebrow} title={c.process.title} text={c.process.text} />
           <ol className="v2-fs-steps" data-reveal>
             {c.process.steps.map((st, i) => (
@@ -204,7 +204,7 @@ export function FieldServices({ phone }: { phone?: string }) {
 
       {/* who it is for */}
       <section className="py-section" data-section="who" data-tone="white" id="who">
-        <div className="container-x flex flex-col gap-10 md:gap-12">
+        <div className="container-x flex flex-col gap-8 md:gap-9">
           <Head eyebrow={c.who.eyebrow} title={c.who.title} />
           <div className="v2-fs-who" data-reveal>
             {c.who.items.map((it) => (

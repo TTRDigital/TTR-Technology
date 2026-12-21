@@ -1,13 +1,12 @@
 import { createElement, type ReactNode } from "react";
 import pages from "@/lib/data/service-pages.json";
 import { Arrow } from "./ui";
-import { LineIcon } from "./icons";
 
 /*
  * The seven service pages the client wrote and designed (Dec 18 2026): AI Solutions, Application
  * Services, Cloud Services, Compliance Services, Intelligent Information Management, Unified
- * Communications and Video Security Solutions. They share one layout: the first screen (the name,
- * one sentence, the client's picture), six capabilities, the three delivery steps, what the client
+ * Communications and Video Security Solutions. They share one layout: a short first screen (the name,
+ * one sentence, the client's picture when there is one), the capabilities, the three delivery steps, what the client
  * gets, the questions and, on some, a closing line with a link to the contact page. All text and
  * the small icons are the client's (lib/data/service-pages.json, made from the client's files).
  * The pages carry no phone number or assessment button of their own (client, Dec 17 2026).
@@ -19,7 +18,7 @@ type HeadT = { eyebrow?: string; title: string; accent?: string; text?: string }
 type Note = { lead: string; text: string };
 type Step = { icon?: Shape[] | null; label: string; title: string; text: string; points: string[] };
 type Page = {
-  hero: { title: string; lead: string; tagline: string; image?: { webp: string; jpg: string; width: number; height: number; alt: string } };
+  hero: { title: string; lead: string; tagline?: string; image?: { webp: string; jpg: string; width: number; height: number; alt: string } };
   capabilities: HeadT & { items: Item[]; note?: Note };
   useAreas?: HeadT & { items: Item[] };
   delivery: HeadT & { steps: Step[]; note?: Note };
@@ -82,31 +81,18 @@ export function ServicePage({ path, crumbs }: { path: string; crumbs?: ReactNode
   const img = p.hero.image;
   return (
     <>
-      {/* first screen */}
+      {/* first screen: a short band (client, Dec 21 2026: no big title, no drawn picture, less text at once) */}
       <section className="v2-hero-dark dark-section relative overflow-hidden" data-section="hero" data-hero="dark">
-        {img ? null : (
-          // a page without a picture: the drawn figure of the site's other first screens
-          <div className="v2-hero-art" aria-hidden="true">
-            <span className="v2-art-rings">
-              <i />
-              <i />
-              <i />
-            </span>
-            <span className="v2-art-tile">
-              <LineIcon name="shieldCheck" />
-            </span>
-          </div>
-        )}
-        <div className="v2-hero-in container-x relative pb-14 pt-[calc(var(--header-h)+3rem)] md:pb-20 md:pt-[calc(var(--header-h)+5rem)]">
-          <div className="grid grid-cols-12 items-center gap-x-6 gap-y-10">
-            <div className={`v2-hero-copy col-span-12 flex flex-col items-start ${img ? "lg:col-span-7" : "max-w-[44rem]"}`}>
+        <div className="v2-hero-in container-x relative pb-9 pt-[calc(var(--header-h)+1.25rem)] md:pb-11 md:pt-[calc(var(--header-h)+2rem)]">
+          <div className="grid grid-cols-12 items-center gap-x-6 gap-y-8">
+            <div className={`v2-hero-copy col-span-12 flex flex-col items-start ${img ? "lg:col-span-7" : "max-w-[46rem]"}`}>
               {crumbs}
-              <h1 className="display-l mt-6 max-w-[18ch]">{p.hero.title}</h1>
-              <p className="lead mt-7 max-w-[52ch]">{p.hero.lead}</p>
-              <p className="v2-sp-tagline mt-5">{p.hero.tagline}</p>
+              <h1 className="display-m mt-4">{p.hero.title}</h1>
+              <p className="v2-sp-lead mt-4 max-w-[58ch]">{p.hero.lead}</p>
+              {p.hero.tagline ? <p className="v2-sp-tagline mt-4">{p.hero.tagline}</p> : null}
             </div>
             {img ? (
-              <div className="col-span-12 lg:col-span-5">
+              <div className="col-span-12 sm:col-span-8 lg:col-span-4 lg:col-start-9">
                 <picture className="v2-sp-photo">
                   <source srcSet={img.webp} type="image/webp" />
                   <img src={img.jpg} width={img.width} height={img.height} alt={img.alt} fetchPriority="high" decoding="async" />
@@ -120,9 +106,9 @@ export function ServicePage({ path, crumbs }: { path: string; crumbs?: ReactNode
 
       {/* capabilities */}
       <section className="py-section" data-section="capabilities" data-tone="white" id="capabilities">
-        <div className="container-x flex flex-col gap-10 md:gap-12">
+        <div className="container-x flex flex-col gap-8 md:gap-9">
           <Head head={p.capabilities} label={label} />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal>
+          <div className={`grid gap-5 sm:grid-cols-2 lg:grid-cols-3 ${p.capabilities.items.length % 3 === 2 ? "v2-sp-caps-bal" : ""}`} data-reveal>
             {p.capabilities.items.map((it) => (
               <article key={it.title} className={`v2-fs-card v2-sp-cap ${it.featured ? "v2-fs-card-dark dark-section" : ""}`}>
                 <Ico shapes={it.icon} />
@@ -143,7 +129,7 @@ export function ServicePage({ path, crumbs }: { path: string; crumbs?: ReactNode
       {/* where it is used (AI Solutions) */}
       {p.useAreas ? (
         <section className="bg-bone-deep py-section" data-section="use-areas" data-tone="mist" id="use-areas">
-          <div className="container-x flex flex-col gap-10 md:gap-12">
+          <div className="container-x flex flex-col gap-8 md:gap-9">
             <Head head={p.useAreas} label={label} />
             <div className="v2-sp-uses" data-reveal>
               {p.useAreas.items.map((it) => (
@@ -160,7 +146,7 @@ export function ServicePage({ path, crumbs }: { path: string; crumbs?: ReactNode
 
       {/* delivery model */}
       <section className={`py-section ${p.useAreas ? "" : "bg-bone-deep"}`} data-section="delivery" data-tone={p.useAreas ? "white" : "mist"} id="delivery">
-        <div className="container-x flex flex-col gap-10 md:gap-12">
+        <div className="container-x flex flex-col gap-8 md:gap-9">
           <Head head={p.delivery} label={label} />
           <ol className="v2-sp-steps" data-reveal>
             {p.delivery.steps.map((st) => (
@@ -187,7 +173,7 @@ export function ServicePage({ path, crumbs }: { path: string; crumbs?: ReactNode
 
       {/* what you get */}
       <section className="v2-hero-dark dark-section relative overflow-hidden py-section" data-section="program" id="program">
-        <div className="container-x relative flex flex-col gap-10 md:gap-12">
+        <div className="container-x relative flex flex-col gap-8 md:gap-9">
           <Head head={p.program} label={label} />
           <ul className="v2-fs-comps v2-sp-gets" data-reveal>
             {p.program.items.map((it) => (

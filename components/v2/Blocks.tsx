@@ -421,7 +421,7 @@ function Services({ data }: { data: CardD[] }) {
   const sp = spans(n, n > 6 ? 4 : 3);
   return (
     <div className="@container w-full">
-      <ul className="v2-bal v2-bal-gap gap-5">
+      <ul className={`v2-bal v2-bal-gap gap-5 ${n === 5 ? "v2-bal-five" : ""}`}>
         {data.map((d, i) => (
           <li key={d.key} className="v2-svc group" style={span(sp[i])} data-reveal>
             <LineIcon name={iconFor(plain(d.title), "shieldCheck")} className="v2-svc-icon" />
@@ -806,7 +806,9 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
   const tones: ("white" | "mist" | "dark")[] = [];
   for (const sec of secs) {
     const prev = tones[tones.length - 1] ?? "dark";
-    tones.push(dark(sec.kind) ? "dark" : sec.kind === "chips" && prev !== "dark" ? prev : prev === "white" ? "mist" : "white");
+    // the figures band right after a dark band is a light one: two dark bands never follow each other
+    const isDark = dark(sec.kind) && !(sec.kind === "stats" && tones.length > 0 && prev === "dark");
+    tones.push(isDark ? "dark" : sec.kind === "chips" && prev !== "dark" ? prev : prev === "white" ? "mist" : "white");
   }
   // the cleaner version: how each section's points and checklists are drawn, varied down the page
   const looks: (Look | undefined)[] = [];
@@ -838,7 +840,7 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
               </div>
             </section>
           );
-        if (sec.kind === "stats") return <StatsBand key={sec.key} sec={sec} ctx={ctx} label={label} />;
+        if (sec.kind === "stats") return <StatsBand key={sec.key} sec={sec} ctx={ctx} label={label} light={tones[i] !== "dark"} />;
         if (sec.kind === "cta") return <CtaBand key={sec.key} sec={sec} ctx={ctx} />;
         if (sec.kind === "pillars") return <Pillars key={sec.key} sec={sec} ctx={ctx} />;
         if (sec.kind === "field") return <FieldServices key={sec.key} phone={ctx.phone} />;
@@ -896,7 +898,7 @@ export function Sections({ doc, ctx: pageCtx }: { doc: EbDoc; ctx: RenderCtx }) 
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col gap-10 md:gap-12">
+                <div className="flex flex-col gap-8 md:gap-9">
                   {sec.head.length ? <SecHead nodes={sec.head} ctx={ctx} label={label} /> : null}
                   <div className={sec.head.some((h) => h._type === "heading") ? "v2-sub" : undefined}>
                     {sec.body.length > 1 && (sec.body.every(isBox) || (sec.body.length === 2 && sec.body.some(bigImg) && !sec.body.some(isBox))) ? (
@@ -1422,7 +1424,7 @@ function SecHead({ nodes, ctx, label, stack }: { nodes: EbNode[]; ctx: RenderCtx
     return (
       <div className="grid grid-cols-12 gap-x-6" data-reveal>
         <div className="col-span-12 md:col-span-6">{heading}</div>
-        <div className="col-span-12 mt-6 flex flex-col items-start gap-5 md:col-span-5 md:col-start-8 md:mt-16">
+        <div className="col-span-12 mt-6 flex flex-col items-start gap-5 md:col-span-5 md:col-start-8 md:mt-10">
           {textLen(texts) > 420 ? (
             <>
               <Clamp id={texts[0]._key} lines={6}>
@@ -1461,7 +1463,7 @@ function Points({ sec, ctx, label }: { sec: Sec; ctx: RenderCtx; label?: string 
     return <ItemSection head={sec.head} items={items} look={ctx.look ?? pickLook(items)} ctx={ctx} label={label} />;
   }
   return (
-    <div className="flex flex-col gap-10 md:gap-12">
+    <div className="flex flex-col gap-8 md:gap-9">
       {sec.head.length ? <SecHead nodes={sec.head} ctx={ctx} label={label} /> : null}
       <ul className={`grid w-full gap-x-10 gap-y-12 md:grid-cols-2 ${n === 2 || n === 4 ? "" : "lg:grid-cols-3"}`}>
         {groups.map((g, i) => {
@@ -1697,7 +1699,7 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
   ) : null;
   const intro = introOf("col-span-12 flex flex-col gap-4 lg:col-span-5 lg:col-start-8", "col-span-12 text-fg-muted lg:col-span-5 lg:col-start-8");
   const actions = buttons.length ? (
-    <div className="mt-10" data-reveal>
+    <div className="mt-7" data-reveal>
       <Buttons nodes={buttons} phone={ctx.phone} />
     </div>
   ) : null;
@@ -1854,27 +1856,23 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
           </div>
         )}
         <div
-          className={`v2-hero-in container-x relative ${home ? "pb-16 pt-[calc(var(--header-h)+3.5rem)] md:pb-24 md:pt-[calc(var(--header-h)+6rem)]" : "pb-14 pt-[calc(var(--header-h)+3rem)] md:pb-20 md:pt-[calc(var(--header-h)+5rem)]"}`}
+          className={`v2-hero-in container-x relative ${home ? "pb-12 pt-[calc(var(--header-h)+2.5rem)] md:pb-16 md:pt-[calc(var(--header-h)+4rem)]" : "pb-10 pt-[calc(var(--header-h)+1.5rem)] md:pb-12 md:pt-[calc(var(--header-h)+2.5rem)]"}`}
         >
           <div className="v2-hero-copy flex max-w-[44rem] flex-col items-start">
-            {copy(home ? "display-l max-w-[15ch]" : "display-l max-w-[18ch]")}
-            {introOf("mt-7 flex flex-col gap-4", "mt-7")}
+            {copy(home ? "display-l max-w-[18ch]" : "display-l max-w-[22ch]")}
+            {introOf("mt-5 flex flex-col gap-4", "mt-5")}
             {actions}
+            {/* the certifications sit under the headline (client, Dec 21 2026), not in a band of their own */}
+            {certs.length ? (
+              <div className="v2-certs v2-certs-hero mt-9">
+                {certs.flatMap((c) => widgets(c)).map((w) => (
+                  <Img key={w._key} img={imgOf(w)} priority />
+                ))}
+              </div>
+            ) : null}
           </div>
         </div>
       </section>
-      {certs.length ? (
-        <section className="dark-section border-t border-white/10" data-section="certs">
-          <div className="container-x flex flex-wrap items-center justify-between gap-x-10 gap-y-6 py-8 md:py-10">
-            <p className="eyebrow text-accent-light">Certifications</p>
-            <div className="v2-certs">
-              {certs.flatMap((c) => widgets(c)).map((w) => (
-                <Img key={w._key} img={imgOf(w)} priority />
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
     </>
   );
 }
@@ -1883,14 +1881,14 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
 
 /** The figures, as the reference's strip: a label, then large numbers with captions in capitals,
  *  divided by hairlines. */
-function StatsBand({ sec, ctx, label }: { sec: Sec; ctx: RenderCtx; label?: string }) {
+function StatsBand({ sec, ctx, label, light }: { sec: Sec; ctx: RenderCtx; label?: string; light?: boolean }) {
   const cards = sec.body.flatMap((n) => widgets(n)).filter((w) => w._type === "counter");
   const titled = sec.head.some((x) => x._type === "heading" && !isPlaceholder(x.text));
   return (
-    <section className="dark-section border-t border-white/10" data-section="stats">
-      <div className={`container-x ${titled ? "py-section" : "py-12 md:py-16"}`}>
-        {titled ? <SecHead nodes={sec.head} ctx={ctx} label="In numbers" /> : <p className="eyebrow text-accent-light">{label}</p>}
-        <div className={titled ? "mt-12 md:mt-16" : "mt-8"}>
+    <section className={light ? "border-t border-line" : "dark-section border-t border-white/10"} data-section="stats" data-tone={light ? "white" : undefined}>
+      <div className={`container-x ${titled ? "py-section" : "py-10 md:py-12"}`}>
+        {titled ? <SecHead nodes={sec.head} ctx={ctx} label="In numbers" /> : <p className={`eyebrow ${light ? "text-accent-ink" : "text-accent-light"}`}>{label}</p>}
+        <div className={titled ? "mt-8 md:mt-10" : "mt-8"}>
           <Stats cards={cards} />
         </div>
       </div>
@@ -2179,7 +2177,7 @@ function Block({ node, ctx }: { node: EbNode; ctx: RenderCtx }): ReactNode {
     const all = grids.filter(Boolean).flat() as EbNode[];
     if (all.length >= 2 && others.length === 1 && widgets(others[0]).every((x) => TEXTY.has(x._type) || x._type === "button"))
       return (
-        <div className="flex flex-col gap-10 md:gap-12">
+        <div className="flex flex-col gap-8 md:gap-9">
           <SecHead nodes={widgets(others[0])} ctx={ctx} label="Services" />
           <CardGrid cards={all} ctx={ctx} />
         </div>
