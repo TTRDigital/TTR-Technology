@@ -179,7 +179,7 @@ export default async function handler(request) {
         headers: { accept: "application/json", "content-type": "application/json", "x-postmark-server-token": token },
         body: JSON.stringify({
           From: process.env.CONTACT_FROM || "TTR Technology Website <website@ttrtechnology.com>",
-          To: (process.env.CONTACT_TO || "info@ttrtechnology.com").split(",").map((v) => v.trim()).filter(Boolean).join(", "),
+          To: (process.env.CONTACT_TO || "subhan@ttrdigitalmarketing.com").split(",").map((v) => v.trim()).filter(Boolean).join(", "),
           ReplyTo: data.email,
           Subject: `Website: ${form} - ${data.name || data.email}`,
           TextBody: [`New submission from the website (${form})`, "", ...rows.map(([label, value]) => `${label}: ${value}`)].join("\n"),
