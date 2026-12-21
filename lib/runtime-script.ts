@@ -255,7 +255,12 @@ function tel(input){
 /* The site's own forms: every submission goes to the site's form handler (api/contact.js on Vercel),
    which hands it to TTR OS (the lead, and the team's email and text alerts). "form" says which form it was.
    referrer and landing_page are the visit's first ones, kept by the TTR OS tracker, so the lead keeps where it came from. */
+/* Spam guard (Kia, Dec 18; TTR-4673): the time from the first touch of a form to the send, and a hidden field a person never fills. */
+var T0=0;
+document.addEventListener("focusin",function(e){var f=e.target&&e.target.closest&&e.target.closest("form");if(!f)return;if(!T0)T0=Date.now();if(!f.querySelector('input[name="website"]')){var h=document.createElement("input");h.type="text";h.name="website";h.tabIndex=-1;h.autocomplete="off";h.setAttribute("aria-hidden","true");h.style.cssText="position:absolute;left:-9999px;width:1px;height:1px;opacity:0";f.appendChild(h)}},true);
+document.addEventListener("keydown",function(){if(!T0)T0=Date.now()},true);
 function send(form,data,done){
+  data.ttr_ms=T0?String(Date.now()-T0):"0";var hp=document.querySelector('form input[name="website"]');if(hp&&hp.value)data.website=hp.value;
   data.form=form;data.page=location.href;data.page_title=document.title;
   try{var ss=window.sessionStorage;data.referrer=ss.getItem("ttr_r")||document.referrer||"";data.landing_page=ss.getItem("ttr_u")||""}catch(e){data.referrer=document.referrer||""}
   for(var k in data)if(data[k]==null||data[k]==="")delete data[k];

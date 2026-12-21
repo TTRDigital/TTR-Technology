@@ -43,6 +43,22 @@ const FIELDS = [
 ];
 
 const esc = (v) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const MIN_MS = 3000;
+const SELLER = /\b(seo|backlinks?|guest post|web ?design|website (design|redesign)|rank(ing)? (your|on)|first page of google|lead generation|marketing (services|agency|proposal)|increase your (traffic|sales|leads)|crypto|bitcoin|casino|viagra|white ?label|outsourc\w*|offshore|developers? for hire)\b/gi;
+const LINK = /https?:\/\/|www\./gi;
+const hits = new Map();
+function tooMany(ip) {
+  const now = Date.now(), recent = (hits.get(ip) || []).filter((t) => now - t < 600000);
+  recent.push(now); hits.set(ip, recent);
+  if (hits.size > 5000) for (const [k, v] of hits) if (!v.some((t) => now - t < 600000)) hits.delete(k);
+  return recent.length > 5;
+}
+/** A seller pitch: two or more pitch phrases, or one with a link, or three links, or a link in the name or company. */
+function isPitch(d) {
+  const text = d.message || "", pitch = (text.match(SELLER) || []).length, links = (text.match(LINK) || []).length;
+  return /https?:|www\./i.test(`${d.name} ${d.company_name}`) || pitch >= 2 || (pitch >= 1 && links >= 1) || links >= 3;
+}
+
 const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 // one clean value: no control characters, one line unless it is the message, a fixed length at most
@@ -82,12 +98,18 @@ export default async function handler(request) {
 
   // the hidden "website" field stays empty for people; a filled one is a bot, answered as if sent
   if (clean(input.website, 200)) return json(200, { ok: true });
+  // Spam guard (Kia, Dec 18; TTR-4673): too fast (or no timing at all), too many from one address, links in the name, seller pitches. Bots get the normal answer and nothing is sent.
+  const ms = Number(clean(input.ttr_ms, 12));
+  if (!Number.isFinite(ms) || ms < MIN_MS) return json(200, { ok: true });
+  const ip = (request.headers.get("x-real-ip") || (request.headers.get("x-forwarded-for") || "").split(",")[0] || "unknown").trim();
+  if (tooMany(ip)) return json(200, { ok: true });
 
   const data = {};
   for (const [name, , max] of FIELDS) data[name] = clean(input[name], max, name === "message");
   if (!data.name) data.name = [clean(input.first_name, 80), clean(input.last_name, 80)].filter(Boolean).join(" ");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) return json(422, { ok: false, error: "email" });
   const kind = clean(input.form, 40);
+  if (isPitch(data)) return json(200, { ok: true });
   const form = FORMS[kind] ?? "Website form";
 
   const page = clean(input.page, 1000);
