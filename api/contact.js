@@ -5,7 +5,9 @@
 // Each submission also goes, as JSON, to the agency's lead webhook (GoHighLevel "Inbound Webhook" workflow; agency, Dec 16 2026).
 // With a Postmark token set, each submission is also emailed through Postmark (https://postmarkapp.com) to CONTACT_TO, the
 // visitor's address as the reply-to (client, Dec 15 2026: submissions to info@ttrtechnology.com).
-// The visitor sees "Thank you" when TTR OS, the webhook or the email took the lead; otherwise the form says to call or email.
+// The visitor sees "Thank you" only when the webhook or the email took the lead; otherwise the form says to try again, email or call
+// (a download form opens its PDF and says nothing either way).
+// TTR OS doesn't count for that: it gives an unsigned send the same empty answer (204) whether it kept the lead or not.
 //
 // Vercel > Settings > Environment Variables (all optional):
 //   POSTMARK_SERVER_TOKEN  the Postmark server's API token: turns the email on. Never put it in the code.
@@ -53,12 +55,17 @@ function tooMany(ip) {
   if (hits.size > 5000) for (const [k, v] of hits) if (!v.some((t) => now - t < 600000)) hits.delete(k);
   return recent.length > 5;
 }
-/** A seller pitch: two or more pitch phrases, or one with a link, or three links, or a link in the name or company. */
+/** Perhaps a seller's pitch, never surely: an IT buyer writes "outsourcing", "offshore" or "bitcoin" (ransomware) too. So it only marks, it never drops: two or more pitch phrases, or one with a link, or three links, or a link in the name or company. */
 function isPitch(d) {
   const text = d.message || "", pitch = (text.match(SELLER) || []).length, links = (text.match(LINK) || []).length;
   return /https?:|www\./i.test(`${d.name} ${d.company_name}`) || pitch >= 2 || (pitch >= 1 && links >= 1) || links >= 3;
 }
 
+// Not passed on, and the visitor is told so (the form then says to try again, email or call). The log keeps the reason only, nothing about the person.
+const refuse = (reason) => {
+  console.warn("contact form: not sent:", reason);
+  return json(422, { ok: false, error: "not_sent" });
+};
 const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 // one clean value: no control characters, one line unless it is the message, a fixed length at most
@@ -74,7 +81,7 @@ export default async function handler(request) {
   const token = (process.env.POSTMARK_SERVER_TOKEN ?? "").trim();
   // email_to says only whether CONTACT_TO is set ("custom") or the default address is used, never the address
   if (request.method === "GET")
-    return json(200, { ok: true, ready: Boolean(SITE_KEY || HOOK || token), webhook: Boolean(HOOK), email: Boolean(token), email_to: (process.env.CONTACT_TO ?? "").trim() ? "custom" : "default" });
+    return json(200, { ok: true, ready: Boolean(HOOK || token), webhook: Boolean(HOOK), email: Boolean(token), email_to: (process.env.CONTACT_TO ?? "").trim() ? "custom" : "default" });
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { allow: "GET, POST" } });
 
   // only the site's own pages may post here
@@ -96,20 +103,21 @@ export default async function handler(request) {
   }
   if (!input || typeof input !== "object" || Array.isArray(input)) return json(400, { ok: false, error: "bad_request" });
 
-  // the hidden "website" field stays empty for people; a filled one is a bot, answered as if sent
-  if (clean(input.website, 200)) return json(200, { ok: true });
-  // Spam guard (Kia, Dec 18; TTR-4673): too fast (or no timing at all), too many from one address, links in the name, seller pitches. Bots get the normal answer and nothing is sent.
+  // Spam guard (Kia, Dec 18; TTR-4673): the hidden "website" field filled, too fast (or no timing at all), too many from one address. Nothing is sent,
+  // and the answer says so: a browser that fills forms by itself, or a busy office behind one address, looks the same as a bot.
+  if (clean(input.website, 200)) return refuse("hidden field filled");
   const ms = Number(clean(input.ttr_ms, 12));
-  if (!Number.isFinite(ms) || ms < MIN_MS) return json(200, { ok: true });
+  if (!Number.isFinite(ms) || ms < MIN_MS) return refuse("too fast");
   const ip = (request.headers.get("x-real-ip") || (request.headers.get("x-forwarded-for") || "").split(",")[0] || "unknown").trim();
-  if (tooMany(ip)) return json(200, { ok: true });
+  if (tooMany(ip)) return refuse("too many from one address");
 
   const data = {};
   for (const [name, , max] of FIELDS) data[name] = clean(input[name], max, name === "message");
   if (!data.name) data.name = [clean(input.first_name, 80), clean(input.last_name, 80)].filter(Boolean).join(" ");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) return json(422, { ok: false, error: "email" });
   const kind = clean(input.form, 40);
-  if (isPitch(data)) return json(200, { ok: true });
+  // delivered all the same, marked in the email's subject and at the start of the webhook's message; TTR OS gets it unmarked and screens it itself
+  const mark = isPitch(data) ? "[Possible sales pitch] " : "";
   const form = FORMS[kind] ?? "Website form";
 
   const page = clean(input.page, 1000);
@@ -139,8 +147,8 @@ export default async function handler(request) {
         body: os,
         signal: AbortSignal.timeout(8000),
       });
-      if (r.status >= 500) console.error("contact form: TTR OS answered", r.status, (await r.text()).slice(0, 300));
-      return r.status < 500;
+      if (!r.ok) console.error("contact form: TTR OS answered", r.status, (await r.text()).slice(0, 300));
+      return r.ok;
     } catch (error) {
       console.error("contact form: TTR OS not reachable", String(error));
       return false;
@@ -156,6 +164,7 @@ export default async function handler(request) {
     // the same values under names an email editor does not turn into links ("...Request.name", ".email", ".phone",
     // ".page" and ".company" read as web addresses there, which breaks the variable)
     Object.assign(payload, { lead_name: payload.name, lead_email: payload.email, lead_phone: payload.phone, lead_company: payload.company_name, lead_page: payload.page, lead_page_title: payload.page_title });
+    payload.message = mark + payload.message;
     for (const k of Object.keys(payload)) if (!payload[k]) delete payload[k];
     try {
       const r = await fetch(HOOK, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) });
@@ -181,7 +190,7 @@ export default async function handler(request) {
           From: process.env.CONTACT_FROM || "TTR Technology Website <website@ttrtechnology.com>",
           To: (process.env.CONTACT_TO || "info@ttrtechnology.com").split(",").map((v) => v.trim()).filter(Boolean).join(", "),
           ReplyTo: data.email,
-          Subject: `Website: ${form} - ${data.name || data.email}`,
+          Subject: `${mark}Website: ${form} - ${data.name || data.email}`,
           TextBody: [`New submission from the website (${form})`, "", ...rows.map(([label, value]) => `${label}: ${value}`)].join("\n"),
           HtmlBody:
             `<p>New submission from the website (${esc(form)})</p><table cellpadding="6" style="border-collapse:collapse">` +
@@ -205,5 +214,5 @@ export default async function handler(request) {
   };
 
   const [os_ok, webhook, email] = await Promise.all([toOs(), toWebhook(), toEmail()]);
-  return os_ok || webhook || email ? json(200, { ok: true, os: os_ok, webhook, email, ...(emailCode === undefined ? {} : { email_code: emailCode }) }) : json(502, { ok: false, error: "send" });
+  return webhook || email ? json(200, { ok: true, os: os_ok, webhook, email, ...(emailCode === undefined ? {} : { email_code: emailCode }) }) : json(502, { ok: false, error: "send" });
 }

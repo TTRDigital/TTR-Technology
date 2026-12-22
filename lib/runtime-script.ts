@@ -286,7 +286,7 @@ function leadForms(){
       send(kind,{first_name:val(f,'[name="first_name"]'),last_name:val(f,'[name="last_name"]'),email:val(f,'[name="email"]'),phone:val(f,'[name="phone"]'),company_name:val(f,'[name="company_name"]'),message:val(f,'[name="message"]'),website:val(f,'[name="website"]')},function(ok){
         busy=false;if(btn)btn.disabled=false;
         if(msg){msg.className="form-status "+(ok?"is-ok":"is-error");msg.hidden=false;
-          msg.innerHTML=ok?"Thank you for your submission! We will contact you soon.":'Sorry, your message could not be sent. Please email <a href="mailto:info@ttrtechnology.com">info@ttrtechnology.com</a> or call <a href="tel:+18662177225">(866) 217-7225</a>.'}
+          msg.innerHTML=ok?"Thank you for your submission! We will contact you soon.":'Sorry, your message could not be sent. Please try again, or email <a href="mailto:info@ttrtechnology.com">info@ttrtechnology.com</a> or call <a href="tel:+18662177225">(866) 217-7225</a>.'}
         if(ok){f.reset();try{(window.dataLayer=window.dataLayer||[]).push({event:"lead_form_sent",lead_form:kind})}catch(x){}}
       });
     });
