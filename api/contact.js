@@ -6,6 +6,8 @@
 // With a Postmark token set, each submission is also emailed through Postmark (https://postmarkapp.com) to CONTACT_TO, the
 // visitor's address as the reply-to (client, Dec 15 2026: submissions to info@ttrtechnology.com).
 // The visitor sees "Thank you" when TTR OS, the webhook or the email took the lead; otherwise the form says to call or email.
+// With TTR_FORM_SECRET set, the TTR OS send is signed (api/_ttr-os-signed.js, TTR-4674) and TTR OS counts only when it says it kept
+// the lead; without it the send is unsigned and counted as before.
 //
 // Vercel > Settings > Environment Variables (all optional):
 //   POSTMARK_SERVER_TOKEN  the Postmark server's API token: turns the email on. Never put it in the code.
@@ -15,6 +17,9 @@
 //   TTR_OS_URL        TTR OS (default https://portal.ttrdigitalmarketing.com)
 //   TTR_SITE_KEY      the site's TTR OS key (default the public key in lib/data/site.ts; it only says which site a lead belongs to)
 //   LEAD_WEBHOOK_URL  another webhook address instead of the one below; "off" turns the webhook off
+//   TTR_FORM_SECRET   the form secret from TTR OS (server only). Signs the TTR OS send; set it in TTR OS first, then here.
+import { prepareSend, readSignedAnswer } from "./_ttr-os-signed.js";
+
 export const config = { runtime: "edge" };
 
 const WEBHOOK = "https://services.leadconnectorhq.com/hooks/bXQtYuhubOJ9MTMGK8dY/webhook-trigger/c306bff6-7d01-48c6-9861-d5bfc5f6a8e7";
@@ -128,17 +133,20 @@ export default async function handler(request) {
 
   const toOs = async () => {
     try {
-      const r = await fetch(`${OS_URL}/api/site/form`, {
-        method: "POST",
-        headers: {
-          "content-type": "application/x-www-form-urlencoded",
-          "user-agent": request.headers.get("user-agent") || "Mozilla/5.0 (ttrtechnology.com form)",
-          "x-forwarded-for": (request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for") || "").split(",")[0].trim(),
-          origin: `https://${SITE_HOST}`,
-        },
-        body: os,
-        signal: AbortSignal.timeout(8000),
-      });
+      const visitor = (request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+      const send = await prepareSend(os, {
+        "content-type": "application/x-www-form-urlencoded",
+        "user-agent": request.headers.get("user-agent") || "Mozilla/5.0 (ttrtechnology.com form)",
+        "x-forwarded-for": visitor,
+        origin: `https://${SITE_HOST}`,
+      }, visitor);
+      const r = await fetch(`${OS_URL}/api/site/form`, { method: "POST", headers: send.headers, body: send.body, signal: AbortSignal.timeout(8000) });
+      if (send.signed) {
+        // signed: TTR OS says whether it kept the lead (its JSON answer)
+        const answer = readSignedAnswer(r.status, await r.json().catch(() => null));
+        if (!answer.kept) console.error("contact form:", answer.log);
+        return answer.kept;
+      }
       if (r.status >= 500) console.error("contact form: TTR OS answered", r.status, (await r.text()).slice(0, 300));
       return r.status < 500;
     } catch (error) {
