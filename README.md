@@ -100,7 +100,12 @@ The forms are the site's own (client, Dec 15 2026: no HoneyCRM, no Zoho CRM scri
 
 - by **email through [Postmark](https://postmarkapp.com)**, only once `POSTMARK_SERVER_TOKEN` is set in Vercel: to `CONTACT_TO`, the visitor's address as the reply-to (client, Dec 15 2026: submissions to info@ttrtechnology.com).
 
-The visitor is told "sent" when at least one of them took it; a failure of any is in the function's log in Vercel.
+The visitor is told "sent" only when the webhook or the email took it. TTR OS alone isn't enough: it answers an unsigned send with the same empty 204 whether it kept the lead or not. Otherwise the contact page and the blog form say to try again, email or call (a download form opens its PDF and says nothing either way). A failure of any is in the function's log in Vercel, except a refusal by TTR OS that answers 204.
+
+**Spam guard** (TTR-4673). No message is dropped while the visitor is told "sent":
+
+- A filled hidden field, a send within 3 seconds of the first touch, or more than 5 sends from one address in 10 minutes: not passed on, and the visitor is told that it could not be sent. The log has a line `contact form: not sent:` with the reason, and nothing about the person.
+- Two seller's words, one with a link, three links, or a link in the name or company (`isPitch`): delivered, with `[Possible sales pitch]` at the start of the email's subject and of the webhook's `message`. IT buyers write "outsourcing", "offshore" or "white label" too, so these words only mark.
 
 Vercel > Settings > Environment Variables, all optional (then redeploy):
 
@@ -114,7 +119,7 @@ Vercel > Settings > Environment Variables, all optional (then redeploy):
 | `CONTACT_FROM` | the sender, an address or domain verified in Postmark. Default `TTR Technology Website <website@ttrtechnology.com>`. |
 | `POSTMARK_STREAM` | the Postmark message stream. Default `outbound`. |
 
-`https://ttrtechnology.com/api/contact/` in a browser answers `{"ok":true,"ready":true,"webhook":true,"email":false,"email_to":"default"}`; `email` is true once the Postmark token is set, `email_to` is `custom` once `CONTACT_TO` is set. Variables only reach the function after a new deployment. The function takes posts from the site's own pages only, skips a submission with the hidden "website" field filled (bots), and needs a valid email address. On another host (SiteGround, static files only) there is no function, so the forms would answer "could not be sent".
+`https://ttrtechnology.com/api/contact/` in a browser answers `{"ok":true,"ready":true,"webhook":true,"email":false,"email_to":"default"}`; `email` is true once the Postmark token is set, `email_to` is `custom` once `CONTACT_TO` is set. Variables only reach the function after a new deployment. `ready` is false when both the webhook and the email are off: visitors are then told that the form could not send. The function takes posts from the site's own pages only, and needs a valid email address. On another host (SiteGround, static files only) there is no function, so the forms would answer "could not be sent".
 
 | Form | Where it goes |
 |---|---|
