@@ -1,6 +1,6 @@
 /**
  * Public site URL, used for canonical links, the sitemap, schema and Open
- * Graph. NEXT_PUBLIC_SITE_URL overrides the default.
+ * Graph.
  */
 /**
  * The live site, when Vercel hosts it (ttrtechnology.com points to the Vercel project,
@@ -17,7 +17,13 @@ export const isLive =
  */
 export const isPreview = process.env.STAGING === "1" || (!!process.env.VERCEL && !isLive);
 
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://ttrtechnology.com").replace(/\/$/, "");
+/**
+ * The address Vercel serves the site at: www.ttrtechnology.com (the bare domain answers with a 308 to it). Canonicals, the
+ * sitemap, schema and Open Graph must name this address, not the bare domain, or every canonical points at a redirect
+ * (TTR-5612: 146 sitemap addresses did not answer 200). A constant on purpose (Ben, Dec 28): no environment variable can
+ * send the canonicals back to the bare domain.
+ */
+export const siteUrl = "https://www.ttrtechnology.com";
 
 /** Page paths get the trailing slash the static export uses (/about-us/); files (/sitemap.xml) do not. */
 export const absoluteUrl = (path = "/") => {
