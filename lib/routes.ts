@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { getPages, getPosts, getResources, getThemePages } from "@/lib/content";
 import type { EbNode, Page, Post, Resource, ThemePage } from "@/lib/types";
+import { withEveryPost } from "@/lib/blog-lists";
 import { stripTags } from "@/lib/text";
 import blogSeo from "@/lib/data/blog-seo.json";
 
@@ -16,7 +17,8 @@ export type Route =
 export const getRoutes = cache(async (): Promise<Route[]> => {
   const [pages, posts, datasheets, whitepapers, theme] = await Promise.all([getPages(), getPosts(), getResources("datasheet"), getResources("whitepaper"), getThemePages()]);
   const routes: Route[] = [];
-  for (const p of pages) {
+  for (const stored of pages) {
+    const p = stored.path === "/blog/" ? { ...stored, doc: { ...stored.doc, children: withEveryPost(stored.doc.children, posts) } } : stored;
     routes.push({ kind: "page", path: p.path, page: p });
     if (p.path === "/blog/") {
       // The paginated post list: one extra page per list page after the first.

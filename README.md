@@ -174,6 +174,7 @@ On Vercel `.htaccess` does nothing; `vercel.json` carries the same rules: the ol
 - **Pages:** each page's sections in order. Open a section to edit headings, text, images (with alt text), buttons and links; the "Layout" fields keep the live design and are normally left alone.
 - **Shared sections:** header (menu), footer, the two mega menus, the stats band and the "Why Our Managed IT Services…" band used on several pages, and the blog post / datasheet / whitepaper layouts.
 - **Blog posts, Datasheets, Whitepapers:** title, slug, text, image, PDF, SEO.
+- **Blog page:** a new post shows by itself: first under "Recent articles", later on the numbered pages, newest first (`lib/blog-lists.ts`). Only the featured and related posts are chosen by hand, in the page's sections. A post needs a title, an address and a date; without SEO fields its title and excerpt stand in.
 - Text starting with `[PLACEHOLDER` is never shown on the site.
 
 ## Development
