@@ -413,8 +413,6 @@ const widgets = [
     defineField({ name: "pagination", type: "boolean" }),
     hidden("skin", "Skin"),
     hidden("titleTag", "Title tag"),
-    hidden("meta", "Meta markup", "text"),
-    hidden("badge", "Badge", "boolean"),
     hidden("avatar", "Avatar", "boolean"),
   ]),
   el("w_search", "Search box", [defineField({ name: "placeholder", type: "string" }), hidden("icon", "Icon")]),
