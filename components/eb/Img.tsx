@@ -86,7 +86,9 @@ export function Img({ img, className, priority, eager, style, extra }: { img?: I
     alt: img.alt ?? "",
     width,
     height,
-    sizes: img.sizes,
+    // A wide picture with no sizes was a fixed 1x/2x pair, so a phone downloaded the 1920 px copy (TTR-5612: 254 KB on the network
+    // assessment post). It gets the content column's sizes, like the site's other content pictures; CSS keeps its shown size.
+    sizes: img.sizes ?? (width >= 900 && !img.src.endsWith(".svg") ? "(max-width: 1280px) 100vw, 1180px" : undefined),
     className: cls,
     loading: priority || eager ? "eager" : "lazy",
     fetchPriority: priority ? "high" : undefined,
