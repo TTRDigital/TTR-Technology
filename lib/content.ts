@@ -10,7 +10,7 @@ import resourcesJson from "@/lib/data/resources.json";
 import templatesJson from "@/lib/data/templates.json";
 import themeJson from "@/lib/data/theme-pages.json";
 import iconsJson from "@/lib/data/icons.json";
-import type { EbDoc, Page, Post, Resource, SiteSettings, Templates, ThemePage } from "@/lib/types";
+import type { EbDoc, Page, Post, Resource, Seo, SiteSettings, Templates, ThemePage } from "@/lib/types";
 
 /* ==========================================================================
    Content layer
@@ -119,7 +119,7 @@ async function collection<T extends { slug: string }>(type: string, fallback: T[
 export const getPosts = cache(async (): Promise<Post[]> => {
   const list = await collection<Post>("post", fallbackPosts, ["title", "date"]);
   return list
-    .map((p) => ({ ...p, path: p.path || `/${p.slug}/`, template: p.template || "1937", bodyCls: p.bodyCls || fallbackPosts[0].bodyCls }))
+    .map((p) => ({ ...p, path: p.path || `/${p.slug}/`, template: p.template || "1937", bodyCls: p.bodyCls || fallbackPosts[0].bodyCls, seo: merge<Seo>({ title: p.title, description: p.excerpt ?? "" }, p.seo) }))
     .sort((a, b) => b.date.localeCompare(a.date));
 });
 
