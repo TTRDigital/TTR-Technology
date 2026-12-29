@@ -8,6 +8,7 @@ import fileSizes from "@/lib/data/image-sizes.json";
 import { V2 } from "@/lib/design";
 import { HIDDEN_IMAGES } from "@/lib/v2-visuals";
 import { ANIMATED_VIDEOS } from "@/lib/animated-videos";
+import { overrideAlt } from "@/lib/seo-overrides";
 
 const fileCache = new Map<string, boolean>();
 
@@ -70,6 +71,8 @@ function realSrcSet(srcSet: string, orig: number, shown: number) {
  */
 export function Img({ img, className, priority, eager, style, extra }: { img?: ImgT | null; className?: string; priority?: boolean; eager?: boolean; style?: CSSProperties; extra?: Record<string, string> }) {
   if (!img) return null;
+  // A picture with no alt of its own takes the alt text TTR OS wrote for it in seo/overrides.json (TTR-6080); one marked decorative ("") stays decorative.
+  if (img.alt == null) { const alt = overrideAlt(img.src); if (alt) img = { ...img, alt }; }
   // staging redesign: decorative pictures (cartoons, stock photos) are left out
   if (V2 && HIDDEN_IMAGES.has(img.src)) return null;
   // no file at all (a dead image on the live site, which showed its alt text): the same here

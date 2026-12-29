@@ -5,6 +5,7 @@ import type { EbNode, Page, Post, Resource, ThemePage } from "@/lib/types";
 import { stripTags } from "@/lib/text";
 import blogSeo from "@/lib/data/blog-seo.json";
 import seoFixes from "@/lib/data/seo-fixes.json";
+import { overrideFor } from "@/lib/seo-overrides";
 
 /* Every URL of the site, and what renders it. Paths keep the live site's URLs. */
 
@@ -57,9 +58,11 @@ function baseSeo(r: Route) {
   if ("item" in r) return r.item.seo;
   return r.page.seo;
 }
+/** The page's SEO fields: its own, then the hand fixes (seo-fixes.json), then what TTR OS wrote in seo/overrides.json, which wins (TTR-6080). */
 export function seoOf(r: Route) {
-  const base = baseSeo(r), fix = FIXES[r.path];
-  return fix ? { ...base, ...fix } : base;
+  const base = baseSeo(r), fix = FIXES[r.path], o = overrideFor(r.path);
+  const merged = fix ? { ...base, ...fix } : base;
+  return o.title || o.description ? { ...merged, ...(o.title ? { title: o.title } : {}), ...(o.description ? { description: o.description } : {}) } : merged;
 }
 
 /** The live <body> classes of any route. */
