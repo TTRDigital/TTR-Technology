@@ -2,6 +2,7 @@ import type { Route } from "@/lib/routes";
 import type { EbNode, Rich } from "@/lib/types";
 import { articleSchema, breadcrumbSchema, faqPageSchema } from "@/lib/schema";
 import { stripTags } from "@/lib/text";
+import { overrideFor, overrideSchema } from "@/lib/seo-overrides";
 
 const text = (r?: Rich) =>
   (r ?? [])
@@ -41,6 +42,9 @@ function faqs(route: Route): { question: string; answer: string }[] {
 
 /** BreadcrumbList on inner pages, FAQPage where the page has FAQs, BlogPosting on posts. */
 export function pageSchemas(route: Route, name: (r: Route) => string) {
+  // The page's structured data from seo/overrides.json, when it has valid blocks there, is printed in place of the site's own (TTR-6080).
+  const own = overrideSchema(overrideFor(route.path));
+  if (own) return (Array.isArray(own) ? own : [own]) as Record<string, unknown>[];
   const out: Record<string, unknown>[] = [];
   if (route.path !== "/") {
     const crumbs = [{ name: "Home", path: "/" }];

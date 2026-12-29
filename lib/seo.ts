@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { Seo } from "@/lib/types";
 import { imgUrl } from "@/components/eb/Img";
 import { isPreview } from "@/lib/site";
+import { overrideFor } from "@/lib/seo-overrides";
 
 const SITE_NAME = "TTR Technology";
 
@@ -25,7 +26,7 @@ export function pageMetadata(seo: Seo, path: string): Metadata {
   return {
     title: { absolute: seo.title },
     description: seo.description || undefined,
-    alternates: { canonical: path },
+    alternates: { canonical: overrideFor(path).canonical || path },   // seo/overrides.json may name the page's canonical (TTR-6080)
     robots: isPreview ? { index: false, follow: false } : robots(seo.robots),
     openGraph: {
       type: article ? "article" : "website",
