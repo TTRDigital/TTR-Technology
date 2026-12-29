@@ -4,6 +4,7 @@ import { getPages, getPosts, getResources, getThemePages } from "@/lib/content";
 import type { EbNode, Page, Post, Resource, ThemePage } from "@/lib/types";
 import { stripTags } from "@/lib/text";
 import blogSeo from "@/lib/data/blog-seo.json";
+import seoFixes from "@/lib/data/seo-fixes.json";
 
 /* Every URL of the site, and what renders it. Paths keep the live site's URLs. */
 
@@ -48,10 +49,17 @@ function findPaginated(nodes: EbNode[]): number {
 }
 
 /** SEO fields of any route. */
-export function seoOf(r: Route) {
+/** Titles and descriptions fixed in code (TTR-5612; the site isn't on Sanity, so the page fixer can't set them): each page's own title or description
+ *  is replaced only where it was missing, too short or long, or used on another page. Back-end SEO: nothing a visitor reads on the page changes. */
+const FIXES = seoFixes as Record<string, { title?: string; description?: string; robots?: string }>;
+function baseSeo(r: Route) {
   if (r.kind === "post") return r.post.seo;
   if ("item" in r) return r.item.seo;
   return r.page.seo;
+}
+export function seoOf(r: Route) {
+  const base = baseSeo(r), fix = FIXES[r.path];
+  return fix ? { ...base, ...fix } : base;
 }
 
 /** The live <body> classes of any route. */

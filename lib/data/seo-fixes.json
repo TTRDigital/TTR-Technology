@@ -1,0 +1,221 @@
+{
+ "/about-us/": {
+  "title": "About TTR Technology | Managed IT and Cybersecurity",
+  "description": "Who TTR Technology is: a managed IT and cybersecurity provider that helps businesses keep their systems secure, efficient and ready to grow."
+ },
+ "/blog/": {
+  "title": "IT and Cybersecurity Blog | TTR Technology",
+  "description": "Articles from TTR Technology on managed IT, cybersecurity, cloud and compliance, written to help businesses make better technology decisions."
+ },
+ "/blog/2/": {
+  "title": "IT and Cybersecurity Blog, Page 2 | TTR Technology",
+  "description": "More articles from TTR Technology on managed IT, cybersecurity, cloud and compliance (page 2 of the blog), for business owners and IT teams."
+ },
+ "/blog/3/": {
+  "title": "IT and Cybersecurity Blog, Page 3 | TTR Technology",
+  "description": "Older articles from TTR Technology on managed IT, cybersecurity, cloud and compliance (page 3 of the blog), for business owners and IT teams."
+ },
+ "/compliance/": {
+  "description": "Compliance as a service from TTR Technology for SOC 2, ISO 27001, CMMC, HIPAA, PCI DSS and NIST CSF: assessments, controls, policies and evidence."
+ },
+ "/contact/": {
+  "title": "Contact TTR Technology | Managed IT and Cybersecurity",
+  "description": "Contact TTR Technology about managed IT, cybersecurity, cloud or compliance services. Call (866) 217-7225 or send us a message online."
+ },
+ "/cybersecurity-frameworks/": {
+  "description": "The main cybersecurity frameworks, like NIST and ISO, explained: how they protect your data, help you manage risk and support compliance."
+ },
+ "/cybersecurity-guide/": {
+  "description": "Cybersecurity essentials: the main types of cybersecurity, top threats like malware and phishing, and tips to strengthen your defenses."
+ },
+ "/datasheet/dark-web-monitoring-service-for-msps/": {
+  "description": "Read TTR Technology's datasheet on dark web monitoring for managed service providers: what the service covers and how it works. The full datasheet opens as a PDF."
+ },
+ "/datasheet/digital-forensics-incident-response/": {
+  "description": "Read TTR Technology's datasheet on digital forensics and incident response (DFIR): what the service covers and how it works. The full datasheet opens as a PDF."
+ },
+ "/datasheet/email-security-as-a-service/": {
+  "description": "Read TTR Technology's datasheet on email security as a service: what the service covers and how it works. The full datasheet opens as a PDF."
+ },
+ "/datasheet/managed-firewall-as-a-service/": {
+  "description": "Read TTR Technology's datasheet on managed firewall as a service: what the service covers and how it works. The full datasheet opens as a PDF."
+ },
+ "/datasheet/mobile-device-management-as-a-service/": {
+  "description": "Read TTR Technology's datasheet on mobile device management (MDM) as a service: what the service covers and how it works. The full datasheet opens as a PDF."
+ },
+ "/datasheet/penetration-testing-as-a-service/": {
+  "description": "Read TTR Technology's datasheet on penetration testing as a service: what the service covers and how it works. The full datasheet opens as a PDF."
+ },
+ "/datasheet/ttr-technology-expertise-as-a-service/": {
+  "description": "Read TTR Technology's datasheet on expertise as a service, our on-demand IT specialists: what the service covers and how it works. The full datasheet opens as a PDF."
+ },
+ "/datasheet/ttr-technology-medr-as-a-service/": {
+  "description": "Read TTR Technology's datasheet on managed endpoint detection and response (MEDR): what the service covers and how it works. The full datasheet opens as a PDF."
+ },
+ "/datasheet/ttr-technology-mfa-as-a-service/": {
+  "description": "Read TTR Technology's datasheet on multi-factor authentication (MFA) as a service: what the service covers and how it works. The full datasheet opens as a PDF."
+ },
+ "/disaster-recovery-plan/": {
+  "description": "How to recover from a cyber attack with a disaster recovery plan: the steps to restore data and systems quickly and keep downtime short."
+ },
+ "/firewalls-protecting-network-cyber-threats/": {
+  "title": "Firewalls: Protecting Your Network from Cyber Threats",
+  "description": "How firewalls protect your business network from cyber threats, the main types of firewall, and what to think about when choosing one."
+ },
+ "/how-it-consulting-help-in-your-business/": {
+  "description": "How IT consulting can help your business grow: smoother operations, stronger security, new technology and an IT strategy that scales."
+ },
+ "/it-help-desk-management-guide/": {
+  "description": "What IT help desk management is and how it raises user satisfaction, keeps people productive and supports business continuity."
+ },
+ "/keeping-cloud-data-safe-encryption/": {
+  "description": "Why encryption matters for cloud data: the key ideas, the main methods and how encryption keeps your business's sensitive information safe."
+ },
+ "/locations/": {
+  "title": "TTR Technology Locations: Managed IT Near You",
+  "description": "TTR Technology serves businesses in Virginia, Maryland, Washington DC, Florida, Georgia, Illinois, New York and Massachusetts. Find your location."
+ },
+ "/managed-it-services-guide/": {
+  "description": "Why your business needs managed IT services: expert help with IT tasks, stronger security, proactive maintenance and predictable costs."
+ },
+ "/managed-it-services/chicago-il/": {
+  "description": "Managed IT services in Chicago from TTR Technology, built around your company's needs so you can focus on growing your business, not on IT."
+ },
+ "/managed-it-services/orlando-fl/": {
+  "description": "Managed IT services in Orlando, FL from TTR Technology: cybersecurity, cloud solutions and 24/7 support, set up around how your business works."
+ },
+ "/managed-it-support-overview-benefits-and-how-to-choose-the-right-it-msp-provider/": {
+  "title": "Managed IT Support: Benefits and How to Choose a Provider"
+ },
+ "/mdm-as-a-service/": {
+  "description": "Manage and secure your company's phones, tablets and laptops with TTR Technology's mobile device management (MDM) as a service."
+ },
+ "/mdr-security/": {
+  "title": "MDR Security: Managed Detection and Response | TTR Technology"
+ },
+ "/network-monitoring-guide/": {
+  "description": "What network monitoring is, how it works and its benefits for businesses, from preventing downtime to better performance and security."
+ },
+ "/network-operations-center-noc-services/": {
+  "description": "TTR Technology's Network Operations Center (NOC) services monitor and manage your network, servers and devices around the clock."
+ },
+ "/our-partners/": {
+  "title": "Our Technology Partners | TTR Technology",
+  "description": "The technology partners TTR Technology works with to deliver managed IT, cybersecurity and cloud services to businesses like yours."
+ },
+ "/privacy-policy/": {
+  "description": "How TTR Technology collects, uses and protects the personal information you share on our website, and the choices you have about it."
+ },
+ "/resources/": {
+  "title": "Resources: Whitepapers and Datasheets | TTR Technology",
+  "description": "TTR Technology's free resources: whitepapers on cybersecurity and compliance, and datasheets for our managed IT and security services."
+ },
+ "/resources/datasheets/": {
+  "title": "Managed IT and Security Datasheets | TTR Technology",
+  "description": "Datasheets for TTR Technology's managed services, from penetration testing and MFA to managed firewalls and email security, as PDFs."
+ },
+ "/resources/whitepapers/": {
+  "title": "Cybersecurity and IT Whitepapers | TTR Technology",
+  "description": "Free whitepapers from TTR Technology on cybersecurity, compliance, data protection and network security, each one ready to read as a PDF."
+ },
+ "/schaumburg-il/": {
+  "robots": "noindex, follow"
+ },
+ "/thank-you/": {
+  "title": "Thank You for Contacting TTR Technology",
+  "description": "Thank you for reaching out to TTR Technology. We have your details and a member of our team will be in touch with you soon."
+ },
+ "/top-cyber-security-threats-and-how-to-protect/": {
+  "description": "The top 10 cyber security threats, from malware and phishing to DDoS, injection and insider attacks, and practical ways to protect yourself."
+ },
+ "/whitepaper/asset-tagging-in-vulnerability-scanner/": {
+  "title": "Asset Tagging in Vulnerability Scanners | TTR Technology"
+ },
+ "/whitepaper/block-web-filter/": {
+  "title": "Block Web Filter: Block Harmful Sites | TTR Technology"
+ },
+ "/whitepaper/ccpa-audit-checklist/": {
+  "title": "CCPA Audit Checklist | TTR Technology"
+ },
+ "/whitepaper/cis-top-20-critical-security-controls/": {
+  "title": "CIS Top 20 Critical Security Controls | TTR Technology"
+ },
+ "/whitepaper/cloud-web-security/": {
+  "title": "Cloud Web Security Whitepaper | TTR Technology"
+ },
+ "/whitepaper/compliance-test-specification/": {
+  "title": "Compliance Test Specifications Guide | TTR Technology"
+ },
+ "/whitepaper/cyber-threat-intelligence/": {
+  "title": "Cyber Threat Intelligence Whitepaper | TTR Technology"
+ },
+ "/whitepaper/cyber-threat-prevention/": {
+  "title": "Cyber Threat Prevention Whitepaper | TTR Technology"
+ },
+ "/whitepaper/data-protection-services/": {
+  "title": "Data Protection Services Whitepaper | TTR Technology"
+ },
+ "/whitepaper/dmarc-pci-compliance/": {
+  "title": "DMARC for PCI Compliance | TTR Technology"
+ },
+ "/whitepaper/essential-eight-maturity-model/": {
+  "title": "Essential Eight Maturity Model | TTR Technology"
+ },
+ "/whitepaper/gdpr-data-retention/": {
+  "title": "GDPR Data Retention Policies | TTR Technology"
+ },
+ "/whitepaper/incident-response-service-provider-selection/": {
+  "title": "Choosing an Incident Response Provider | TTR Technology"
+ },
+ "/whitepaper/malware-defense/": {
+  "title": "Malware Defense: Strengthen Protection | TTR Technology"
+ },
+ "/whitepaper/malware-inspector/": {
+  "description": "Read TTR Technology's whitepaper on malware inspection and how it finds threats, with practical, expert guidance. The full whitepaper opens as a PDF."
+ },
+ "/whitepaper/managed-cyber-security-services/": {
+  "description": "Read TTR Technology's whitepaper on managed cyber security services, with practical, expert guidance. The full whitepaper opens as a PDF."
+ },
+ "/whitepaper/market-guide-for-extended-detection-and-response/": {
+  "description": "Read TTR Technology's whitepaper on extended detection and response (XDR), with practical, expert guidance. The full whitepaper opens as a PDF."
+ },
+ "/whitepaper/mdr-vs-mssp-vs-siem/": {
+  "description": "Read TTR Technology's whitepaper on MDR vs MSSP vs SIEM and how they differ, with practical, expert guidance. The full whitepaper opens as a PDF."
+ },
+ "/whitepaper/mitigate-m365-business-email-compromise-effectively/": {
+  "description": "Read TTR Technology's whitepaper on stopping Microsoft 365 business email compromise, with practical, expert guidance. The full whitepaper opens as a PDF."
+ },
+ "/whitepaper/msp-for-protecting-client-data/": {
+  "description": "Read TTR Technology's whitepaper on how an MSP protects client data, with practical, expert guidance. The full whitepaper opens as a PDF."
+ },
+ "/whitepaper/network-infrastructure-security/": {
+  "description": "Read TTR Technology's whitepaper on securing your network infrastructure, with practical, expert guidance. The full whitepaper opens as a PDF."
+ },
+ "/whitepaper/network-security-solutions/": {
+  "description": "Read TTR Technology's whitepaper on network security solutions for businesses, with practical, expert guidance. The full whitepaper opens as a PDF."
+ },
+ "/whitepaper/nips-in-cyber-security/": {
+  "description": "Read TTR Technology's whitepaper on network intrusion prevention systems (NIPS) in cyber security, with practical, expert guidance. The full whitepaper opens as a PDF."
+ },
+ "/whitepaper/nis-2-directive/": {
+  "description": "Read TTR Technology's whitepaper on the EU's NIS 2 Directive and what it asks of businesses, with practical, expert guidance. The full whitepaper opens as a PDF."
+ },
+ "/whitepaper/nist-compliance-checklist/": {
+  "description": "Read TTR Technology's whitepaper on a NIST compliance checklist for your business, with practical, expert guidance. The full whitepaper opens as a PDF."
+ },
+ "/whitepaper/pci-attestation-of-compliance/": {
+  "description": "Read TTR Technology's whitepaper on the PCI Attestation of Compliance (AOC), with practical, expert guidance. The full whitepaper opens as a PDF."
+ },
+ "/whitepaper/protecting-backups-from-ransomware-threat/": {
+  "description": "Read TTR Technology's whitepaper on protecting your backups from ransomware, with practical, expert guidance. The full whitepaper opens as a PDF."
+ },
+ "/whitepaper/the-comprehensive-cybersecurity-audit-checklist/": {
+  "title": "Cybersecurity Audit Checklist | TTR Technology"
+ },
+ "/whitepaper/ttr-technology-data-loss-prevention/": {
+  "title": "Data Loss Prevention Strategies | TTR Technology"
+ },
+ "/whitepaper/types-of-cybersecurity/": {
+  "title": "Types of Cybersecurity Whitepaper | TTR Technology"
+ }
+}

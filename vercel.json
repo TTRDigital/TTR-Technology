@@ -11,6 +11,7 @@
     {"source": "/:dir(_img|images|fonts|video|brand|vendor|wp-content)/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=2592000"}]}
   ],
   "redirects": [
+    {"source": "/schaumburg-il{/}?", "destination": "/schaumburg-il-2/", "permanent": true},
     {"source": "/24-7-helpdesk{/}?", "destination": "/it-helpdesk/", "permanent": true},
     {"source": "/cloud-backup{/}?", "destination": "/cloud-backup-services/", "permanent": true},
     {"source": "/disaster-recovery{/}?", "destination": "/disaster-recovery-plan/", "permanent": true},
@@ -130,8 +131,8 @@
     {"source": "/", "has": [{"type": "query", "key": "page_id", "value": "1232"}], "destination": "/managed-it-services/philadelphia-pa/", "permanent": true},
     {"source": "/", "has": [{"type": "query", "key": "p", "value": "1233"}], "destination": "/managed-it-services/reston-va/", "permanent": true},
     {"source": "/", "has": [{"type": "query", "key": "page_id", "value": "1233"}], "destination": "/managed-it-services/reston-va/", "permanent": true},
-    {"source": "/", "has": [{"type": "query", "key": "p", "value": "1234"}], "destination": "/schaumburg-il/", "permanent": true},
-    {"source": "/", "has": [{"type": "query", "key": "page_id", "value": "1234"}], "destination": "/schaumburg-il/", "permanent": true},
+    {"source": "/", "has": [{"type": "query", "key": "p", "value": "1234"}], "destination": "/schaumburg-il-2/", "permanent": true},
+    {"source": "/", "has": [{"type": "query", "key": "page_id", "value": "1234"}], "destination": "/schaumburg-il-2/", "permanent": true},
     {"source": "/", "has": [{"type": "query", "key": "p", "value": "1235"}], "destination": "/schaumburg-il-2/", "permanent": true},
     {"source": "/", "has": [{"type": "query", "key": "page_id", "value": "1235"}], "destination": "/schaumburg-il-2/", "permanent": true},
     {"source": "/", "has": [{"type": "query", "key": "p", "value": "1236"}], "destination": "/managed-it-services/washington-dc/", "permanent": true},

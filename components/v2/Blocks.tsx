@@ -1613,6 +1613,8 @@ function Crumbs({ ctx }: { ctx: RenderCtx }) {
    colours with the page's line icon. */
 /** a frame of the home page's banner video (made from the video; staging builds only) */
 const VIDEO_STILL = "/images/v2/home-banner.webp";
+/** Its alt text: TTR OS counts an empty alt as missing (TTR-5612). The box around it stays aria-hidden, so screen readers still skip it. */
+const VIDEO_STILL_ALT = "Glowing blue network of connected devices around a globe";
 
 /** The first screen: a dark band (the banner video, or the drawn figure), with the headline on the left,
  *  the intro and the buttons under it, the picture clear on the right. Pages that are only a title, articles, listings and pages
@@ -1709,7 +1711,7 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
     const media = ctx.heroVideo ? (
       <>
         {/* eslint-disable-next-line @next/next/no-img-element -- one small still under the video */}
-        <img src={VIDEO_STILL} alt="" fetchPriority="high" decoding="async" />
+        <img src={VIDEO_STILL} alt={VIDEO_STILL_ALT} fetchPriority="high" decoding="async" />
         <div className="v2-hero-video">
           <video className="elementor-background-video-hosted" data-src={ctx.heroVideo} autoPlay muted playsInline loop preload="none" role="presentation" />
         </div>
@@ -1835,7 +1837,7 @@ function Hero({ sec, parts, ctx }: { sec: EbNode; parts: HeroParts; ctx: RenderC
         {ctx.heroVideo ? (
           <div className="v2-hero-bg" aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element -- one small still under the video */}
-            <img src={VIDEO_STILL} alt="" fetchPriority="high" decoding="async" />
+            <img src={VIDEO_STILL} alt={VIDEO_STILL_ALT} fetchPriority="high" decoding="async" />
             {/* the shared runtime starts it when it is on screen (not on phones, not with reduced motion) */}
             <div className="v2-hero-video">
               <video className="elementor-background-video-hosted" data-src={ctx.heroVideo} autoPlay muted playsInline loop preload="none" role="presentation" />
