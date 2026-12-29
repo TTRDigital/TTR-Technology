@@ -137,6 +137,11 @@ function bg(){
     if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     onView(box,function(){v.src=v.getAttribute("data-src");v.removeAttribute("data-src");var p=v.play();if(p&&p.catch)p.catch(function(){})},"200px");
   })(vids[j]);
+  // animated pictures served as a small video (TTR-5612, lib/animated-videos.ts): loaded and started near the screen; reduced motion keeps the first frame
+  var anims=document.querySelectorAll("video[data-lazy-src]"),still=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for(var k=0;k<anims.length;k++)(function(v){
+    onView(v,function(){v.poster=v.getAttribute("data-lazy-poster")||"";if(still)return;v.src=v.getAttribute("data-lazy-src");v.removeAttribute("data-lazy-src");var p=v.play();if(p&&p.catch)p.catch(function(){})},"400px");
+  })(anims[k]);
 }
 
 /* ---------- carousels ---------- */

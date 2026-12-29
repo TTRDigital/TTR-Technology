@@ -7,6 +7,7 @@ import { cssToStyle } from "@/lib/text";
 import fileSizes from "@/lib/data/image-sizes.json";
 import { V2 } from "@/lib/design";
 import { HIDDEN_IMAGES } from "@/lib/v2-visuals";
+import { ANIMATED_VIDEOS } from "@/lib/animated-videos";
 
 const fileCache = new Map<string, boolean>();
 
@@ -81,6 +82,14 @@ export function Img({ img, className, priority, eager, style, extra }: { img?: I
   const width = img.dw ?? img.width ?? 300;
   const height = img.dh ?? img.height ?? (img.width && img.height ? Math.round((width * img.height) / img.width) : width);
   const cls = [className, img.cls].filter(Boolean).join(" ") || undefined;
+  // An animated picture with a video copy (TTR-5612): the same loop as a small MP4, started by the site runtime when it is near
+  // the screen (video[data-lazy-src]), its first frame shown once it is close (reduced motion keeps the frame). Nothing loads before then, like
+  // the lazy picture it replaces. Same size and box as the picture.
+  const anim = ANIMATED_VIDEOS[img.src];
+  if (anim) return (
+    <video className={cls} width={width} height={height} data-lazy-poster={anim.poster} data-lazy-src={anim.video} muted loop playsInline preload="none"
+      role="img" aria-label={img.alt ?? ""} style={{ maxWidth: "100%", height: "auto", aspectRatio: `${width} / ${height}`, ...(img.style ? cssToStyle(img.style) : {}), ...style }} />
+  );
   const { props } = getImageProps({
     src: img.src,
     alt: img.alt ?? "",
@@ -102,6 +111,7 @@ export function Img({ img, className, priority, eager, style, extra }: { img?: I
 
 /** Plain URL of a local image at a given width (CSS backgrounds, Open Graph). */
 export function imgUrl(src: string, width = 1200) {
+  if (ANIMATED_VIDEOS[src]) return ANIMATED_VIDEOS[src].poster;   // its still first frame (TTR-5612), not the 1.2 MB animated copy
   if (!src.startsWith("/images/") || src.endsWith(".svg")) return src;
   return `/_img${src.replace(/\.(jpe?g|png|webp|gif)$/i, "")}-${width}.webp`;
 }
