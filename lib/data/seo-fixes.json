@@ -123,7 +123,8 @@
  },
  "/thank-you/": {
   "title": "Thank You for Contacting TTR Technology",
-  "description": "Thank you for reaching out to TTR Technology. We have your details and a member of our team will be in touch with you soon."
+  "description": "Thank you for reaching out to TTR Technology. We have your details and a member of our team will be in touch with you soon.",
+  "robots": "noindex, follow"
  },
  "/top-cyber-security-threats-and-how-to-protect/": {
   "description": "The top 10 cyber security threats, from malware and phishing to DDoS, injection and insider attacks, and practical ways to protect yourself."
