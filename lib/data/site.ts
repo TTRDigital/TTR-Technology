@@ -41,3 +41,9 @@ export const TTR_OS_TRACKER = {
   src: "https://ttr-portal.vercel.app/api/site/script/0e7b6ee7790a",
   site: "YcFS7e2DNCXrNskZcC405Q",
 };
+
+/**
+ * TTR OS's editing bar (Suggest a change, Edit your website; TTR-585, TTR-6226): staging builds only (Vercel previews and STAGING=1), never the live
+ * SiteGround build. It does nothing without the review token from the client's private link.
+ */
+export const TTR_OS_BAR = process.env.VERCEL_ENV === "preview" || process.env.STAGING === "1" ? "https://ttr-portal.vercel.app/api/site/notes/bar" : null;

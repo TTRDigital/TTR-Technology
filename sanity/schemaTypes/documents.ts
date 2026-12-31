@@ -95,4 +95,36 @@ const resource = (name: "datasheet" | "whitepaper", title: string) =>
 export const datasheet = resource("datasheet", "Datasheet");
 export const whitepaper = resource("whitepaper", "Whitepaper");
 
-export const documentTypes = [siteSettings, page, template, post, datasheet, whitepaper];
+/**
+ * Photo and word swaps for one page (TTR-6226), written by TTR OS's editing bar (Edit your website), never by hand: each swap shows another photo in place
+ * of a built-in one, or other words in place of a run of body words (lib/photo-swaps.ts). Headings, buttons, links and SEO are never swapped.
+ */
+export const photoSwaps = defineType({
+  name: "photoSwaps",
+  title: "Photo and word swaps",
+  type: "document",
+  fields: [
+    defineField({ name: "path", title: "URL path", type: "string", readOnly: true, description: "The page these swaps belong to." }),
+    defineField({
+      name: "swaps",
+      title: "Photos",
+      type: "array",
+      of: [{ type: "object", name: "photoSwap", fields: [
+        defineField({ name: "from", title: "Built-in photo", type: "string", readOnly: true }),
+        defineField({ name: "image", title: "Photo shown instead", type: "altImage" }),
+      ], preview: { select: { title: "from", media: "image" } } }],
+    }),
+    defineField({
+      name: "textSwaps",
+      title: "Words",
+      type: "array",
+      of: [{ type: "object", name: "textSwap", fields: [
+        defineField({ name: "from", title: "Built-in words", type: "text", rows: 3, readOnly: true }),
+        defineField({ name: "text", title: "Words shown instead", type: "text", rows: 3 }),
+      ], preview: { select: { title: "text", subtitle: "from" } } }],
+    }),
+  ],
+  preview: { select: { title: "path" } },
+});
+
+export const documentTypes = [siteSettings, page, template, post, datasheet, whitepaper, photoSwaps];

@@ -9,6 +9,7 @@ import { V2 } from "@/lib/design";
 import { HIDDEN_IMAGES } from "@/lib/v2-visuals";
 import { ANIMATED_VIDEOS } from "@/lib/animated-videos";
 import { overrideAlt } from "@/lib/seo-overrides";
+import { ttrAttr } from "@/lib/photo-swaps";
 
 const fileCache = new Map<string, boolean>();
 
@@ -109,7 +110,7 @@ export function Img({ img, className, priority, eager, style, extra }: { img?: I
   const orig = originalWidth(img);
   if (orig && props.srcSet) props.srcSet = realSrcSet(props.srcSet, orig, width);
   // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- next/image's own props (alt included), with a corrected srcset
-  return <img {...props} {...extra} />;
+  return <img {...props} {...extra} {...ttrAttr(img)} />;
 }
 
 /** Plain URL of a local image at a given width (CSS backgrounds, Open Graph). */

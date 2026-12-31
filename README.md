@@ -168,6 +168,17 @@ The site can also go live from the Vercel project that serves staging, without t
 
 On Vercel `.htaccess` does nothing; `vercel.json` carries the same rules: the old addresses (the live site's redirects, WordPress archive pages, `?p=` / `?page_id=` short links, uploaded images at any WordPress size, the old sitemaps), the security headers and CSP, caching, and the `/cms` deep links. **Change a redirect in both files.** Differences: WordPress-only addresses answer 404 instead of 410, and a `?p=` redirect keeps the query string. Any `*.vercel.app` address always sends `X-Robots-Tag: noindex`, so only the real domain is indexed. A Sanity publish rebuilds the site through a Vercel Deploy Hook (Settings > Git > Deploy Hooks; use its URL as the Sanity webhook) instead of the GitHub one.
 
+## Draft preview for TTR OS (server mode)
+
+TTR OS previews Sanity drafts on a signed private link before anything is published, and its editing bar swaps photos and body words on a page (a `photoSwaps` document per page, `lib/photo-swaps.ts`). The exported build can't answer those links, so they run in **server mode**: set `SITE_SERVER=1` on a Vercel project with the Next.js framework preset. Without `SITE_SERVER` every build is the same static export as before, and the live site doesn't change.
+
+In server mode only (files named `*.server.ts(x)`):
+- `GET /api/preview?path=/about-us/&exp=<unix seconds>&sig=<hex>`: `sig` is HMAC-SHA256 of `path` + newline + `exp` with `PREVIEW_SECRET`. It turns on draft mode and opens the page with drafts (`app/(site)/draft-preview`, never indexed). `/api/preview/exit` turns it off.
+- `POST /api/revalidate`: Sanity's signed publish webhook (`SANITY_REVALIDATE_SECRET`) refreshes the cached reads.
+- `POST /api/contact`: the same form handler as `api/contact.js` (a Next.js project doesn't run root `api/` functions).
+
+Env vars, names only (Vercel > Settings > Environment Variables): `SITE_SERVER=1`, `PREVIEW_SECRET`, `SANITY_READ_TOKEN` (a Sanity Viewer token, used only in draft mode), `SANITY_REVALIDATE_SECRET`, `NEXT_PUBLIC_SANITY_PROJECT_ID`, and the form handler's own (see `api/contact.js`). The editing bar loads on Vercel preview deployments, `STAGING=1` builds and in draft mode, never on the live build.
+
 ## Editing in /cms
 
 - **Site settings:** business name, phone, address, map link, logo, social profiles (used for search engines; the visible footer is a shared section).

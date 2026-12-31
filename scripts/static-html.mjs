@@ -8,6 +8,12 @@
 import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+// Server mode (SITE_SERVER=1, see next.config.ts) has no out/ folder: nothing to do.
+if (process.env.SITE_SERVER === "1") {
+  console.log("[static-html] server mode: skipped");
+  process.exit(0);
+}
+
 const OUT = path.resolve("out");
 let pages = 0;
 let before = 0;

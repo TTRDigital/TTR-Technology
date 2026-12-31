@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { preload } from "react-dom";
 import type { Metadata } from "next";
-import { getPosts, getSettings, getTemplates, icons, getPages } from "@/lib/content";
+import { getPosts, getSettings, getSwaps, getTemplates, icons, getPages } from "@/lib/content";
+import { applySwaps } from "@/lib/photo-swaps";
 import { bodyClsOf, getRoute, getRoutes, routeName, seoOf, type Route } from "@/lib/routes";
 import { pageMetadata } from "@/lib/seo";
 import { heroBackgrounds, heroVideo, heroKeys, heroSections } from "@/lib/hero";
@@ -46,7 +47,9 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   const route = await getRoute(toPath((await params).slug));
   if (!route) notFound();
   const [templates, posts] = await Promise.all([getTemplates(), getPosts()]);
-  const doc = bodyDoc(route, templates.templates);
+  // A page's own content shows the photos and words the client chose in TTR OS (TTR-6226); shared templates (post layouts) and SEO never change.
+  const ownDoc = bodyDoc(route, templates.templates);
+  const doc = ownDoc && route.kind === "page" ? applySwaps(ownDoc, await getSwaps(route.pageNum ? route.path.replace(/\d+\/$/, "") : route.path)) : ownDoc;
 
   // First screen: eager images, preloaded backgrounds.
   const hero = doc ? heroSections(doc) : [];

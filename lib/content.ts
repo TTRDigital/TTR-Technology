@@ -10,7 +10,8 @@ import resourcesJson from "@/lib/data/resources.json";
 import templatesJson from "@/lib/data/templates.json";
 import themeJson from "@/lib/data/theme-pages.json";
 import iconsJson from "@/lib/data/icons.json";
-import type { EbDoc, Page, Post, Resource, SiteSettings, Templates, ThemePage } from "@/lib/types";
+import { NO_SWAPS, swapsFromCms, type Swaps } from "@/lib/photo-swaps";
+import type { EbDoc, Img, Page, Post, Resource, SiteSettings, Templates, ThemePage } from "@/lib/types";
 
 /* ==========================================================================
    Content layer
@@ -99,6 +100,19 @@ export const getPages = cache(async (): Promise<Page[]> => {
     return { ...p, seo: merge(p.seo, normalize(c.seo)), doc: sections?.length ? { ...p.doc, children: sections } : p.doc };
   });
 });
+
+/* ---------- photo and word swaps (TTR-6226) ---------- */
+
+/** Every page's photoSwaps document, by path (published only; read once per build). */
+const allSwaps = cache(async (): Promise<Map<string, Swaps>> => {
+  const cms = await sanityFetch<Loose[]>(`*[_type == "photoSwaps" && defined(path) && ${live}]{path, swaps, textSwaps}`, {}, ["photoSwaps"]);
+  return new Map((cms ?? []).map((d) => [String(d.path), swapsFromCms(d, (v) => toImg(v) as Img | null)]));
+});
+
+/** The swaps for one page path (none when TTR OS hasn't written any). */
+export async function getSwaps(path: string): Promise<Swaps> {
+  return (await allSwaps()).get(path) ?? NO_SWAPS;
+}
 
 /* ---------- posts & resources ---------- */
 
