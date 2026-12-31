@@ -1,7 +1,4 @@
 {
-  "framework": null,
-  "buildCommand": "node scripts/build-staging.mjs",
-  "outputDirectory": "out",
   "trailingSlash": true,
   "headers": [
     {"source": "/(.*)", "has": [{"type": "host", "value": ".*\\.vercel\\.app"}], "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}]},
@@ -347,7 +344,7 @@
     {"source": "/", "has": [{"type": "query", "key": "page_id", "value": "5984"}], "destination": "/whitepaper/mdr-vs-mssp-vs-siem/", "permanent": true}
   ],
   "rewrites": [
-    {"source": "/cms/:path(.+)", "destination": "/cms/index.html"},
-    {"source": "/(.*)", "destination": "/api/not-found"}
+    {"source": "/cms/:path(.+)", "destination": "/cms/index.html", "missing": [{"type": "host", "value": "ttr-technology-staging.*"}]},
+    {"source": "/(.*)", "destination": "/api/not-found", "missing": [{"type": "host", "value": "ttr-technology-staging.*"}]}
   ]
 }

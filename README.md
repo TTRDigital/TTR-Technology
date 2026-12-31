@@ -177,6 +177,10 @@ In server mode only (files named `*.server.ts(x)`):
 - `POST /api/revalidate`: Sanity's signed publish webhook (`SANITY_REVALIDATE_SECRET`) refreshes the cached reads.
 - `POST /api/contact`: the same form handler as `api/contact.js` (a Next.js project doesn't run root `api/` functions).
 
+Two Vercel projects from this one repository:
+- **ttr-technology** (the live site, ttrtechnology.com): Settings > Build and Deployment: Framework Preset **Other**, Build Command `node scripts/build-staging.mjs`, Output Directory `out`. These three used to sit in `vercel.json`; they are in the project settings now, because `vercel.json` is shared with the staging project. No `SITE_SERVER`.
+- **ttr-technology-staging** (TTR OS's draft previews, `ttr-technology-staging.vercel.app`): Framework Preset **Next.js**, default build, production branch `main`, `SITE_SERVER=1`. The `/cms` and not-found rewrites in `vercel.json` skip its host (`ttr-technology-staging*`), so Next.js answers there. Sanity's webhook for it: `https://ttr-technology-staging.vercel.app/api/revalidate/`.
+
 Env vars, names only (Vercel > Settings > Environment Variables): `SITE_SERVER=1`, `PREVIEW_SECRET`, `SANITY_READ_TOKEN` (a Sanity Viewer token, used only in draft mode), `SANITY_REVALIDATE_SECRET`, `NEXT_PUBLIC_SANITY_PROJECT_ID`, and the form handler's own (see `api/contact.js`). The editing bar loads on Vercel preview deployments, `STAGING=1` builds and in draft mode, never on the live build.
 
 ## Editing in /cms
