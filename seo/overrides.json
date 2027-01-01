@@ -1,5 +1,111 @@
 {
   "version": 1,
   "note": "SEO fields for pages, written by TTR OS (back-end SEO only). The site reads this file; edit by pull request.",
-  "pages": {}
+  "pages": {
+    "/datasheet/dark-web-monitoring-service-for-msps/": {
+      "title": "Datasheet: Dark Web Monitoring Service for MSPs | TTR Technology"
+    },
+    "/datasheet/digital-forensics-incident-response/": {
+      "title": "Datasheet: Digital Forensics Incident Response | TTR Technology"
+    },
+    "/datasheet/email-security-as-a-service/": {
+      "title": "Datasheet: Email Security as a Service | TTR Technology"
+    },
+    "/datasheet/managed-firewall-as-a-service/": {
+      "title": "Datasheet: Managed Firewall as a Service | TTR Technology"
+    },
+    "/datasheet/mobile-device-management-as-a-service/": {
+      "title": "Datasheet: Mobile Device Management as a Service | TTR Technology"
+    },
+    "/datasheet/penetration-testing-as-a-service/": {
+      "title": "Datasheet: Penetration Testing as a Service | TTR Technology"
+    },
+    "/datasheet/ttr-technology-expertise-as-a-service/": {
+      "title": "Datasheet: TTR Technology Expertise as a Service"
+    },
+    "/datasheet/ttr-technology-medr-as-a-service/": {
+      "title": "Datasheet: TTR Technology MEDR As A Service | TTR Technology"
+    },
+    "/datasheet/ttr-technology-mfa-as-a-service/": {
+      "title": "Datasheet: TTR Technology MFA as a Service | TTR Technology"
+    },
+    "/whitepaper/asset-tagging-in-vulnerability-scanner/": {
+      "title": "Whitepaper: Asset Tagging in Vulnerability Scanner | TTR Technology"
+    },
+    "/whitepaper/block-web-filter/": {
+      "title": "Whitepaper: Block Web Filter Guide | TTR Technology"
+    },
+    "/whitepaper/ccpa-audit-checklist/": {
+      "title": "Whitepaper CCPA Audit Checklist | TTR Technology"
+    },
+    "/whitepaper/cis-top-20-critical-security-controls/": {
+      "title": "Whitepaper: CIS 20 Critical Security Controls | TTR Technology"
+    },
+    "/whitepaper/compliance-test-specification/": {
+      "title": "Whitepaper: Compliance Test Specification Guide | TTR Technology"
+    },
+    "/whitepaper/dmarc-pci-compliance/": {
+      "title": "Whitepaper: DMARC PCI Compliance | TTR Technology"
+    },
+    "/whitepaper/endpoint-security-checklist-decoded/": {
+      "title": "Whitepaper: Endpoint Security Checklist Decoded | TTR Technology"
+    },
+    "/whitepaper/essential-eight-maturity-model/": {
+      "title": "Whitepaper: Essential Eight Maturity Model | TTR Technology"
+    },
+    "/whitepaper/gdpr-compliance/": {
+      "title": "Whitepaper GDPR Compliance: A Guide | TTR Technology"
+    },
+    "/whitepaper/gdpr-data-retention/": {
+      "title": "Whitepaper: GDPR Data Retention Policies | TTR Technology"
+    },
+    "/whitepaper/human-firewall/": {
+      "title": "Whitepaper: Human Firewall for Cybersecurity | TTR Technology"
+    },
+    "/whitepaper/incident-response-service-provider-selection/": {
+      "title": "Whitepaper: Incident Response Service Provider Selection"
+    },
+    "/whitepaper/malware-defense/": {
+      "title": "Whitepaper Malware Defense Guide | TTR Technology"
+    },
+    "/whitepaper/malware-inspector/": {
+      "title": "Whitepaper Malware Inspector | TTR Technology"
+    },
+    "/whitepaper/managed-cyber-security-services/": {
+      "title": "Whitepaper: Managed Cyber Security Services | TTR Technology"
+    },
+    "/whitepaper/mdm-solutions-guide/": {
+      "title": "Whitepaper MDM Solutions Guide | TTR Technology"
+    },
+    "/whitepaper/mdr-vs-mssp-vs-siem/": {
+      "title": "Whitepaper: MDR Vs MSSP Vs SIEM | TTR Technology"
+    },
+    "/whitepaper/msp-for-protecting-client-data/": {
+      "title": "Whitepaper: MSP for Protecting Client Data | TTR Technology"
+    },
+    "/whitepaper/network-infrastructure-security/": {
+      "title": "Whitepaper: Network Infrastructure Security | TTR Technology"
+    },
+    "/whitepaper/network-security-solutions/": {
+      "title": "Whitepaper: Network Security Solutions | TTR Technology"
+    },
+    "/whitepaper/nips-in-cyber-security/": {
+      "title": "Whitepaper: NIPS in Cyber Security | TTR Technology"
+    },
+    "/whitepaper/nis-2-directive/": {
+      "title": "Whitepaper: NIS 2 Directive | TTR Technology"
+    },
+    "/whitepaper/nist-compliance-checklist/": {
+      "title": "Whitepaper: NIST Compliance Checklist | TTR Technology"
+    },
+    "/whitepaper/pci-attestation-of-compliance/": {
+      "title": "Whitepaper: PCI Attestation of Compliance | TTR Technology"
+    },
+    "/whitepaper/security-operation-centre/": {
+      "title": "Whitepaper: Security Operation Centre (SOC) Guide | TTR Technology"
+    },
+    "/whitepaper/ttr-technology-data-loss-prevention/": {
+      "title": "Whitepaper: TTR Technology Data Loss Prevention"
+    }
+  }
 }
