@@ -6,7 +6,10 @@
 // there is no built-in address any more.
 // With a Postmark token set, each submission is also emailed through Postmark (https://postmarkapp.com) to CONTACT_TO, the
 // visitor's address as the reply-to (client, Dec 15 2026: submissions to info@ttrtechnology.com).
-// The visitor sees "Thank you" when TTR OS, the webhook (if set) or the email took the lead; otherwise the form says to call or email.
+// The visitor sees "Thank you" only when TTR OS says that it kept the lead, or the webhook (if set) or the email took it; otherwise the
+// form says to try again, email or call (a download form opens its PDF and says nothing either way).
+// The send to TTR OS is signed with the site's form secret (TTR-4674), because only a signed send is told whether it was kept: TTR OS
+// answers an unsigned one with the same empty 204 either way.
 //
 // Vercel > Settings > Environment Variables (all optional):
 //   POSTMARK_SERVER_TOKEN  the Postmark server's API token: turns the email on. Never put it in the code.
@@ -15,6 +18,7 @@
 //   POSTMARK_STREAM        the Postmark message stream (default outbound)
 //   TTR_OS_URL        TTR OS (default https://portal.ttrdigitalmarketing.com)
 //   TTR_SITE_KEY      the site's TTR OS key (default the public key in lib/data/site.ts; it only says which site a lead belongs to)
+//   TTR_FORM_SECRET   the site's form secret from TTR OS. Without it the lead still goes, unsigned, but doesn't count as kept
 //   LEAD_WEBHOOK_URL  a webhook that also gets each submission as JSON (unset: none; "off" is the same as unset)
 export const config = { runtime: "edge" };
 
@@ -53,12 +57,23 @@ function tooMany(ip) {
   if (hits.size > 5000) for (const [k, v] of hits) if (!v.some((t) => now - t < 600000)) hits.delete(k);
   return recent.length > 5;
 }
-/** A seller pitch: two or more pitch phrases, or one with a link, or three links, or a link in the name or company. */
-function isPitch(d) {
-  const text = d.message || "", pitch = (text.match(SELLER) || []).length, links = (text.match(LINK) || []).length;
-  return /https?:|www\./i.test(`${d.name} ${d.company_name}`) || pitch >= 2 || (pitch >= 1 && links >= 1) || links >= 3;
+const hasLink = (v) => /https?:|www\./i.test(v);
+/**
+ * Why this may be a seller's pitch, or "": a link as the company, two or more pitch phrases, one with a link, or three links. It only marks,
+ * it never drops: a buyer of IT services writes "outsourcing", "offshore" or "website design" too, and TTR OS screens every message itself.
+ */
+function pitchReason(d) {
+  const phrases = d.message.match(SELLER) || [], links = (d.message.match(LINK) || []).length;
+  if (hasLink(d.company_name)) return "link in the company name";
+  if (phrases.length >= 2 || (phrases.length && links)) return `seller's words: ${phrases.slice(0, 3).join(", ").toLowerCase()}${links ? ", with a link" : ""}`;
+  return links >= 3 ? "many links" : "";
 }
 
+// Not passed on, and the visitor is told so. The log keeps the reason only, nothing about the person.
+const refuse = (reason) => {
+  console.warn("contact form: refused:", reason);
+  return json(422, { ok: false, error: "not_sent" });
+};
 const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 // one clean value: no control characters, one line unless it is the message, a fixed length at most
@@ -74,13 +89,17 @@ function clean(value, max, lines) {
 // (test@blackhole.postmarkapp.com: Postmark checks the sender as for any email, then delivers nothing) and answers whether Postmark took
 // it, so TTR OS knows when the email copy to CONTACT_TO works again. One check per 10 minutes per server instance; no address in the answer.
 let lastCheck = { at: 0, answer: null };
+const formSecret = () => (process.env.TTR_FORM_SECRET ?? "").trim();
+/** Lowercase hex HMAC-SHA256 of the text, keyed with the form secret. */
+async function sign(text) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(formSecret()), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(text)));
+  return [...mac].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
 async function signedOk(url) {
-  const secret = (process.env.TTR_FORM_SECRET ?? "").trim();
   const ts = url.searchParams.get("ts") ?? "", sig = (url.searchParams.get("sig") ?? "").toLowerCase();
-  if (!secret || !/^\d{10,16}$/.test(ts) || !/^[0-9a-f]{64}$/.test(sig) || Math.abs(Date.now() - Number(ts)) > 300000) return false;
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`email-check:${ts}`)));
-  const want = [...mac].map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (!formSecret() || !/^\d{10,16}$/.test(ts) || !/^[0-9a-f]{64}$/.test(sig) || Math.abs(Date.now() - Number(ts)) > 300000) return false;
+  const want = await sign(`email-check:${ts}`);
   let diff = 0;
   for (let i = 0; i < 64; i++) diff |= want.charCodeAt(i) ^ sig.charCodeAt(i);
   return diff === 0;
@@ -123,7 +142,7 @@ export default async function handler(request) {
   }
   // email_to says only whether CONTACT_TO is set ("custom") or the default address is used, never the address
   if (request.method === "GET")
-    return json(200, { ok: true, ready: Boolean(SITE_KEY || HOOK || token), webhook: Boolean(HOOK), email: Boolean(token), email_to: (process.env.CONTACT_TO ?? "").trim() ? "custom" : "default" });
+    return json(200, { ok: true, ready: Boolean((SITE_KEY && formSecret()) || HOOK || token), webhook: Boolean(HOOK), email: Boolean(token), email_to: (process.env.CONTACT_TO ?? "").trim() ? "custom" : "default" });
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { allow: "GET, POST" } });
 
   // only the site's own pages may post here
@@ -145,20 +164,21 @@ export default async function handler(request) {
   }
   if (!input || typeof input !== "object" || Array.isArray(input)) return json(400, { ok: false, error: "bad_request" });
 
-  // the hidden "website" field stays empty for people; a filled one is a bot, answered as if sent
-  if (clean(input.website, 200)) return json(200, { ok: true });
-  // Spam guard (Kia, Dec 18; TTR-4673): too fast (or no timing at all), too many from one address, links in the name, seller pitches. Bots get the normal answer and nothing is sent.
+  // Spam guard (Kia, Dec 18; TTR-4673): the hidden "website" field filled, too fast (or no timing at all), too many from one address, a link
+  // as the name. Nothing is sent, and the answer says so: a browser that fills forms by itself can look the same as a bot.
+  if (clean(input.website, 200)) return refuse("hidden field filled");
   const ms = Number(clean(input.ttr_ms, 12));
-  if (!Number.isFinite(ms) || ms < MIN_MS) return json(200, { ok: true });
+  if (!Number.isFinite(ms) || ms < MIN_MS) return refuse("too fast");
   const ip = (request.headers.get("x-real-ip") || (request.headers.get("x-forwarded-for") || "").split(",")[0] || "unknown").trim();
-  if (tooMany(ip)) return json(200, { ok: true });
+  if (tooMany(ip)) return refuse("too many from one address");
 
   const data = {};
   for (const [name, , max] of FIELDS) data[name] = clean(input[name], max, name === "message");
   if (!data.name) data.name = [clean(input.first_name, 80), clean(input.last_name, 80)].filter(Boolean).join(" ");
+  if (hasLink(data.name)) return refuse("link in the name");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) return json(422, { ok: false, error: "email" });
   const kind = clean(input.form, 40);
-  if (isPitch(data)) return json(200, { ok: true });
+  const pitch = pitchReason(data), mark = pitch ? "[Possible sales pitch] " : "";
   const form = FORMS[kind] ?? "Website form";
 
   const page = clean(input.page, 1000);
@@ -169,27 +189,37 @@ export default async function handler(request) {
     // keep "/"
   }
   const os = new URLSearchParams({ k: SITE_KEY, p: path, r: clean(input.referrer, 1000), u: clean(input.landing_page, 1000) || page });
+  // TTR OS keeps 2,000 characters of a field, so a longer message goes in parts
   const keep = [
     ["name", data.name], ["company", data.company_name], ["email", data.email], ["phone", data.phone], ["country", data.country],
-    ["message", data.message], ["resource", data.resource], ["pdf", data.pdf], ["form", form],
+    ["message", data.message.slice(0, 2000)], ["message_rest", data.message.slice(2000, 4000)], ["message_rest_2", data.message.slice(4000)], ["resource", data.resource], ["pdf", data.pdf], ["form", form],
+    // in a field of its own, not in the message: TTR OS's screen reads the message, and our guess mustn't decide for it
+    ["spam_check", pitch && `The website was not sure about this message: possible sales pitch, or a real request (${pitch})`],
   ];
   for (const [name, value] of keep) if (value) os.set(`f_${name}`, value);
 
+  // true only when TTR OS says that it kept the lead
   const toOs = async () => {
+    const visitor = (request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+    const headers = {
+      "content-type": "application/x-www-form-urlencoded",
+      "user-agent": request.headers.get("user-agent") || "Mozilla/5.0 (ttrtechnology.com form)",
+      "x-forwarded-for": visitor,
+      origin: `https://${SITE_HOST}`,
+    };
     try {
-      const r = await fetch(`${OS_URL}/api/site/form`, {
-        method: "POST",
-        headers: {
-          "content-type": "application/x-www-form-urlencoded",
-          "user-agent": request.headers.get("user-agent") || "Mozilla/5.0 (ttrtechnology.com form)",
-          "x-forwarded-for": (request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for") || "").split(",")[0].trim(),
-          origin: `https://${SITE_HOST}`,
-        },
-        body: os,
-        signal: AbortSignal.timeout(8000),
-      });
-      if (r.status >= 500) console.error("contact form: TTR OS answered", r.status, (await r.text()).slice(0, 300));
-      return r.status < 500;
+      if (formSecret()) {
+        // the TTR OS form contract (TTR-4129): no BotID check here, the visitor's address for TTR OS's own limits, and the time of signing
+        os.set("ttr_bot", "unknown"); os.set("ttr_ip", visitor.slice(0, 64)); os.set("ttr_ts", String(Date.now()));
+        headers["x-ttr-signature"] = await sign(os.toString());
+      } else console.error("contact form: TTR_FORM_SECRET is not set, so TTR OS can't say whether it keeps this lead");
+      const r = await fetch(`${OS_URL}/api/site/form`, { method: "POST", headers, body: os.toString(), signal: AbortSignal.timeout(8000) });
+      const answer = (await r.json().catch(() => null)) || {};
+      if (r.status === 200 && answer.ok === true) return true;
+      // TTR OS's own short words only, never a visitor's details
+      const words = [answer.outcome, answer.reason].filter((v) => typeof v === "string" && /^[a-z0-9_]{1,40}$/i.test(v)).join(", ");
+      console.error("contact form: not confirmed by TTR OS:", r.status, words);
+      return false;
     } catch (error) {
       console.error("contact form: TTR OS not reachable", String(error));
       return false;
@@ -205,6 +235,7 @@ export default async function handler(request) {
     // the same values under names an email editor does not turn into links ("...Request.name", ".email", ".phone",
     // ".page" and ".company" read as web addresses there, which breaks the variable)
     Object.assign(payload, { lead_name: payload.name, lead_email: payload.email, lead_phone: payload.phone, lead_company: payload.company_name, lead_page: payload.page, lead_page_title: payload.page_title });
+    payload.message = mark + payload.message;
     for (const k of Object.keys(payload)) if (!payload[k]) delete payload[k];
     try {
       const r = await fetch(HOOK, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) });
@@ -230,7 +261,7 @@ export default async function handler(request) {
           From: process.env.CONTACT_FROM || "TTR Technology Website <website@ttrtechnology.com>",
           To: (process.env.CONTACT_TO || "info@ttrtechnology.com").split(",").map((v) => v.trim()).filter(Boolean).join(", "),
           ReplyTo: data.email,
-          Subject: `Website: ${form} - ${data.name || data.email}`,
+          Subject: `${mark}Website: ${form} - ${data.name || data.email}`,
           TextBody: [`New submission from the website (${form})`, "", ...rows.map(([label, value]) => `${label}: ${value}`)].join("\n"),
           HtmlBody:
             `<p>New submission from the website (${esc(form)})</p><table cellpadding="6" style="border-collapse:collapse">` +
