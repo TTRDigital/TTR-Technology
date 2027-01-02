@@ -69,9 +69,58 @@ function clean(value, max, lines) {
   return v.trim().slice(0, max);
 }
 
+// TTR OS's email check (TTR-4581): GET ?check=email&ts=<ms>&sig=<hex HMAC-SHA256 of "email-check:<ts>", keyed with TTR_FORM_SECRET>.
+// Only TTR OS holds that secret, so nobody else can start it. It sends one message to Postmark's test address
+// (test@blackhole.postmarkapp.com: Postmark checks the sender as for any email, then delivers nothing) and answers whether Postmark took
+// it, so TTR OS knows when the email copy to CONTACT_TO works again. One check per 10 minutes per server instance; no address in the answer.
+let lastCheck = { at: 0, answer: null };
+async function signedOk(url) {
+  const secret = (process.env.TTR_FORM_SECRET ?? "").trim();
+  const ts = url.searchParams.get("ts") ?? "", sig = (url.searchParams.get("sig") ?? "").toLowerCase();
+  if (!secret || !/^\d{10,16}$/.test(ts) || !/^[0-9a-f]{64}$/.test(sig) || Math.abs(Date.now() - Number(ts)) > 300000) return false;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`email-check:${ts}`)));
+  const want = [...mac].map((b) => b.toString(16).padStart(2, "0")).join("");
+  let diff = 0;
+  for (let i = 0; i < 64; i++) diff |= want.charCodeAt(i) ^ sig.charCodeAt(i);
+  return diff === 0;
+}
+async function emailCheck(token) {
+  if (!token) return { email_ok: false, email_code: "no_token" };
+  if (lastCheck.answer && Date.now() - lastCheck.at < 600000) return lastCheck.answer;
+  let answer;
+  try {
+    const r = await fetch("https://api.postmarkapp.com/email", {
+      method: "POST",
+      headers: { accept: "application/json", "content-type": "application/json", "x-postmark-server-token": token },
+      body: JSON.stringify({
+        From: process.env.CONTACT_FROM || "TTR Technology Website <website@ttrtechnology.com>",
+        To: "test@blackhole.postmarkapp.com",
+        Subject: "TTR OS email check",
+        TextBody: "TTR OS checks that the website's email copy can be sent. Nothing is delivered.",
+        MessageStream: process.env.POSTMARK_STREAM || "outbound",
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    const text = (await r.text()).slice(0, 300);
+    answer = r.ok ? { email_ok: true } : { email_ok: false, email_code: Number(/"ErrorCode"\s*:\s*(\d+)/.exec(text)?.[1] ?? r.status) };
+  } catch {
+    answer = { email_ok: false, email_code: 0 };
+  }
+  lastCheck = { at: Date.now(), answer };
+  return answer;
+}
+
 export default async function handler(request) {
   // a plain visit says whether the forms can send, nothing else
   const token = (process.env.POSTMARK_SERVER_TOKEN ?? "").trim();
+  if (request.method === "GET") {
+    const url = new URL(request.url);
+    if (url.searchParams.get("check") === "email") {
+      if (!(await signedOk(url))) return json(403, { ok: false, error: "signature" });
+      return json(200, { ok: true, ...(await emailCheck(token)) });
+    }
+  }
   // email_to says only whether CONTACT_TO is set ("custom") or the default address is used, never the address
   if (request.method === "GET")
     return json(200, { ok: true, ready: Boolean(SITE_KEY || HOOK || token), webhook: Boolean(HOOK), email: Boolean(token), email_to: (process.env.CONTACT_TO ?? "").trim() ? "custom" : "default" });
