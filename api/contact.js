@@ -2,10 +2,11 @@
 // blog post sidebar, download forms) post their fields here as JSON, and each submission goes to TTR OS
 // (POST https://portal.ttrdigitalmarketing.com/api/site/form with the site's key): TTR OS saves the lead and sends the team's
 // email and text alerts (settings lead_alerts, ttr-technology). No other email service in between.
-// Each submission also goes, as JSON, to the agency's lead webhook (GoHighLevel "Inbound Webhook" workflow; agency, Dec 16 2026).
+// No GoHighLevel copy (TTR-4581, Jan 2027: every lead lives in TTR OS). A webhook copy goes out only if LEAD_WEBHOOK_URL is set in Vercel;
+// there is no built-in address any more.
 // With a Postmark token set, each submission is also emailed through Postmark (https://postmarkapp.com) to CONTACT_TO, the
 // visitor's address as the reply-to (client, Dec 15 2026: submissions to info@ttrtechnology.com).
-// The visitor sees "Thank you" when TTR OS, the webhook or the email took the lead; otherwise the form says to call or email.
+// The visitor sees "Thank you" when TTR OS, the webhook (if set) or the email took the lead; otherwise the form says to call or email.
 //
 // Vercel > Settings > Environment Variables (all optional):
 //   POSTMARK_SERVER_TOKEN  the Postmark server's API token: turns the email on. Never put it in the code.
@@ -14,11 +15,10 @@
 //   POSTMARK_STREAM        the Postmark message stream (default outbound)
 //   TTR_OS_URL        TTR OS (default https://portal.ttrdigitalmarketing.com)
 //   TTR_SITE_KEY      the site's TTR OS key (default the public key in lib/data/site.ts; it only says which site a lead belongs to)
-//   LEAD_WEBHOOK_URL  another webhook address instead of the one below; "off" turns the webhook off
+//   LEAD_WEBHOOK_URL  a webhook that also gets each submission as JSON (unset: none; "off" is the same as unset)
 export const config = { runtime: "edge" };
 
-const WEBHOOK = "https://services.leadconnectorhq.com/hooks/bXQtYuhubOJ9MTMGK8dY/webhook-trigger/c306bff6-7d01-48c6-9861-d5bfc5f6a8e7";
-const HOOK = ((v) => (v.toLowerCase() === "off" ? "" : v || WEBHOOK))((process.env.LEAD_WEBHOOK_URL ?? "").trim());
+const HOOK = ((v) => (v.toLowerCase() === "off" ? "" : v))((process.env.LEAD_WEBHOOK_URL ?? "").trim());
 
 const OS_URL = (process.env.TTR_OS_URL || "https://portal.ttrdigitalmarketing.com").replace(/\/$/, "");
 const SITE_KEY = (process.env.TTR_SITE_KEY || "YcFS7e2DNCXrNskZcC405Q").trim();
