@@ -2,6 +2,27 @@
   "version": 1,
   "note": "SEO fields for pages, written by TTR OS (back-end SEO only). The site reads this file; edit by pull request.",
   "pages": {
+    "/8-steps-for-it-msp-onboarding-checklist-detailed-guide/": {
+      "title": "Steps for an IT MSP Onboarding Checklist: Detailed Guide | TTR"
+    },
+    "/cloud-backup-services/disaster-recovery-solutions/": {
+      "title": "Cloud Backup Services & Disaster Recovery Solutions | TTR Technology"
+    },
+    "/cloud-backup-services/email-office-365/": {
+      "title": "Cloud Backup Services for Email and Office 365 | TTR Technology"
+    },
+    "/cloud-backup-services/recovery-solutions/": {
+      "title": "Cloud Backup Services Recovery Solutions | TTR Technology"
+    },
+    "/cyber-security-24x7/": {
+      "title": "Cyber Security 24x7 | TTR Technology"
+    },
+    "/cybersecurity-guide/": {
+      "title": "Cybersecurity Guide: Types, Threats, and Tips | TTR Technology"
+    },
+    "/dark-web-monitoring-protect-your-business-from-cybercrime/": {
+      "title": "Dark Web Monitoring: Protect Your Business | TTR Technology"
+    },
     "/datasheet/dark-web-monitoring-service-for-msps/": {
       "title": "Datasheet: Dark Web Monitoring Service for MSPs | TTR Technology"
     },
@@ -28,6 +49,42 @@
     },
     "/datasheet/ttr-technology-mfa-as-a-service/": {
       "title": "Datasheet: TTR Technology MFA as a Service | TTR Technology"
+    },
+    "/field-services/": {
+      "title": "Field Services for Businesses Nationwide | TTR Technology"
+    },
+    "/how-is-cyber-security-legislation-protecting-businesses-from-cyber-risks/": {
+      "title": "How Is Cyber Security Legislation Protecting Businesses? | TTR"
+    },
+    "/it-help-desk-management-guide/": {
+      "title": "IT Help Desk Management Guide | TTR Technology"
+    },
+    "/it-helpdesk/": {
+      "title": "IT Helpdesk and 24/7 Help Desk Support | TTR Technology"
+    },
+    "/managed-it-services-guide/": {
+      "title": "Managed IT Services Guide: Why Your Business Needs It | TTR Technology"
+    },
+    "/protect-patient-data-with-advance-healthcare-cybersecurity-solutions/": {
+      "title": "Protect Patient Data with Advance Healthcare Cybersecurity | TTR"
+    },
+    "/resources/datasheets/": {
+      "jsonLd": "[{\"@context\":\"https://schema.org\",\"@type\":[\"Organization\",\"LocalBusiness\"],\"@id\":\"https://www.ttrtechnology.com/#organization\",\"name\":\"TTR Technology\",\"legalName\":\"TTR Technology\",\"description\":\"At TTR Technology, we are committed to delivering resilient, secure, and straightforward solutions that empower you to thrive in today’s digital landscape.\",\"url\":\"https://www.ttrtechnology.com/\",\"telephone\":\"+1-866-217-7225\",\"logo\":\"https://www.ttrtechnology.com/images/2025/05/TTR-Technology-logo.png\",\"image\":\"https://www.ttrtechnology.com/images/2025/05/TTR-Technology-logo.png\",\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"4000 Legato Road, Suite 1100\",\"addressLocality\":\"Fairfax\",\"addressRegion\":\"VA\",\"postalCode\":\"22033\",\"addressCountry\":\"US\"},\"hasMap\":\"https://maps.app.goo.gl/ZSEjEFsCGvKquq1a8\",\"sameAs\":[\"https://www.facebook.com/ttrtechnologyinc\",\"https://www.instagram.com/ttrtechnology\",\"http://www.linkedin.com/company/ttrtechnology/\",\"http://www.twitter.com/TTRTechnology01\",\"https://www.youtube.com/@TTRTECHNOLOGY\"]},{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://www.ttrtechnology.com/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Resources\",\"item\":\"https://www.ttrtechnology.com/resources/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Learn More About TTR Technology and The Services We Offers\",\"item\":\"https://www.ttrtechnology.com/resources/datasheets/\"}]},{\"@context\":\"https://schema.org\",\"@type\":\"Article\",\"headline\":\"Managed IT and Security Datasheets | TTR Technology\",\"url\":\"https://ttrtechnology.com/resources/datasheets/\",\"publisher\":{\"@type\":\"Organization\",\"name\":\"TTR Technology\",\"url\":\"https://ttrtechnology.com\"}}]"
+    },
+    "/resources/whitepapers/": {
+      "jsonLd": "[{\"@context\":\"https://schema.org\",\"@type\":[\"Organization\",\"LocalBusiness\"],\"@id\":\"https://www.ttrtechnology.com/#organization\",\"name\":\"TTR Technology\",\"legalName\":\"TTR Technology\",\"description\":\"At TTR Technology, we are committed to delivering resilient, secure, and straightforward solutions that empower you to thrive in today’s digital landscape.\",\"url\":\"https://www.ttrtechnology.com/\",\"telephone\":\"+1-866-217-7225\",\"logo\":\"https://www.ttrtechnology.com/images/2025/05/TTR-Technology-logo.png\",\"image\":\"https://www.ttrtechnology.com/images/2025/05/TTR-Technology-logo.png\",\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"4000 Legato Road, Suite 1100\",\"addressLocality\":\"Fairfax\",\"addressRegion\":\"VA\",\"postalCode\":\"22033\",\"addressCountry\":\"US\"},\"hasMap\":\"https://maps.app.goo.gl/ZSEjEFsCGvKquq1a8\",\"sameAs\":[\"https://www.facebook.com/ttrtechnologyinc\",\"https://www.instagram.com/ttrtechnology\",\"http://www.linkedin.com/company/ttrtechnology/\",\"http://www.twitter.com/TTRTechnology01\",\"https://www.youtube.com/@TTRTECHNOLOGY\"]},{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://www.ttrtechnology.com/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Resources\",\"item\":\"https://www.ttrtechnology.com/resources/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Learn More About TTR Technology and The Services We Offers\",\"item\":\"https://www.ttrtechnology.com/resources/whitepapers/\"}]},{\"@context\":\"https://schema.org\",\"@type\":\"Article\",\"headline\":\"Cybersecurity and IT Whitepapers | TTR Technology\",\"url\":\"https://ttrtechnology.com/resources/whitepapers/\",\"publisher\":{\"@type\":\"Organization\",\"name\":\"TTR Technology\",\"url\":\"https://ttrtechnology.com\"}}]"
+    },
+    "/schaumburg-il-2/": {
+      "title": "Schaumburg 2: Managed IT Services in Schaumburg, IL | TTR Technology"
+    },
+    "/secure-your-business-with-enterprise-firewall-solutions/": {
+      "title": "Secure Your Business With Enterprise Firewall | TTR Technology"
+    },
+    "/secure-your-business-with-ttr-technology-cybersecurity-solutions/": {
+      "title": "Secure Your Business with Cybersecurity Solutions | TTR Technology"
+    },
+    "/whats-the-difference-between-fully-managed-it-vs-co-managed-it-services/": {
+      "title": "Whats the Difference Between Fully Managed IT? | TTR Technology"
     },
     "/whitepaper/asset-tagging-in-vulnerability-scanner/": {
       "title": "Whitepaper: Asset Tagging in Vulnerability Scanner | TTR Technology"
@@ -65,6 +122,9 @@
     "/whitepaper/incident-response-service-provider-selection/": {
       "title": "Whitepaper: Incident Response Service Provider Selection"
     },
+    "/whitepaper/intune-patch-management/": {
+      "title": "Whitepaper: Intune Patch Management | TTR Technology"
+    },
     "/whitepaper/malware-defense/": {
       "title": "Whitepaper Malware Defense Guide | TTR Technology"
     },
@@ -73,6 +133,9 @@
     },
     "/whitepaper/managed-cyber-security-services/": {
       "title": "Whitepaper: Managed Cyber Security Services | TTR Technology"
+    },
+    "/whitepaper/market-guide-for-extended-detection-and-response/": {
+      "title": "Whitepaper: Market Guide for Extended Detection and Response"
     },
     "/whitepaper/mdm-solutions-guide/": {
       "title": "Whitepaper MDM Solutions Guide | TTR Technology"
@@ -110,8 +173,23 @@
     "/whitepaper/security-operation-centre/": {
       "title": "Whitepaper: Security Operation Centre (SOC) Guide | TTR Technology"
     },
+    "/whitepaper/the-comprehensive-cybersecurity-audit-checklist/": {
+      "title": "Whitepaper: Comprehensive Cybersecurity Audit Checklist"
+    },
     "/whitepaper/ttr-technology-data-loss-prevention/": {
       "title": "Whitepaper: TTR Technology Data Loss Prevention"
+    },
+    "/why-every-organization-needs-a-network-security-risk-assessment/": {
+      "title": "Why Every Organization Needs Network Security | TTR Technology"
+    },
+    "/why-organizations-need-cyber-security-expert-reasons-and-benefits/": {
+      "title": "Why Organizations Need Cyber Security Expert | TTR Technology"
+    },
+    "/why-your-business-needs-anti-phishing-solutions/": {
+      "title": "Why Your Business Needs Anti-Phishing | TTR Technology"
+    },
+    "/why-your-business-needs-enterprise-data-backup-solutions/": {
+      "title": "Why Your Business Needs Enterprise Data Backup | TTR Technology"
     }
   }
 }
