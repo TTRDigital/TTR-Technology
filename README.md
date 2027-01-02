@@ -116,6 +116,8 @@ Vercel > Settings > Environment Variables, all optional (then redeploy):
 
 `https://ttrtechnology.com/api/contact/` in a browser answers `{"ok":true,"ready":true,"webhook":false,"email":false,"email_to":"default"}`; `webhook` is true only when `LEAD_WEBHOOK_URL` is set; `email` is true once the Postmark token is set, `email_to` is `custom` once `CONTACT_TO` is set. Variables only reach the function after a new deployment. The function takes posts from the site's own pages only, skips a submission with the hidden "website" field filled (bots), and needs a valid email address. On another host (SiteGround, static files only) there is no function, so the forms would answer "could not be sent".
 
+TTR OS checks the email copy by itself (TTR-4581): `GET /api/contact/?check=email&ts=<ms>&sig=<HMAC-SHA256 hex of "email-check:<ts>" keyed with TTR_FORM_SECRET>` sends one message to Postmark's test address (`test@blackhole.postmarkapp.com`, which checks the sender and delivers nothing) and answers `{"ok":true,"email_ok":true}` or `{"ok":true,"email_ok":false,"email_code":<Postmark ErrorCode>}` (400: the From address is not a verified sender). Only TTR OS holds the secret; an unsigned or stale request gets 403. At most one check per 10 minutes per server instance.
+
 | Form | Where it goes |
 |---|---|
 | Contact page | TTR OS, through `/api/contact/`. The form is the HTML block of the page (`data-lead-form="contact"`); the answer shows under the button. |
