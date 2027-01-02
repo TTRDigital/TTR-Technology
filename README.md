@@ -100,7 +100,9 @@ The forms are the site's own (client, Dec 15 2026: no HoneyCRM, no Zoho CRM scri
 
 - by **email through [Postmark](https://postmarkapp.com)**, only once `POSTMARK_SERVER_TOKEN` is set in Vercel: to `CONTACT_TO`, the visitor's address as the reply-to (client, Dec 15 2026: submissions to info@ttrtechnology.com).
 
-The visitor is told "sent" when at least one of them took it; a failure of any is in the function's log in Vercel.
+The visitor is thanked only when at least one of them has the message: TTR OS says that it kept it, or the webhook or the email took it. Otherwise the form asks them to try again, email or call, and keeps what they typed. A failure of any is in the function's log in Vercel. The send to TTR OS is signed with the site's form secret (`TTR_FORM_SECRET`), because TTR OS tells only a signed send whether it kept the lead. Without the secret the lead still goes, but doesn't count as kept.
+
+**Spam.** The function refuses only what looks like a bot by how it sends, never by its message: the hidden "website" field filled, sent too fast, too many from one address, or a link as the name. It then says that the message could not be sent. Every other message is passed on, and TTR OS screens it itself. Where its words could be a seller's (`pitchReason` in `api/contact.js`), the lead carries the reason in the field `spam_check`, and the email's subject and the webhook's `message` start with `[Possible sales pitch]`. Real buyers can carry that mark too, so open such a message before deleting it. A message over 2,000 characters reaches TTR OS in parts (`message`, `message_rest`, `message_rest_2`). Tests: `npm test`.
 
 Vercel > Settings > Environment Variables, all optional (then redeploy):
 
@@ -108,13 +110,14 @@ Vercel > Settings > Environment Variables, all optional (then redeploy):
 |---|---|
 | `TTR_OS_URL` | TTR OS. Default `https://portal.ttrdigitalmarketing.com`. |
 | `TTR_SITE_KEY` | the site's TTR OS key. Default the public key in `lib/data/site.ts`. |
+| `TTR_FORM_SECRET` | the site's form secret from TTR OS (server only, never in the code). Signs each send, and TTR OS's email check below. |
 | `LEAD_WEBHOOK_URL` | a webhook that also gets each submission (unset: none; there is no address in the code). |
 | `POSTMARK_SERVER_TOKEN` | the Postmark server's API token: turns the email on. Never put it in the code. |
 | `CONTACT_TO` | who gets the email, comma separated. Default `info@ttrtechnology.com`. |
 | `CONTACT_FROM` | the sender, an address or domain verified in Postmark. Default `TTR Technology Website <website@ttrtechnology.com>`. |
 | `POSTMARK_STREAM` | the Postmark message stream. Default `outbound`. |
 
-`https://ttrtechnology.com/api/contact/` in a browser answers `{"ok":true,"ready":true,"webhook":false,"email":false,"email_to":"default"}`; `webhook` is true only when `LEAD_WEBHOOK_URL` is set; `email` is true once the Postmark token is set, `email_to` is `custom` once `CONTACT_TO` is set. Variables only reach the function after a new deployment. The function takes posts from the site's own pages only, skips a submission with the hidden "website" field filled (bots), and needs a valid email address. On another host (SiteGround, static files only) there is no function, so the forms would answer "could not be sent".
+`https://ttrtechnology.com/api/contact/` in a browser answers `{"ok":true,"ready":true,"webhook":false,"email":false,"email_to":"default"}`; `webhook` is true only when `LEAD_WEBHOOK_URL` is set; `email` is true once the Postmark token is set, `email_to` is `custom` once `CONTACT_TO` is set. Variables only reach the function after a new deployment. `ready` is true when a message can be confirmed: the form secret, the webhook or the email is set. The function takes posts from the site's own pages only and needs a valid email address. On another host (SiteGround, static files only) there is no function, so the forms would answer "could not be sent".
 
 TTR OS checks the email copy by itself (TTR-4581): `GET /api/contact/?check=email&ts=<ms>&sig=<HMAC-SHA256 hex of "email-check:<ts>" keyed with TTR_FORM_SECRET>` sends one message to Postmark's test address (`test@blackhole.postmarkapp.com`, which checks the sender and delivers nothing) and answers `{"ok":true,"email_ok":true}` or `{"ok":true,"email_ok":false,"email_code":<Postmark ErrorCode>}` (400: the From address is not a verified sender). Only TTR OS holds the secret; an unsigned or stale request gets 403. At most one check per 10 minutes per server instance.
 
